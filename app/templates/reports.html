@@ -458,6 +458,42 @@
             }
         }
 
+        /* PRINT CONTROLS */
+        .print-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .print-select {
+            min-width: 175px;
+            padding: 11px 13px;
+            border: 1px solid #d5dce3;
+            border-radius: 6px;
+            background: white;
+            color: #263445;
+            font-size: 13px;
+        }
+
+        .print-select:disabled {
+            background: #e9edf1;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .print-controls {
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .print-select,
+            .print-controls .btn-print {
+                width: 100%;
+            }
+        }
+
         /* =========================
            PRINT SETTINGS
         ========================= */
@@ -476,7 +512,8 @@
             }
 
             .sidebar,
-            .btn-print {
+            .btn-print,
+            .print-controls {
                 display: none !important;
             }
 
@@ -771,9 +808,23 @@
                 </p>
             </div>
 
-            <button onclick="printDemographicReport()" class="btn-print">
-                🖨️ Print / Save as PDF
-            </button>
+            <div class="print-controls">
+                <select id="printMode" class="print-select" aria-label="Print report type">
+                    <option value="all">Print All Puroks</option>
+                    <option value="purok">Print by Purok</option>
+                    <option value="graphs">Print Graphs Only</option>
+                </select>
+
+                <select id="selectedPurok" class="print-select" aria-label="Select Purok" disabled>
+                    {% for purok in purok_summary.keys() %}
+                    <option value="{{ purok }}">{{ purok }}</option>
+                    {% endfor %}
+                </select>
+
+                <button type="button" onclick="printDemographicReport()" class="btn-print">
+                    <i class="fa-solid fa-print"></i> Print / Save as PDF
+                </button>
+            </div>
 
         </div>
 
@@ -1073,65 +1124,47 @@ document.addEventListener("DOMContentLoaded", function () {
 <!-- =========================
      PRINT / SAVE AS PDF
 ========================= -->
-
 <script>
+// Keep the Purok selector enabled only when printing one selected Purok.
+document.addEventListener("DOMContentLoaded", function () {
+    const printMode = document.getElementById("printMode");
+    const selectedPurok = document.getElementById("selectedPurok");
 
-// Safely escape values before inserting them into the print document.
+    function updatePurokSelection() {
+        selectedPurok.disabled = printMode.value !== "purok";
+    }
+
+    printMode.addEventListener("change", updatePurokSelection);
+    updatePurokSelection();
+});
+
 function escapeHTML(value) {
-
     const element = document.createElement("div");
-
     element.textContent = value ?? "";
-
     return element.innerHTML;
 }
 
-
 function printDemographicReport() {
+    const printMode = document.getElementById("printMode").value;
+    const selectedPurok = document.getElementById("selectedPurok").value;
 
-    // =================================
-    // HOUSEHOLD DATA
-    // =================================
-
+    // Data is rendered from the existing Flask template variables.
     const households = [
-
         {% for household in households %}
-
         {
-            household_code:
-                {{ household.household_code | default('N/A', true) | tojson }},
-
-            household_head:
-                {{ household.household_head_name | default('N/A', true) | tojson }},
-
-            purok:
-                {{ household.purok | default('N/A', true) | tojson }},
-
-            address:
-                {{ household.address | default('N/A', true) | tojson }},
-
-            resident_count:
-                {{ household.residents | length }}
-        }
-
-        {% if not loop.last %},{% endif %}
-
+            household_code: {{ household.household_code | default('N/A', true) | tojson }},
+            household_head: {{ household.household_head_name | default('N/A', true) | tojson }},
+            purok: {{ household.purok | default('N/A', true) | tojson }},
+            address: {{ household.address | default('N/A', true) | tojson }},
+            resident_count: {{ household.residents | length }}
+        }{% if not loop.last %},{% endif %}
         {% endfor %}
-
     ];
 
-
-    // =================================
-    // RESIDENT DATA
-    // =================================
-
     const residents = [
-
         {% for resident in residents %}
-
         {
             full_name:
-
                 {% if resident.full_name is defined and resident.full_name %}
                     {{ resident.full_name | tojson }}
                 {% else %}
@@ -1141,510 +1174,249 @@ function printDemographicReport() {
                         resident.last_name | default('', true)
                     ) | trim | tojson }}
                 {% endif %},
-
-            household_code:
-                {{ (
-                    resident.household.household_code
-                    if resident.household else 'N/A'
-                ) | tojson }},
-
-            sex:
-                {{ resident.sex | default('N/A', true) | tojson }},
-
-            age:
-                {{ resident.age | default('N/A', true) | tojson }},
-
-            relationship:
-                {{ resident.relationship_to_head | default('N/A', true) | tojson }},
-
-            pwd:
-                {{ resident.is_pwd | default(false, true) | tojson }},
-
-            solo_parent:
-                {{ resident.is_solo_parent | default(false, true) | tojson }}
-        }
-
-        {% if not loop.last %},{% endif %}
-
+            household_code: {{ (resident.household.household_code if resident.household else 'N/A') | tojson }},
+            purok: {{ (resident.household.purok if resident.household else 'N/A') | default('N/A', true) | tojson }},
+            sex: {{ resident.sex | default('N/A', true) | tojson }},
+            age: {{ resident.age | default('N/A', true) | tojson }},
+            relationship: {{ resident.relationship_to_head | default('N/A', true) | tojson }},
+            pwd: {{ resident.is_pwd | default(false, true) | tojson }},
+            solo_parent: {{ resident.is_solo_parent | default(false, true) | tojson }}
+        }{% if not loop.last %},{% endif %}
         {% endfor %}
-
     ];
 
+    const generatedDate = new Date().toLocaleDateString("en-PH", {
+        year: "numeric", month: "long", day: "numeric"
+    });
 
-    // =================================
-    // SUMMARY DATA
-    // =================================
+    // Graph images are captured from the two charts already displayed on the report page.
+    let ageGraphImage = "";
+    let purokGraphImage = "";
+    try {
+        const ageCanvas = document.getElementById("ageGroupChart");
+        const purokCanvas = document.getElementById("purokChart");
+        if (ageCanvas) ageGraphImage = ageCanvas.toDataURL("image/png", 1.0);
+        if (purokCanvas) purokGraphImage = purokCanvas.toDataURL("image/png", 1.0);
+    } catch (error) {
+        console.error("Unable to capture report graphs:", error);
+    }
 
-    const totalHouseholds = {{ total_households }};
-    const totalResidents = {{ total_residents }};
-    const totalPWD = {{ total_pwd }};
-    const totalSoloParents = {{ total_solo_parents }};
+    const reportHouseholds = printMode === "purok"
+        ? households.filter(item => item.purok === selectedPurok)
+        : households;
+    const reportResidents = printMode === "purok"
+        ? residents.filter(item => item.purok === selectedPurok)
+        : residents;
 
+    const puroks = printMode === "purok"
+        ? [selectedPurok]
+        : [...new Set([
+            ...reportHouseholds.map(item => item.purok || "N/A"),
+            ...reportResidents.map(item => item.purok || "N/A")
+        ])].sort((a, b) => String(a).localeCompare(String(b), undefined, {
+            numeric: true, sensitivity: "base"
+        }));
 
-    // =================================
-    // HOUSEHOLD TABLE ROWS
-    // =================================
+    const totalHouseholds = reportHouseholds.length;
+    const totalResidents = reportResidents.length;
+    const totalPWD = reportResidents.filter(item => item.pwd).length;
+    const totalSoloParents = reportResidents.filter(item => item.solo_parent).length;
 
-    const householdRows = households.map((household, index) => {
-
-        return `
+    function householdTable(records) {
+        const rows = records.map((item, index) => `
             <tr>
                 <td>${index + 1}</td>
-                <td>${escapeHTML(household.household_code)}</td>
-                <td>${escapeHTML(household.household_head)}</td>
-                <td>${escapeHTML(household.purok)}</td>
-                <td>${escapeHTML(household.address)}</td>
-                <td>${household.resident_count}</td>
+                <td>${escapeHTML(item.household_code)}</td>
+                <td>${escapeHTML(item.household_head)}</td>
+                <td>${escapeHTML(item.address)}</td>
+                <td>${item.resident_count}</td>
             </tr>
-        `;
-
-    }).join("");
-
-
-    // =================================
-    // RESIDENT TABLE ROWS
-    // =================================
-
-    const residentRows = residents.map((resident, index) => {
+        `).join("");
 
         return `
+            <table>
+                <thead><tr>
+                    <th class="number-column">No.</th>
+                    <th>Household Code</th>
+                    <th>Household Head</th>
+                    <th>Address</th>
+                    <th>Residents</th>
+                </tr></thead>
+                <tbody>${rows || '<tr><td colspan="5" class="empty">No household records available.</td></tr>'}</tbody>
+            </table>
+        `;
+    }
+
+    function residentTable(records) {
+        const rows = records.map((item, index) => `
             <tr>
                 <td>${index + 1}</td>
-                <td>${escapeHTML(resident.full_name)}</td>
-                <td>${escapeHTML(resident.household_code)}</td>
-                <td>${escapeHTML(resident.sex)}</td>
-                <td>${escapeHTML(resident.age)}</td>
-                <td>${escapeHTML(resident.relationship)}</td>
-                <td>${resident.pwd ? "Yes" : "No"}</td>
-                <td>${resident.solo_parent ? "Yes" : "No"}</td>
+                <td>${escapeHTML(item.full_name)}</td>
+                <td>${escapeHTML(item.household_code)}</td>
+                <td>${escapeHTML(item.sex)}</td>
+                <td>${escapeHTML(item.age)}</td>
+                <td>${escapeHTML(item.relationship)}</td>
+                <td>${item.pwd ? "Yes" : "No"}</td>
+                <td>${item.solo_parent ? "Yes" : "No"}</td>
             </tr>
-        `;
+        `).join("");
 
+        return `
+            <table>
+                <thead><tr>
+                    <th class="number-column">No.</th>
+                    <th>Full Name</th>
+                    <th>Household Code</th>
+                    <th>Sex</th>
+                    <th>Age</th>
+                    <th>Relationship</th>
+                    <th>PWD</th>
+                    <th>Solo Parent</th>
+                </tr></thead>
+                <tbody>${rows || '<tr><td colspan="8" class="empty">No resident records available.</td></tr>'}</tbody>
+            </table>
+        `;
+    }
+
+    // Build one combined section per Purok for Print All, or one section for the selection.
+    const purokSections = puroks.map(purok => {
+        const groupHouseholds = reportHouseholds.filter(item => item.purok === purok);
+        const groupResidents = reportResidents.filter(item => item.purok === purok);
+        const groupPWD = groupResidents.filter(item => item.pwd).length;
+        const groupSoloParents = groupResidents.filter(item => item.solo_parent).length;
+
+        return `
+            <section class="purok-section">
+                <h2 class="purok-heading">${escapeHTML(purok)}</h2>
+                <div class="purok-summary">
+                    <div><strong>Households</strong><span>${groupHouseholds.length}</span></div>
+                    <div><strong>Residents</strong><span>${groupResidents.length}</span></div>
+                    <div><strong>PWD</strong><span>${groupPWD}</span></div>
+                    <div><strong>Solo Parents</strong><span>${groupSoloParents}</span></div>
+                </div>
+                <h3 class="section-title">HOUSEHOLD RECORDS</h3>
+                ${householdTable(groupHouseholds)}
+                <h3 class="section-title">RESIDENT RECORDS</h3>
+                ${residentTable(groupResidents)}
+            </section>
+        `;
     }).join("");
 
+    const isGraphsOnly = printMode === "graphs";
+    const reportTitle = printMode === "purok"
+        ? `HOUSEHOLD AND DEMOGRAPHIC REPORT - ${escapeHTML(selectedPurok)}`
+        : printMode === "graphs"
+            ? "DEMOGRAPHIC GRAPHS REPORT"
+            : "HOUSEHOLD AND DEMOGRAPHIC REPORT - ALL PUROKS";
 
-    // =================================
-    // GENERATED DATE
-    // =================================
-
-    const generatedDate = new Date().toLocaleDateString(
-        "en-PH",
-        {
-            year: "numeric",
-            month: "long",
-            day: "numeric"
-        }
-    );
-
-
-    // =================================
-    // OPEN PRINT WINDOW
-    // =================================
-
-    const printWindow = window.open(
-        "",
-        "_blank",
-        "width=1100,height=800"
-    );
-
+    const printWindow = window.open("", "_blank", "width=1100,height=800");
     if (!printWindow) {
-
-        alert(
-            "Please allow pop-ups in your browser to print the report."
-        );
-
+        alert("Please allow pop-ups in your browser to print the report.");
         return;
     }
 
+    const graphContent = `
+        <section class="graph-section">
+            <h2 class="section-title">POPULATION DISTRIBUTION BY AGE GROUP</h2>
+            ${ageGraphImage
+                ? `<img class="graph-image" src="${ageGraphImage}" alt="Population distribution by age group">`
+                : '<p class="empty">Age group graph is not available.</p>'}
+        </section>
+        <section class="graph-section">
+            <h2 class="section-title">NUMBER OF RESIDENTS PER PUROK</h2>
+            ${purokGraphImage
+                ? `<img class="graph-image" src="${purokGraphImage}" alt="Number of residents per Purok">`
+                : '<p class="empty">Purok graph is not available.</p>'}
+        </section>
+    `;
 
-    // =================================
-    // PRINT DOCUMENT
-    // =================================
+    const summaryContent = `
+        <h3 class="section-title">POPULATION SUMMARY</h3>
+        <table class="summary-table">
+            <thead><tr><th>Description</th><th>Total</th></tr></thead>
+            <tbody>
+                <tr><td>Total Households</td><td>${totalHouseholds}</td></tr>
+                <tr><td>Total Residents</td><td>${totalResidents}</td></tr>
+                <tr><td>Residents with Disabilities (PWD)</td><td>${totalPWD}</td></tr>
+                <tr><td>Solo Parents</td><td>${totalSoloParents}</td></tr>
+            </tbody>
+        </table>
+    `;
+
+    const signatureContent = `
+        <div class="signature-section">
+            <div class="signature-box"><strong>Barangay Secretary</strong><span>Prepared by</span></div>
+            <div class="signature-box"><strong>Barangay Captain</strong><span>Noted by</span></div>
+        </div>
+    `;
 
     printWindow.document.open();
-
     printWindow.document.write(`
-
         <!DOCTYPE html>
-
         <html lang="en">
-
         <head>
-
             <meta charset="UTF-8">
-
-            <meta name="viewport"
-                  content="width=device-width, initial-scale=1.0">
-
-            <title>
-                Barangay Libsong East - Demographic Report
-            </title>
-
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Barangay Libsong East - ${reportTitle}</title>
             <style>
-
-                * {
-                    box-sizing: border-box;
-                }
-
-                body {
-                    font-family: Arial, Helvetica, sans-serif;
-                    color: #000;
-                    font-size: 11px;
-                    margin: 20px;
-                }
-
-                /* =========================
-                   DOCUMENT HEADER
-                ========================= */
-
-                .document-header {
-                    text-align: center;
-                    line-height: 1.5;
-                    margin-bottom: 25px;
-                    padding-bottom: 15px;
-                    border-bottom: 2px solid #102d46;
-                }
-
-                .document-header h2 {
-                    font-size: 16px;
-                    margin-bottom: 5px;
-                }
-
-                .document-header h3 {
-                    font-size: 14px;
-                    margin: 5px 0;
-                }
-
-                .document-header p {
-                    margin: 2px 0;
-                }
-
-                .document-title {
-                    margin-top: 15px;
-                    font-size: 16px;
-                    font-weight: bold;
-                }
-
-                /* =========================
-                   SECTION TITLES
-                ========================= */
-
-                .section-title {
-                    font-size: 13px;
-                    margin-top: 25px;
-                    margin-bottom: 10px;
-                    text-transform: uppercase;
-                    color: #102d46;
-                }
-
-                /* =========================
-                   TABLES
-                ========================= */
-
-                table {
-                    width: 100%;
-                    border-collapse: collapse;
-                    margin-bottom: 20px;
-                }
-
-                th,
-                td {
-                    border: 1px solid #777;
-                    padding: 7px;
-                    text-align: left;
-                    vertical-align: middle;
-                    overflow-wrap: anywhere;
-                }
-
-                th {
-                    background: #e5e5e5;
-                    font-weight: bold;
-                    -webkit-print-color-adjust: exact;
-                    print-color-adjust: exact;
-                }
-
-                .summary-table th:last-child,
-                .summary-table td:last-child {
-                    text-align: center;
-                    width: 25%;
-                }
-
-                .summary-table td:first-child {
-                    font-weight: bold;
-                }
-
-                .summary-table td:last-child {
-                    font-weight: bold;
-                }
-
-                /* =========================
-                   TABLE NUMBER
-                ========================= */
-
-                .number-column {
-                    width: 35px;
-                    text-align: center;
-                }
-
-                /* =========================
-                   SIGNATURES
-                ========================= */
-
-                .signature-section {
-                    display: flex;
-                    justify-content: space-between;
-                    gap: 40px;
-                    margin-top: 65px;
-                    page-break-inside: avoid;
-                    break-inside: avoid;
-                }
-
-                .signature-box {
-                    width: 42%;
-                    text-align: center;
-                    padding-top: 35px;
-                }
-
-                .signature-box strong {
-                    display: block;
-                    border-top: 1px solid #000;
-                    padding-top: 7px;
-                    font-size: 11px;
-                }
-
-                .signature-box span {
-                    display: block;
-                    margin-top: 3px;
-                    font-size: 10px;
-                }
-
-                /* =========================
-                   PAGE SETTINGS
-                ========================= */
-
-                @page {
-                    size: A4 landscape;
-                    margin: 12mm;
-                }
-
+                * { box-sizing: border-box; }
+                body { font-family: Arial, Helvetica, sans-serif; color: #000; font-size: 11px; margin: 20px; }
+                .document-header { text-align: center; line-height: 1.5; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid #102d46; }
+                .document-header h2 { font-size: 16px; margin-bottom: 5px; }
+                .document-header h3 { font-size: 14px; margin: 5px 0; }
+                .document-header p { margin: 2px 0; }
+                .document-title { margin-top: 15px; font-size: 16px; font-weight: bold; }
+                .section-title { font-size: 13px; margin: 20px 0 10px; text-transform: uppercase; color: #102d46; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+                th, td { border: 1px solid #777; padding: 7px; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+                th { background: #e5e5e5; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                .summary-table th:last-child, .summary-table td:last-child { text-align: center; width: 25%; }
+                .summary-table td:first-child, .summary-table td:last-child { font-weight: bold; }
+                .number-column { width: 35px; text-align: center; }
+                .purok-section { margin: 28px 0 35px; }
+                .purok-heading { background: #102d46; color: #fff; padding: 11px; font-size: 15px; margin: 0 0 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                .purok-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 18px; }
+                .purok-summary div { border: 1px solid #aaa; padding: 9px; text-align: center; }
+                .purok-summary strong, .purok-summary span { display: block; }
+                .purok-summary span { font-size: 15px; font-weight: bold; margin-top: 4px; }
+                .empty { text-align: center; }
+                .graph-section { margin: 25px 0 35px; page-break-inside: avoid; break-inside: avoid; }
+                .graph-image { display: block; width: 100%; max-width: 850px; height: auto; max-height: 480px; object-fit: contain; margin: 10px auto 25px; }
+                .signature-section { display: flex; justify-content: space-between; gap: 40px; margin-top: 65px; page-break-inside: avoid; break-inside: avoid; }
+                .signature-box { width: 42%; text-align: center; padding-top: 35px; }
+                .signature-box strong { display: block; border-top: 1px solid #000; padding-top: 7px; font-size: 11px; }
+                .signature-box span { display: block; margin-top: 3px; font-size: 10px; }
+                @page { size: A4 landscape; margin: 12mm; }
                 @media print {
-
-                    body {
-                        margin: 0;
-                    }
-
-                    thead {
-                        display: table-header-group;
-                    }
-
-                    tfoot {
-                        display: table-footer-group;
-                    }
-
-                    tr {
-                        page-break-inside: avoid;
-                        break-inside: avoid;
-                    }
-
-                    .section-title {
-                        page-break-after: avoid;
-                        break-after: avoid;
-                    }
-
+                    body { margin: 0; }
+                    thead { display: table-header-group; }
+                    tr { page-break-inside: avoid; break-inside: avoid; }
+                    .purok-heading { break-after: avoid; }
+                    .graph-image { max-height: 160mm; }
                 }
-
             </style>
-
         </head>
-
         <body>
-
-            <!-- DOCUMENT HEADER -->
-
             <div class="document-header">
-
                 <h2>REPUBLIC OF THE PHILIPPINES</h2>
-
                 <p>Province of Pangasinan</p>
-
                 <p>Municipality of Lingayen</p>
-
                 <h3>BARANGAY LIBSONG EAST</h3>
-
-                <div class="document-title">
-                    HOUSEHOLD AND DEMOGRAPHIC REPORT
-                </div>
-
-                <p>
-                    Date Generated: ${generatedDate}
-                </p>
-
+                <div class="document-title">${reportTitle}</div>
+                <p>Date Generated: ${generatedDate}</p>
             </div>
-
-
-            <!-- POPULATION SUMMARY -->
-
-            <h3 class="section-title">
-                POPULATION SUMMARY
-            </h3>
-
-            <table class="summary-table">
-
-                <thead>
-
-                    <tr>
-                        <th>Description</th>
-                        <th>Total</th>
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    <tr>
-                        <td>Total Households</td>
-                        <td>${totalHouseholds}</td>
-                    </tr>
-
-                    <tr>
-                        <td>Total Residents</td>
-                        <td>${totalResidents}</td>
-                    </tr>
-
-                    <tr>
-                        <td>Residents with Disabilities (PWD)</td>
-                        <td>${totalPWD}</td>
-                    </tr>
-
-                    <tr>
-                        <td>Solo Parents</td>
-                        <td>${totalSoloParents}</td>
-                    </tr>
-
-                </tbody>
-
-            </table>
-
-
-            <!-- COMPLETE HOUSEHOLD LIST -->
-
-            <h3 class="section-title">
-                COMPLETE LIST OF HOUSEHOLDS
-            </h3>
-
-            <table>
-
-                <thead>
-
-                    <tr>
-                        <th class="number-column">No.</th>
-                        <th>Household Code</th>
-                        <th>Household Head</th>
-                        <th>Purok</th>
-                        <th>Address</th>
-                        <th>Number of Residents</th>
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    ${householdRows || `
-                        <tr>
-                            <td colspan="6" style="text-align:center;">
-                                No household records available.
-                            </td>
-                        </tr>
-                    `}
-
-                </tbody>
-
-            </table>
-
-
-            <!-- COMPLETE RESIDENT LIST -->
-
-            <h3 class="section-title">
-                COMPLETE LIST OF RESIDENTS
-            </h3>
-
-            <table>
-
-                <thead>
-
-                    <tr>
-                        <th class="number-column">No.</th>
-                        <th>Full Name</th>
-                        <th>Household Code</th>
-                        <th>Sex</th>
-                        <th>Age</th>
-                        <th>Relationship</th>
-                        <th>PWD</th>
-                        <th>Solo Parent</th>
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                    ${residentRows || `
-                        <tr>
-                            <td colspan="8" style="text-align:center;">
-                                No resident records available.
-                            </td>
-                        </tr>
-                    `}
-
-                </tbody>
-
-            </table>
-
-
-            <!-- SIGNATURE SECTION -->
-
-            <div class="signature-section">
-
-                <div class="signature-box">
-
-                    <strong>Barangay Secretary</strong>
-
-                    <span>Prepared by</span>
-
-                </div>
-
-                <div class="signature-box">
-
-                    <strong>Barangay Captain</strong>
-
-                    <span>Noted by</span>
-
-                </div>
-
-            </div>
-
-
+            ${isGraphsOnly ? graphContent : `${summaryContent}${purokSections}${signatureContent}`}
             <script>
-
-                window.onload = function() {
-
+                window.onload = function () {
                     window.focus();
-
                     window.print();
-
                 };
-
             <\/script>
-
         </body>
-
         </html>
-
     `);
-
     printWindow.document.close();
-
 }
-
 </script>
 
 </body>
