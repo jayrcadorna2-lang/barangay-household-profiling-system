@@ -760,12 +760,109 @@ The application covers the following functions:
 
 ---
 
+
 ## System Screenshots
 
-The following section presents the major interfaces of the application.
+The following screenshots showcase the major features and user
+interfaces of the Barangay Household Profiling and Demographic
+Report System.
 
-Upload actual application screenshots to a `screenshots` folder
-before enabling the image links below.
+### 1. Login Page
+
+Provides secure authentication for authorized barangay personnel.
+
+![Login Page](screenshots/login.png)
+
+---
+
+### 2. Dashboard
+
+Displays the system overview, population summaries, and navigation
+to the major system modules.
+
+![Dashboard](screenshots/dashboard.png)
+
+---
+
+### 3. Household Management
+
+Allows authorized personnel to view, search, and manage household
+records organized by Purok.
+
+![Household Management](screenshots/household.png)
+
+---
+
+### 4. Household Registration Form
+
+Provides a form for registering new household information.
+
+![Household Registration](screenshots/household_form.png)
+
+---
+
+### 5. Resident Management
+
+Displays registered residents and provides record management,
+searching, and filtering functions.
+
+![Resident Management](screenshots/resident.png)
+
+---
+
+### 6. Resident Registration Form
+
+Allows authorized personnel to register residents and associate
+them with their respective households.
+
+![Resident Registration](screenshots/resident_form.png)
+
+---
+
+### 7. User Management
+
+Allows administrators to manage authorized barangay staff accounts
+and their assigned roles.
+
+![User Management](screenshots/user_management.png)
+
+---
+
+### 8. Activity Logs
+
+Displays recorded user activities for administrative monitoring
+and accountability.
+
+![Activity Logs](screenshots/activity_logs.png)
+
+---
+
+### 9. Demographic Reports
+
+Presents population statistics, demographic summaries, and
+graphical representations of resident information.
+
+![Demographic Reports](screenshots/demographic_report.png)
+
+---
+
+### 10. Printable Demographic Report
+
+Provides a printable format for demographic information and
+barangay population reports.
+
+![Printable Report](screenshots/print_report.png)
+
+---
+
+### 11. Database Backup and Restore
+
+Allows administrators to create, download, validate, and restore
+database backup files.
+
+![Database Backup and Restore](screenshots/databaase_backup.png)
+
+---
 
 ### Login Page
 
