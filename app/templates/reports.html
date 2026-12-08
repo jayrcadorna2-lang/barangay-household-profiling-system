@@ -1,0 +1,1651 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Demographic Reports | Barangay Libsong East</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR - SAME AS HOUSEHOLD
+        ========================= */
+
+        .sidebar {
+            width: 265px;
+            min-height: 100vh;
+            background: #102d46;
+            color: white;
+            padding: 25px 16px 20px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            text-align: center;
+            padding: 10px 8px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .municipal-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 13px;
+            border: 2px solid #d6b66a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .municipal-icon i {
+            display: block;
+            line-height: 1;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 18px;
+            line-height: 1.4;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .sidebar-brand p {
+            font-size: 11px;
+            color: #c3d0dc;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            margin-top: 25px;
+            flex: 1;
+        }
+
+        .menu-heading {
+            color: #aebfce;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+            padding: 16px 13px 10px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 6px;
+            color: #e3ebf2;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            transition: 0.2s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .sidebar-menu a.active {
+            background: #d6b66a;
+            color: #102d46;
+            font-weight: bold;
+        }
+
+        .menu-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255,255,255,0.15);
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .user-information {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 18px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #d6b66a;
+            color: #102d46;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            min-width: 0;
+        }
+
+        .user-details strong {
+            display: block;
+            font-size: 13px;
+            color: white;
+            overflow-wrap: anywhere;
+        }
+
+        .user-details span {
+            display: block;
+            font-size: 11px;
+            color: #bdcbd7;
+            margin-top: 4px;
+        }
+
+        .logout-button {
+            width: 100%;
+            padding: 12px;
+            background: #a83d3d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .logout-button:hover {
+            background: #872d2d;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+            background: #f3f5f8;
+        }
+
+        .report-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e1e6ec;
+        }
+
+        .report-heading h1 {
+            color: #102d46;
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .report-heading p {
+            color: #748091;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 5px;
+        }
+
+        .btn-print {
+            padding: 11px 18px;
+            background: #102d46;
+            color: white;
+            border: 1px solid #d6b66a;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-print:hover {
+            background: #1d4b68;
+        }
+
+        /* =========================
+           PRINT HEADER
+        ========================= */
+
+        .print-header {
+            display: none;
+        }
+
+        /* =========================
+           SUMMARY CARDS
+        ========================= */
+
+        .report-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .report-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid #d6b66a;
+        }
+
+        .report-card p {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .report-card h2 {
+            color: #102d46;
+            font-size: 30px;
+        }
+
+        /* =========================
+           REPORT SECTIONS
+        ========================= */
+
+        .report-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .report-section h2 {
+            color: #102d46;
+            font-size: 19px;
+            margin-bottom: 20px;
+        }
+
+        /* =========================
+           TABLES
+        ========================= */
+
+        .report-table-container {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e8edf2;
+            border-radius: 7px;
+        }
+
+        .report-table-container table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 400px;
+        }
+
+        .report-table-container thead {
+            background: #102d46;
+            color: white;
+        }
+
+        .report-table-container th,
+        .report-table-container td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+            font-size: 13px;
+        }
+
+        .report-table-container th {
+            font-weight: 600;
+        }
+
+        .report-table-container tbody tr {
+            transition: background 0.2s;
+        }
+
+        .report-table-container tbody tr:hover {
+            background: #f3f6f9;
+        }
+
+        .total-row {
+            font-weight: bold;
+            background: #eef2f6;
+        }
+
+        /* =========================
+           CHARTS
+        ========================= */
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            padding: 10px;
+        }
+
+        /* =========================
+           SIGNATURES
+        ========================= */
+
+        .signature-section {
+            display: none;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1000px) {
+            .report-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 230px;
+            }
+
+            .main-content {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                padding: 18px;
+            }
+
+            .sidebar-brand {
+                padding-bottom: 18px;
+            }
+
+            .municipal-icon {
+                width: 52px;
+                height: 52px;
+                font-size: 24px;
+            }
+
+            .sidebar-menu {
+                margin-top: 12px;
+            }
+
+            .sidebar-menu a {
+                padding: 11px 13px;
+            }
+
+            .sidebar-footer {
+                margin-top: 12px;
+            }
+
+            .main-content {
+                padding: 22px 16px;
+            }
+
+            .report-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .report-heading h1 {
+                font-size: 23px;
+            }
+
+            .report-section {
+                padding: 17px;
+            }
+
+            .chart-container {
+                height: 280px;
+            }
+
+            .btn-print {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .main-content {
+                padding: 18px 12px;
+            }
+
+            .report-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .report-section {
+                padding: 13px;
+            }
+        }
+
+        /* =========================
+           PRINT SETTINGS
+        ========================= */
+
+        @media print {
+
+            @page {
+                size: A4 portrait;
+                margin: 15mm;
+            }
+
+            body {
+                background: white;
+                color: black;
+                font-size: 11px;
+            }
+
+            .sidebar,
+            .btn-print {
+                display: none !important;
+            }
+
+            .dashboard-layout {
+                display: block;
+                min-height: auto;
+            }
+
+            .main-content {
+                padding: 0;
+                width: 100%;
+            }
+
+            .report-heading {
+                margin-bottom: 15px;
+                padding-bottom: 0;
+                border: none;
+            }
+
+            .report-heading h1 {
+                font-size: 18px;
+                color: black;
+            }
+
+            .report-heading p {
+                color: black;
+            }
+
+            .print-header {
+                display: block;
+                text-align: center;
+                margin-bottom: 20px;
+                padding-bottom: 12px;
+                border-bottom: 2px solid #102d46;
+            }
+
+            .print-header h2 {
+                font-size: 17px;
+                margin-bottom: 5px;
+            }
+
+            .print-header p {
+                font-size: 11px;
+                margin-bottom: 3px;
+            }
+
+            .print-header h3 {
+                margin-top: 12px;
+                font-size: 15px;
+                text-transform: uppercase;
+            }
+
+            .report-cards {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+                margin-bottom: 15px;
+            }
+
+            .report-card {
+                padding: 12px;
+                border: 1px solid #bbb;
+                border-left: 3px solid #d6b66a;
+                border-radius: 0;
+                box-shadow: none;
+                break-inside: avoid;
+            }
+
+            .report-card p {
+                font-size: 10px;
+                margin-bottom: 6px;
+            }
+
+            .report-card h2 {
+                font-size: 20px;
+                color: black;
+            }
+
+            .report-section {
+                padding: 12px;
+                margin-bottom: 15px;
+                border: 1px solid #bbb;
+                border-radius: 0;
+                box-shadow: none;
+                break-inside: avoid;
+            }
+
+            .report-section h2 {
+                font-size: 13px;
+                color: black;
+                margin-bottom: 10px;
+            }
+
+            .report-table-container {
+                overflow: visible;
+            }
+
+            .report-table-container table {
+                min-width: 0;
+                width: 100%;
+            }
+
+            .report-table-container thead {
+                display: table-header-group;
+                background: #e5e5e5 !important;
+                color: black !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .report-table-container th,
+            .report-table-container td {
+                padding: 7px;
+                font-size: 10px;
+                border: 1px solid #bbb;
+                color: black;
+            }
+
+            .report-table-container tbody tr:hover {
+                background: transparent;
+            }
+
+            .total-row {
+                background: #eee !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .chart-container {
+                height: 240px;
+                padding: 5px;
+            }
+
+            .signature-section {
+                display: flex;
+                justify-content: space-between;
+                gap: 30px;
+                margin-top: 35px;
+                break-inside: avoid;
+            }
+
+            .signature-box {
+                width: 45%;
+                text-align: center;
+                padding-top: 35px;
+            }
+
+            .signature-box strong {
+                display: block;
+                border-top: 1px solid black;
+                padding-top: 7px;
+                font-size: 11px;
+            }
+
+            .signature-box span {
+                display: block;
+                font-size: 10px;
+                margin-top: 3px;
+            }
+
+            canvas {
+                max-width: 100% !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="municipal-icon">
+                <i class="fa-solid fa-landmark" aria-hidden="true"></i>
+            </div>
+
+            <h2>Barangay Libsong East</h2>
+
+            <p>HOUSEHOLD PROFILING SYSTEM</p>
+
+        </div>
+
+        <nav class="sidebar-menu" aria-label="Main navigation">
+
+            <div class="menu-heading">Main Menu</div>
+
+            <a href="{{ url_for('main.dashboard') }}">
+                <span class="menu-icon">🏠</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.households') }}">
+                <span class="menu-icon">🏘️</span>
+                Household Management
+            </a>
+
+            <a href="{{ url_for('main.residents') }}">
+                <span class="menu-icon">👥</span>
+                Resident Management
+            </a>
+
+            <a href="{{ url_for('main.reports') }}" class="active">
+                <span class="menu-icon">📊</span>
+                Demographic Reports
+            </a>
+
+            {% if session.get("role") == "Administrator" %}
+
+            <div class="menu-heading">Administration</div>
+
+            <a href="{{ url_for('main.users') }}">
+                <span class="menu-icon">🔐</span>
+                User Management
+            </a>
+
+            <a href="{{ url_for('main.activity_logs') }}">
+                <span class="menu-icon">📋</span>
+                Activity Logs
+            </a>
+
+            <a href="{{ url_for('main.database_backup') }}">
+                <span class="menu-icon">💾</span>
+                Database Backup & Restore
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+        <!-- USER INFORMATION -->
+        <div class="sidebar-footer">
+
+            <div class="user-information">
+
+                <div class="user-avatar">
+                    {{ (session.get("username") or "U")[0]|upper }}
+                </div>
+
+                <div class="user-details">
+                    <strong>{{ session.get("username") }}</strong>
+                    <span>{{ session.get("role") }}</span>
+                </div>
+
+            </div>
+
+            <form method="POST" action="{{ url_for('main.logout') }}">
+
+                <button type="submit" class="logout-button">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- PRINT HEADER -->
+        <div class="print-header">
+            <h2>Republic of the Philippines</h2>
+            <p>Province of Pangasinan</p>
+            <p>Municipality of Lingayen</p>
+            <p><strong>BARANGAY LIBSONG EAST</strong></p>
+
+            <h3>Demographic Population Report</h3>
+
+            <p>
+                Date Generated:
+                {{ generated_at.strftime('%B %d, %Y') }}
+            </p>
+        </div>
+
+        <!-- PAGE HEADER -->
+        <div class="report-heading">
+
+            <div>
+                <h1>Demographic Reports</h1>
+
+                <p>
+                    Population summary of Barangay Libsong East.
+                </p>
+
+                <p>
+                    Report generated:
+                    {{ generated_at.strftime('%B %d, %Y - %I:%M %p') }}
+                </p>
+            </div>
+
+            <button onclick="printDemographicReport()" class="btn-print">
+                🖨️ Print / Save as PDF
+            </button>
+
+        </div>
+
+        <!-- GENERAL SUMMARY -->
+        <section class="report-cards">
+
+            <div class="report-card">
+                <p>Total Households</p>
+                <h2>{{ total_households }}</h2>
+            </div>
+
+            <div class="report-card">
+                <p>Total Residents</p>
+                <h2>{{ total_residents }}</h2>
+            </div>
+
+            <div class="report-card">
+                <p>Male Residents</p>
+                <h2>{{ total_male }}</h2>
+            </div>
+
+            <div class="report-card">
+                <p>Female Residents</p>
+                <h2>{{ total_female }}</h2>
+            </div>
+
+            <div class="report-card">
+                <p>Senior Citizens</p>
+                <h2>{{ total_seniors }}</h2>
+            </div>
+
+            <div class="report-card">
+                <p>School-age Children</p>
+                <h2>{{ total_school_age }}</h2>
+            </div>
+
+            <div class="report-card">
+                <p>Residents with Disabilities</p>
+                <h2>{{ total_pwd }}</h2>
+            </div>
+
+            <div class="report-card">
+                <p>Solo Parents</p>
+                <h2>{{ total_solo_parents }}</h2>
+            </div>
+
+        </section>
+
+        <!-- SEX SUMMARY -->
+        <section class="report-section">
+
+            <h2>Population by Sex</h2>
+
+            <div class="report-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sex</th>
+                            <th>Number of Residents</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>Male</td>
+                            <td>{{ total_male }}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Female</td>
+                            <td>{{ total_female }}</td>
+                        </tr>
+
+                        <tr class="total-row">
+                            <td>Total</td>
+                            <td>{{ total_male + total_female }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- AGE GROUP REPORT -->
+        <section class="report-section">
+
+            <h2>Population by Age Group</h2>
+
+            <div class="report-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Age Group</th>
+                            <th>Number of Residents</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for group, count in age_groups.items() %}
+                        <tr>
+                            <td>{{ group }}</td>
+                            <td>{{ count }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2">
+                                No age group records available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        <tr class="total-row">
+                            <td>Total</td>
+                            <td>{{ total_residents }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- PUROK REPORT -->
+        <section class="report-section">
+
+            <h2>Population by Purok</h2>
+
+            <div class="report-table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Purok</th>
+                            <th>Number of Households</th>
+                            <th>Number of Residents</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for purok, data in purok_summary.items() %}
+                        <tr>
+                            <td>{{ purok }}</td>
+                            <td>{{ data.households }}</td>
+                            <td>{{ data.residents }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3">
+                                No household records available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        <tr class="total-row">
+                            <td>Total</td>
+                            <td>{{ total_households }}</td>
+                            <td>{{ total_residents }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- AGE GROUP CHART -->
+        <section class="report-section">
+
+            <h2>Population Distribution by Age Group</h2>
+
+            <div class="chart-container">
+                <canvas id="ageGroupChart"></canvas>
+            </div>
+
+        </section>
+
+        <!-- PUROK CHART -->
+        <section class="report-section">
+
+            <h2>Number of Residents per Purok</h2>
+
+            <div class="chart-container">
+                <canvas id="purokChart"></canvas>
+            </div>
+
+        </section>
+
+        <!-- SIGNATURES - PRINT ONLY IN ORIGINAL PAGE -->
+        <section class="signature-section">
+
+            <div class="signature-box">
+                <strong>Barangay Secretary</strong>
+                <span>Prepared by</span>
+            </div>
+
+            <div class="signature-box">
+                <strong>Barangay Captain</strong>
+                <span>Noted by</span>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const ageLabels = {{ age_groups.keys() | list | tojson }};
+    const ageValues = {{ age_groups.values() | list | tojson }};
+
+    const purokLabels = {{ purok_labels | tojson }};
+    const purokValues = {{ purok_values | tojson }};
+
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js failed to load.");
+        return;
+    }
+
+    // AGE GROUP PIE CHART
+    new Chart(document.getElementById("ageGroupChart"), {
+        type: "pie",
+
+        data: {
+            labels: ageLabels,
+
+            datasets: [{
+                label: "Number of Residents",
+                data: ageValues,
+
+                backgroundColor: [
+                    "#102d46",
+                    "#d6b66a",
+                    "#3498db",
+                    "#2ecc71",
+                    "#9b59b6"
+                ],
+
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+    });
+
+    // PUROK BAR CHART
+    new Chart(document.getElementById("purokChart"), {
+        type: "bar",
+
+        data: {
+            labels: purokLabels,
+
+            datasets: [{
+                label: "Number of Residents",
+                data: purokValues,
+                backgroundColor: "#102d46",
+                borderColor: "#d6b66a",
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+<!-- =========================
+     PRINT / SAVE AS PDF
+========================= -->
+
+<script>
+
+// Safely escape values before inserting them into the print document.
+function escapeHTML(value) {
+
+    const element = document.createElement("div");
+
+    element.textContent = value ?? "";
+
+    return element.innerHTML;
+}
+
+
+function printDemographicReport() {
+
+    // =================================
+    // HOUSEHOLD DATA
+    // =================================
+
+    const households = [
+
+        {% for household in households %}
+
+        {
+            household_code:
+                {{ household.household_code | default('N/A', true) | tojson }},
+
+            household_head:
+                {{ household.household_head_name | default('N/A', true) | tojson }},
+
+            purok:
+                {{ household.purok | default('N/A', true) | tojson }},
+
+            address:
+                {{ household.address | default('N/A', true) | tojson }},
+
+            resident_count:
+                {{ household.residents | length }}
+        }
+
+        {% if not loop.last %},{% endif %}
+
+        {% endfor %}
+
+    ];
+
+
+    // =================================
+    // RESIDENT DATA
+    // =================================
+
+    const residents = [
+
+        {% for resident in residents %}
+
+        {
+            full_name:
+
+                {% if resident.full_name is defined and resident.full_name %}
+                    {{ resident.full_name | tojson }}
+                {% else %}
+                    {{ (
+                        resident.first_name | default('', true) ~ ' ' ~
+                        (resident.middle_name ~ ' ' if resident.middle_name else '') ~
+                        resident.last_name | default('', true)
+                    ) | trim | tojson }}
+                {% endif %},
+
+            household_code:
+                {{ (
+                    resident.household.household_code
+                    if resident.household else 'N/A'
+                ) | tojson }},
+
+            sex:
+                {{ resident.sex | default('N/A', true) | tojson }},
+
+            age:
+                {{ resident.age | default('N/A', true) | tojson }},
+
+            relationship:
+                {{ resident.relationship_to_head | default('N/A', true) | tojson }},
+
+            pwd:
+                {{ resident.is_pwd | default(false, true) | tojson }},
+
+            solo_parent:
+                {{ resident.is_solo_parent | default(false, true) | tojson }}
+        }
+
+        {% if not loop.last %},{% endif %}
+
+        {% endfor %}
+
+    ];
+
+
+    // =================================
+    // SUMMARY DATA
+    // =================================
+
+    const totalHouseholds = {{ total_households }};
+    const totalResidents = {{ total_residents }};
+    const totalPWD = {{ total_pwd }};
+    const totalSoloParents = {{ total_solo_parents }};
+
+
+    // =================================
+    // HOUSEHOLD TABLE ROWS
+    // =================================
+
+    const householdRows = households.map((household, index) => {
+
+        return `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHTML(household.household_code)}</td>
+                <td>${escapeHTML(household.household_head)}</td>
+                <td>${escapeHTML(household.purok)}</td>
+                <td>${escapeHTML(household.address)}</td>
+                <td>${household.resident_count}</td>
+            </tr>
+        `;
+
+    }).join("");
+
+
+    // =================================
+    // RESIDENT TABLE ROWS
+    // =================================
+
+    const residentRows = residents.map((resident, index) => {
+
+        return `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHTML(resident.full_name)}</td>
+                <td>${escapeHTML(resident.household_code)}</td>
+                <td>${escapeHTML(resident.sex)}</td>
+                <td>${escapeHTML(resident.age)}</td>
+                <td>${escapeHTML(resident.relationship)}</td>
+                <td>${resident.pwd ? "Yes" : "No"}</td>
+                <td>${resident.solo_parent ? "Yes" : "No"}</td>
+            </tr>
+        `;
+
+    }).join("");
+
+
+    // =================================
+    // GENERATED DATE
+    // =================================
+
+    const generatedDate = new Date().toLocaleDateString(
+        "en-PH",
+        {
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        }
+    );
+
+
+    // =================================
+    // OPEN PRINT WINDOW
+    // =================================
+
+    const printWindow = window.open(
+        "",
+        "_blank",
+        "width=1100,height=800"
+    );
+
+    if (!printWindow) {
+
+        alert(
+            "Please allow pop-ups in your browser to print the report."
+        );
+
+        return;
+    }
+
+
+    // =================================
+    // PRINT DOCUMENT
+    // =================================
+
+    printWindow.document.open();
+
+    printWindow.document.write(`
+
+        <!DOCTYPE html>
+
+        <html lang="en">
+
+        <head>
+
+            <meta charset="UTF-8">
+
+            <meta name="viewport"
+                  content="width=device-width, initial-scale=1.0">
+
+            <title>
+                Barangay Libsong East - Demographic Report
+            </title>
+
+            <style>
+
+                * {
+                    box-sizing: border-box;
+                }
+
+                body {
+                    font-family: Arial, Helvetica, sans-serif;
+                    color: #000;
+                    font-size: 11px;
+                    margin: 20px;
+                }
+
+                /* =========================
+                   DOCUMENT HEADER
+                ========================= */
+
+                .document-header {
+                    text-align: center;
+                    line-height: 1.5;
+                    margin-bottom: 25px;
+                    padding-bottom: 15px;
+                    border-bottom: 2px solid #102d46;
+                }
+
+                .document-header h2 {
+                    font-size: 16px;
+                    margin-bottom: 5px;
+                }
+
+                .document-header h3 {
+                    font-size: 14px;
+                    margin: 5px 0;
+                }
+
+                .document-header p {
+                    margin: 2px 0;
+                }
+
+                .document-title {
+                    margin-top: 15px;
+                    font-size: 16px;
+                    font-weight: bold;
+                }
+
+                /* =========================
+                   SECTION TITLES
+                ========================= */
+
+                .section-title {
+                    font-size: 13px;
+                    margin-top: 25px;
+                    margin-bottom: 10px;
+                    text-transform: uppercase;
+                    color: #102d46;
+                }
+
+                /* =========================
+                   TABLES
+                ========================= */
+
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    margin-bottom: 20px;
+                }
+
+                th,
+                td {
+                    border: 1px solid #777;
+                    padding: 7px;
+                    text-align: left;
+                    vertical-align: middle;
+                    overflow-wrap: anywhere;
+                }
+
+                th {
+                    background: #e5e5e5;
+                    font-weight: bold;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+
+                .summary-table th:last-child,
+                .summary-table td:last-child {
+                    text-align: center;
+                    width: 25%;
+                }
+
+                .summary-table td:first-child {
+                    font-weight: bold;
+                }
+
+                .summary-table td:last-child {
+                    font-weight: bold;
+                }
+
+                /* =========================
+                   TABLE NUMBER
+                ========================= */
+
+                .number-column {
+                    width: 35px;
+                    text-align: center;
+                }
+
+                /* =========================
+                   SIGNATURES
+                ========================= */
+
+                .signature-section {
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 40px;
+                    margin-top: 65px;
+                    page-break-inside: avoid;
+                    break-inside: avoid;
+                }
+
+                .signature-box {
+                    width: 42%;
+                    text-align: center;
+                    padding-top: 35px;
+                }
+
+                .signature-box strong {
+                    display: block;
+                    border-top: 1px solid #000;
+                    padding-top: 7px;
+                    font-size: 11px;
+                }
+
+                .signature-box span {
+                    display: block;
+                    margin-top: 3px;
+                    font-size: 10px;
+                }
+
+                /* =========================
+                   PAGE SETTINGS
+                ========================= */
+
+                @page {
+                    size: A4 landscape;
+                    margin: 12mm;
+                }
+
+                @media print {
+
+                    body {
+                        margin: 0;
+                    }
+
+                    thead {
+                        display: table-header-group;
+                    }
+
+                    tfoot {
+                        display: table-footer-group;
+                    }
+
+                    tr {
+                        page-break-inside: avoid;
+                        break-inside: avoid;
+                    }
+
+                    .section-title {
+                        page-break-after: avoid;
+                        break-after: avoid;
+                    }
+
+                }
+
+            </style>
+
+        </head>
+
+        <body>
+
+            <!-- DOCUMENT HEADER -->
+
+            <div class="document-header">
+
+                <h2>REPUBLIC OF THE PHILIPPINES</h2>
+
+                <p>Province of Pangasinan</p>
+
+                <p>Municipality of Lingayen</p>
+
+                <h3>BARANGAY LIBSONG EAST</h3>
+
+                <div class="document-title">
+                    HOUSEHOLD AND DEMOGRAPHIC REPORT
+                </div>
+
+                <p>
+                    Date Generated: ${generatedDate}
+                </p>
+
+            </div>
+
+
+            <!-- POPULATION SUMMARY -->
+
+            <h3 class="section-title">
+                POPULATION SUMMARY
+            </h3>
+
+            <table class="summary-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Description</th>
+                        <th>Total</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>Total Households</td>
+                        <td>${totalHouseholds}</td>
+                    </tr>
+
+                    <tr>
+                        <td>Total Residents</td>
+                        <td>${totalResidents}</td>
+                    </tr>
+
+                    <tr>
+                        <td>Residents with Disabilities (PWD)</td>
+                        <td>${totalPWD}</td>
+                    </tr>
+
+                    <tr>
+                        <td>Solo Parents</td>
+                        <td>${totalSoloParents}</td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+
+            <!-- COMPLETE HOUSEHOLD LIST -->
+
+            <h3 class="section-title">
+                COMPLETE LIST OF HOUSEHOLDS
+            </h3>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th class="number-column">No.</th>
+                        <th>Household Code</th>
+                        <th>Household Head</th>
+                        <th>Purok</th>
+                        <th>Address</th>
+                        <th>Number of Residents</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    ${householdRows || `
+                        <tr>
+                            <td colspan="6" style="text-align:center;">
+                                No household records available.
+                            </td>
+                        </tr>
+                    `}
+
+                </tbody>
+
+            </table>
+
+
+            <!-- COMPLETE RESIDENT LIST -->
+
+            <h3 class="section-title">
+                COMPLETE LIST OF RESIDENTS
+            </h3>
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th class="number-column">No.</th>
+                        <th>Full Name</th>
+                        <th>Household Code</th>
+                        <th>Sex</th>
+                        <th>Age</th>
+                        <th>Relationship</th>
+                        <th>PWD</th>
+                        <th>Solo Parent</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    ${residentRows || `
+                        <tr>
+                            <td colspan="8" style="text-align:center;">
+                                No resident records available.
+                            </td>
+                        </tr>
+                    `}
+
+                </tbody>
+
+            </table>
+
+
+            <!-- SIGNATURE SECTION -->
+
+            <div class="signature-section">
+
+                <div class="signature-box">
+
+                    <strong>Barangay Secretary</strong>
+
+                    <span>Prepared by</span>
+
+                </div>
+
+                <div class="signature-box">
+
+                    <strong>Barangay Captain</strong>
+
+                    <span>Noted by</span>
+
+                </div>
+
+            </div>
+
+
+            <script>
+
+                window.onload = function() {
+
+                    window.focus();
+
+                    window.print();
+
+                };
+
+            <\/script>
+
+        </body>
+
+        </html>
+
+    `);
+
+    printWindow.document.close();
+
+}
+
+</script>
+
+</body>
+</html>

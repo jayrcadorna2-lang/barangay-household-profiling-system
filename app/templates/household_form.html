@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Household Form | Barangay Libsong East</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+            min-height: 100vh;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            background: #102d46;
+            color: white;
+            padding: 20px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #d6b66a;
+        }
+
+        .topbar h2 {
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .topbar a {
+            text-decoration: none;
+            color: #102d46;
+            background: #d6b66a;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .topbar a:hover {
+            background: #e8ca7d;
+            transform: translateY(-2px);
+        }
+
+        /* MAIN CONTENT */
+        .dashboard {
+            min-height: calc(100vh - 75px);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 50px 20px;
+        }
+
+        /* FORM CONTAINER */
+        .login-container {
+            width: 100%;
+            max-width: 600px;
+            background: #ffffff;
+            padding: 35px 40px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(16, 45, 70, 0.10);
+            border-top: 5px solid #d6b66a;
+        }
+
+        .login-container h2 {
+            color: #102d46;
+            font-size: 25px;
+            margin-bottom: 8px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e5e9ef;
+        }
+
+        .login-container h2::after {
+            content: "";
+            display: block;
+            width: 55px;
+            height: 3px;
+            background: #d6b66a;
+            margin-top: 12px;
+        }
+
+        /* FORM */
+        form {
+            margin-top: 25px;
+        }
+
+        form label {
+            display: block;
+            margin-bottom: 8px;
+            margin-top: 18px;
+            color: #263445;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        form input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #ccd4de;
+            border-radius: 6px;
+            outline: none;
+            font-size: 14px;
+            color: #263445;
+            background: #ffffff;
+            transition: 0.3s;
+        }
+
+        form input::placeholder {
+            color: #9aa5b1;
+        }
+
+        form input:focus {
+            border-color: #102d46;
+            box-shadow: 0 0 0 3px rgba(16, 45, 70, 0.10);
+        }
+
+        /* SUBMIT BUTTON */
+        form button {
+            width: 100%;
+            margin-top: 28px;
+            padding: 14px;
+            background: #102d46;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        form button:hover {
+            background: #1b4669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(16, 45, 70, 0.18);
+        }
+
+        /* FLASH MESSAGES */
+        .message {
+            padding: 12px 15px;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .message.success {
+            background: #e5f5eb;
+            color: #206b3b;
+            border: 1px solid #b9e2c7;
+        }
+
+        .message.error,
+        .message.danger {
+            background: #fdeaea;
+            color: #a52828;
+            border: 1px solid #f3c3c3;
+        }
+
+        .message.warning {
+            background: #fff5dc;
+            color: #856404;
+            border: 1px solid #f2dfaa;
+        }
+
+        .message.info {
+            background: #e8f2fc;
+            color: #245780;
+            border: 1px solid #c6def5;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 600px) {
+            .topbar {
+                padding: 16px 18px;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .topbar h2 {
+                font-size: 17px;
+            }
+
+            .topbar a {
+                font-size: 12px;
+                padding: 9px 12px;
+            }
+
+            .dashboard {
+                padding: 25px 15px;
+            }
+
+            .login-container {
+                padding: 25px 20px;
+            }
+
+            .login-container h2 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <h2>Barangay Libsong East</h2>
+    <a href="{{ url_for('main.households') }}">← Back to Households</a>
+</header>
+
+<main class="dashboard">
+
+    <div class="login-container">
+
+        <h2>
+            {% if household %}
+                Edit Household
+            {% else %}
+                Register New Household
+            {% endif %}
+        </h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <p class="message {{ category }}">{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+
+            <label for="household_code">Household Number</label>
+            <input
+                type="text"
+                id="household_code"
+                name="household_code"
+                value="{{ household.household_code if household else '' }}"
+                placeholder="Example: H-0001"
+                required>
+
+            <label for="purok">Purok</label>
+            <input
+                type="text"
+                id="purok"
+                name="purok"
+                value="{{ household.purok if household else '' }}"
+                placeholder="Example: Purok 1"
+                required>
+
+            <label for="address">Complete Address</label>
+            <input
+                type="text"
+                id="address"
+                name="address"
+                value="{{ household.address if household else '' }}"
+                placeholder="Enter household address"
+                required>
+
+            <label for="household_head_name">Household Head Name</label>
+            <input
+                type="text"
+                id="household_head_name"
+                name="household_head_name"
+                value="{{ household.household_head_name if household else '' }}"
+                placeholder="Enter household head's name"
+                required>
+
+            <button type="submit">
+                {% if household %}
+                    Update Household
+                {% else %}
+                    Save Household
+                {% endif %}
+            </button>
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+</html>

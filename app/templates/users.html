@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>User Management | Barangay Libsong East</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR - SAME AS REPORTS
+        ========================= */
+
+        .sidebar {
+            width: 265px;
+            min-height: 100vh;
+            background: #102d46;
+            color: white;
+            padding: 25px 16px 20px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            text-align: center;
+            padding: 10px 8px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .brand-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 13px;
+            border: 2px solid #d6b66a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .brand-icon i {
+            display: block;
+            line-height: 1;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 18px;
+            line-height: 1.4;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .sidebar-brand p {
+            font-size: 11px;
+            color: #c3d0dc;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            margin-top: 25px;
+            flex: 1;
+        }
+
+        .menu-heading {
+            color: #aebfce;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+            padding: 16px 13px 10px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 6px;
+            color: #e3ebf2;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            transition: 0.2s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .sidebar-menu a.active {
+            background: #d6b66a;
+            color: #102d46;
+            font-weight: bold;
+        }
+
+        .menu-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        /* SIDEBAR FOOTER */
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255,255,255,0.15);
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .user-information {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 18px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #d6b66a;
+            color: #102d46;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            min-width: 0;
+        }
+
+        .user-details strong {
+            display: block;
+            font-size: 13px;
+            color: white;
+            overflow-wrap: anywhere;
+        }
+
+        .user-details span {
+            display: block;
+            font-size: 11px;
+            color: #bdcbd7;
+            margin-top: 4px;
+        }
+
+        .logout-button {
+            width: 100%;
+            padding: 12px;
+            background: #a83d3d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .logout-button:hover {
+            background: #872d2d;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+            background: #f3f5f8;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e1e6ec;
+        }
+
+        .page-heading h1 {
+            color: #102d46;
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .page-heading p {
+            color: #748091;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 5px;
+        }
+
+        .header-label {
+            display: inline-block;
+            background: #e5edf4;
+            color: #102d46;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: bold;
+            letter-spacing: 0.7px;
+            margin-bottom: 10px;
+        }
+
+        /* =========================
+           BUTTONS
+        ========================= */
+
+        .btn-add {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #102d46;
+            color: white;
+            text-decoration: none;
+            border: 1px solid #d6b66a;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-add:hover {
+            background: #1d4b68;
+        }
+
+        .btn-edit,
+        .btn-deactivate,
+        .btn-activate {
+            display: inline-block;
+            padding: 7px 11px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            text-decoration: none;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-edit,
+        .btn-activate {
+            background: #2876b9;
+        }
+
+        .btn-edit:hover,
+        .btn-activate:hover {
+            background: #1e5c91;
+        }
+
+        .btn-deactivate {
+            background: #bd3c3c;
+        }
+
+        .btn-deactivate:hover {
+            background: #962d2d;
+        }
+
+        /* =========================
+           TABLE CARD
+        ========================= */
+
+        .table-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .table-heading h2 {
+            color: #102d46;
+            font-size: 19px;
+        }
+
+        .account-count {
+            background: #e8eef4;
+            color: #102d46;
+            padding: 9px 13px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e8edf2;
+            border-radius: 7px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #102d46;
+            color: white;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+            font-size: 13px;
+        }
+
+        th {
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            transition: background 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #f3f6f9;
+        }
+
+        /* =========================
+           STATUS AND ROLE BADGES
+        ========================= */
+
+        .status-active {
+            display: inline-block;
+            background: #d4edda;
+            color: #155724;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status-inactive {
+            display: inline-block;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .role-badge {
+            display: inline-block;
+            background: #e5edf4;
+            color: #102d46;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .current-account {
+            display: inline-block;
+            color: #777;
+            font-size: 11px;
+            font-style: italic;
+        }
+
+        .action-cell {
+            white-space: nowrap;
+        }
+
+        .action-links {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .action-links form {
+            display: inline;
+        }
+
+        .empty-records {
+            text-align: center;
+            padding: 30px;
+            color: #718096;
+        }
+
+        /* =========================
+           FLASH MESSAGES
+        ========================= */
+
+        .message {
+            padding: 13px 16px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .message.error,
+        .message.danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .message.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 1000px) {
+            .table-card {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 230px;
+            }
+
+            .main-content {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                padding: 18px;
+            }
+
+            .sidebar-brand {
+                padding-bottom: 18px;
+            }
+
+            .brand-icon {
+                width: 52px;
+                height: 52px;
+                font-size: 24px;
+            }
+
+            .sidebar-menu {
+                margin-top: 12px;
+            }
+
+            .sidebar-menu a {
+                padding: 11px 13px;
+            }
+
+            .sidebar-footer {
+                margin-top: 12px;
+            }
+
+            .main-content {
+                padding: 22px 16px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
+            }
+
+            .table-card {
+                padding: 17px;
+            }
+
+            .btn-add {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .main-content {
+                padding: 18px 12px;
+            }
+
+            .page-heading h1 {
+                font-size: 21px;
+            }
+
+            .table-card {
+                padding: 13px;
+            }
+
+            .table-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="brand-icon">
+                <i class="fa-solid fa-landmark" aria-hidden="true"></i>
+            </div>
+
+            <h2>Barangay Libsong East</h2>
+            <p>HOUSEHOLD PROFILING SYSTEM</p>
+
+        </div>
+
+        <nav class="sidebar-menu" aria-label="Main navigation">
+
+            <div class="menu-heading">Main Menu</div>
+
+            <a href="{{ url_for('main.dashboard') }}">
+                <span class="menu-icon">🏠</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.households') }}">
+                <span class="menu-icon">🏘️</span>
+                Household Management
+            </a>
+
+            <a href="{{ url_for('main.residents') }}">
+                <span class="menu-icon">👥</span>
+                Resident Management
+            </a>
+
+            <a href="{{ url_for('main.reports') }}">
+                <span class="menu-icon">📊</span>
+                Demographic Reports
+            </a>
+
+            {% if session.get("role") == "Administrator" %}
+
+            <div class="menu-heading">Administration</div>
+
+            <a href="{{ url_for('main.users') }}" class="active">
+                <span class="menu-icon">🔐</span>
+                User Management
+            </a>
+
+            <a href="{{ url_for('main.activity_logs') }}">
+                <span class="menu-icon">📋</span>
+                Activity Logs
+            </a>
+
+            <a href="{{ url_for('main.database_backup') }}">
+                <span class="menu-icon">💾</span>
+                Database Backup & Restore
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+        <!-- SIDEBAR FOOTER -->
+        <div class="sidebar-footer">
+
+            <div class="user-information">
+
+                <div class="user-avatar">
+                    {{ (session.get("username") or "U")[0]|upper }}
+                </div>
+
+                <div class="user-details">
+                    <strong>{{ session.get("username") }}</strong>
+                    <span>{{ session.get("role") }}</span>
+                </div>
+
+            </div>
+
+            <form method="POST" action="{{ url_for('main.logout') }}">
+
+                <button type="submit" class="logout-button">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- PAGE HEADING -->
+        <div class="page-heading">
+
+            <div>
+                <h1>User Management</h1>
+
+                <p>
+                    Manage barangay staff accounts and system access.
+                </p>
+            </div>
+
+            <a href="{{ url_for('main.add_user') }}" class="btn-add">
+                <i class="fa-solid fa-user-plus"></i>
+                &nbsp; Add Staff Account
+            </a>
+
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- USER RECORDS -->
+        <section class="table-card">
+
+            <div class="table-heading">
+
+                <h2>
+                    <i class="fa-solid fa-users"></i>
+                    &nbsp; Registered Staff Accounts
+                </h2>
+
+                <div class="account-count">
+                    Total Accounts: {{ users|length }}
+                </div>
+
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Account Status</th>
+                            <th>Created At</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for staff in users %}
+
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                <strong>{{ staff.username }}</strong>
+                            </td>
+
+                            <td>
+                                <span class="role-badge">
+                                    {{ staff.role }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if staff.is_active %}
+                                    <span class="status-active">Active</span>
+                                {% else %}
+                                    <span class="status-inactive">Inactive</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ staff.created_at.strftime("%Y-%m-%d") if staff.created_at else "N/A" }}
+                            </td>
+
+                            <td class="action-cell">
+
+                                <div class="action-links">
+
+                                    <a href="{{ url_for('main.edit_user', id=staff.id) }}"
+                                       class="btn-edit">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                        Edit
+                                    </a>
+
+                                    {% if staff.id != current_user_id %}
+
+                                    <form
+                                        action="{{ url_for('main.toggle_user', id=staff.id) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Are you sure you want to change this account status?');">
+
+                                        {% if staff.is_active %}
+
+                                            <button type="submit"
+                                                    class="btn-deactivate">
+                                                <i class="fa-solid fa-user-slash"></i>
+                                                Deactivate
+                                            </button>
+
+                                        {% else %}
+
+                                            <button type="submit"
+                                                    class="btn-activate">
+                                                <i class="fa-solid fa-user-check"></i>
+                                                Activate
+                                            </button>
+
+                                        {% endif %}
+
+                                    </form>
+
+                                    {% else %}
+
+                                        <span class="current-account">
+                                            Current Account
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty-records">
+                                <i class="fa-solid fa-folder-open"></i>
+                                <br><br>
+                                No staff accounts found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

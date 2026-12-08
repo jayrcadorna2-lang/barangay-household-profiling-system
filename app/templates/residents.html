@@ -1,0 +1,1020 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resident Management | Barangay Libsong East</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR - SAME AS HOUSEHOLD
+        ========================= */
+
+        .sidebar {
+            width: 265px;
+            min-height: 100vh;
+            background: #102d46;
+            color: white;
+            padding: 25px 16px 20px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            text-align: center;
+            padding: 10px 8px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .municipal-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 13px;
+            border: 2px solid #d6b66a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .municipal-icon i {
+            display: block;
+            line-height: 1;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 18px;
+            line-height: 1.4;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .sidebar-brand p {
+            font-size: 11px;
+            color: #c3d0dc;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            margin-top: 25px;
+            flex: 1;
+        }
+
+        .menu-heading {
+            color: #aebfce;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+            padding: 16px 13px 10px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 6px;
+            color: #e3ebf2;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            transition: 0.2s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .sidebar-menu a.active {
+            background: #d6b66a;
+            color: #102d46;
+            font-weight: bold;
+        }
+
+        .menu-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255,255,255,0.15);
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .user-information {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 18px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #d6b66a;
+            color: #102d46;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            min-width: 0;
+        }
+
+        .user-details strong {
+            display: block;
+            font-size: 13px;
+            color: white;
+            overflow-wrap: anywhere;
+        }
+
+        .user-details span {
+            display: block;
+            font-size: 11px;
+            color: #bdcbd7;
+            margin-top: 4px;
+        }
+
+        .logout-button {
+            width: 100%;
+            padding: 12px;
+            background: #a83d3d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .logout-button:hover {
+            background: #872d2d;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+            background: #f3f5f8;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-label {
+            display: inline-block;
+            color: #a1843e;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .page-header h1 {
+            color: #102d46;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* =========================
+           FLASH MESSAGES
+        ========================= */
+
+        .message {
+            padding: 13px 16px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .message.success {
+            background: #e5f5eb;
+            color: #206b3b;
+            border: 1px solid #b9e2c7;
+        }
+
+        .message.error,
+        .message.danger {
+            background: #fdeaea;
+            color: #a52828;
+            border: 1px solid #f3c3c3;
+        }
+
+        .message.warning {
+            background: #fff5dc;
+            color: #856404;
+            border: 1px solid #f2dfaa;
+        }
+
+        .message.info {
+            background: #e8f2fc;
+            color: #245780;
+            border: 1px solid #c6def5;
+        }
+
+        /* =========================
+           RESIDENT TABLE CARD
+        ========================= */
+
+        .resident-table-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border-top: 4px solid #d6b66a;
+            box-shadow: 0 3px 12px rgba(16,45,70,0.06);
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .table-heading h2 {
+            color: #102d46;
+            font-size: 19px;
+            margin-bottom: 6px;
+        }
+
+        .table-heading p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .resident-count {
+            background: #f8f2e3;
+            color: #806525;
+            padding: 10px 14px;
+            border: 1px solid #eadbb5;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        /* =========================
+           BUTTONS
+        ========================= */
+
+        .btn-add {
+            display: inline-block;
+            padding: 11px 17px;
+            background: #102d46;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #1b4669;
+            transform: translateY(-2px);
+        }
+
+        .btn-edit,
+        .btn-delete {
+            display: inline-block;
+            padding: 7px 11px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            text-decoration: none;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-edit {
+            background: #2876b9;
+        }
+
+        .btn-edit:hover {
+            background: #1e5c91;
+        }
+
+        .btn-delete {
+            background: #bd3c3c;
+        }
+
+        .btn-delete:hover {
+            background: #962d2d;
+        }
+
+        .action-cell {
+            white-space: nowrap;
+        }
+
+        .action-cell form {
+            display: inline;
+        }
+
+        .action-links {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        /* =========================
+           SEARCH AND FILTER
+        ========================= */
+
+        .filter-card {
+            background: #f8fafc;
+            border: 1px solid #e0e6ed;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 22px;
+        }
+
+        .filter-card h3 {
+            color: #102d46;
+            font-size: 15px;
+            margin-bottom: 16px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 7px;
+            color: #344054;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccd4de;
+            border-radius: 6px;
+            background: white;
+            font-size: 13px;
+            color: #263445;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            border-color: #102d46;
+            box-shadow: 0 0 0 3px rgba(16,45,70,0.08);
+        }
+
+        .filter-button,
+        .reset-button {
+            display: inline-block;
+            padding: 11px 15px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            text-align: center;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .filter-button {
+            background: #102d46;
+            color: white;
+        }
+
+        .filter-button:hover {
+            background: #1b4669;
+        }
+
+        .reset-button {
+            background: #e5e9ef;
+            color: #344054;
+        }
+
+        .reset-button:hover {
+            background: #d4dbe4;
+        }
+
+        .filter-results {
+            color: #718096;
+            font-size: 12px;
+            margin-top: 13px;
+        }
+
+        /* =========================
+           TABLE
+        ========================= */
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        thead {
+            background: #102d46;
+            color: white;
+        }
+
+        th, td {
+            padding: 13px 11px;
+            text-align: left;
+            border-bottom: 1px solid #e8edf2;
+            font-size: 12px;
+        }
+
+        th {
+            white-space: nowrap;
+            font-weight: 600;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .resident-name {
+            font-weight: bold;
+            color: #263445;
+        }
+
+        .age-badge {
+            display: inline-block;
+            background: #f8f2e3;
+            color: #806525;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .status-yes {
+            display: inline-block;
+            background: #e5f5eb;
+            color: #206b3b;
+            padding: 5px 9px;
+            border-radius: 15px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status-no {
+            display: inline-block;
+            background: #eef0f3;
+            color: #667085;
+            padding: 5px 9px;
+            border-radius: 15px;
+            font-size: 11px;
+        }
+
+        .empty-records {
+            text-align: center;
+            padding: 35px;
+            color: #718096;
+            font-size: 13px;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1200px) {
+            .filter-form {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 230px;
+            }
+
+            .main-content {
+                padding: 25px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                padding: 18px;
+            }
+
+            .sidebar-brand {
+                padding-bottom: 18px;
+            }
+
+            .municipal-icon {
+                width: 52px;
+                height: 52px;
+                font-size: 24px;
+            }
+
+            .sidebar-menu {
+                margin-top: 12px;
+            }
+
+            .sidebar-menu a {
+                padding: 11px 13px;
+            }
+
+            .sidebar-footer {
+                margin-top: 12px;
+            }
+
+            .main-content {
+                padding: 22px 16px;
+            }
+
+            .page-header h1 {
+                font-size: 23px;
+            }
+
+            .resident-table-card {
+                padding: 17px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .table-heading {
+                align-items: flex-start;
+            }
+
+            .resident-count {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .main-content {
+                padding: 18px 12px;
+            }
+
+            .resident-table-card {
+                padding: 13px;
+            }
+
+            .table-heading {
+                flex-direction: column;
+            }
+
+            .btn-add {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="municipal-icon">
+                <i class="fa-solid fa-landmark" aria-hidden="true"></i>
+            </div>
+
+            <h2>Barangay Libsong East</h2>
+
+            <p>HOUSEHOLD PROFILING SYSTEM</p>
+
+        </div>
+
+        <nav class="sidebar-menu" aria-label="Main navigation">
+
+            <div class="menu-heading">Main Menu</div>
+
+            <a href="{{ url_for('main.dashboard') }}">
+                <span class="menu-icon">🏠</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.households') }}">
+                <span class="menu-icon">🏘️</span>
+                Household Management
+            </a>
+
+            <a href="{{ url_for('main.residents') }}" class="active">
+                <span class="menu-icon">👥</span>
+                Resident Management
+            </a>
+
+            <a href="{{ url_for('main.reports') }}">
+                <span class="menu-icon">📊</span>
+                Demographic Reports
+            </a>
+
+            {% if session.get("role") == "Administrator" %}
+
+            <div class="menu-heading">Administration</div>
+
+            <a href="{{ url_for('main.users') }}">
+                <span class="menu-icon">🔐</span>
+                User Management
+            </a>
+
+            <a href="{{ url_for('main.activity_logs') }}">
+                <span class="menu-icon">📋</span>
+                Activity Logs
+            </a>
+
+            <a href="{{ url_for('main.database_backup') }}">
+                <span class="menu-icon">💾</span>
+                Database Backup & Restore
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+        <!-- USER INFORMATION -->
+        <div class="sidebar-footer">
+
+            <div class="user-information">
+
+                <div class="user-avatar">
+                    {{ (session.get("username") or "U")[0]|upper }}
+                </div>
+
+                <div class="user-details">
+                    <strong>{{ session.get("username") }}</strong>
+                    <span>{{ session.get("role") }}</span>
+                </div>
+
+            </div>
+
+            <form method="POST" action="{{ url_for('main.logout') }}">
+
+                <button type="submit" class="logout-button">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <div class="page-header">
+
+            <span class="page-label">RECORD MANAGEMENT</span>
+
+            <h1>Resident Management</h1>
+
+            <p>
+                Manage and maintain registered barangay resident information.
+            </p>
+
+        </div>
+
+        <!-- FLASH MESSAGES -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- RESIDENT TABLE -->
+        <section class="resident-table-card">
+
+            <div class="table-heading">
+
+                <div>
+                    <h2>Resident Records</h2>
+                    <p>
+                        List of registered residents and their demographic information.
+                    </p>
+                </div>
+
+                <div class="resident-count">
+                    Total Records: {{ residents|length }}
+                </div>
+
+            </div>
+
+            <!-- REGISTER BUTTON -->
+            <div class="table-heading">
+
+                {% if session.get('role') in ['Administrator', 'Barangay Secretary'] %}
+
+                    <a href="{{ url_for('main.add_resident') }}"
+                       class="btn-add">
+                        + Register Resident
+                    </a>
+
+                {% else %}
+
+                    <span></span>
+
+                {% endif %}
+
+            </div>
+
+            <!-- SEARCH AND FILTER -->
+            <div class="filter-card">
+
+                <h3>🔎 Search and Filter Residents</h3>
+
+                <form method="GET"
+                      action="{{ url_for('main.residents') }}"
+                      class="filter-form">
+
+                    <div class="filter-group">
+
+                        <label for="search">Search Resident</label>
+
+                        <input
+                            type="search"
+                            id="search"
+                            name="search"
+                            value="{{ search }}"
+                            placeholder="Enter resident name or household code">
+
+                    </div>
+
+                    <div class="filter-group">
+
+                        <label for="purok">Purok</label>
+
+                        <select id="purok" name="purok">
+
+                            <option value="">All Puroks</option>
+
+                            {% for item in puroks %}
+
+                                <option value="{{ item }}"
+                                    {% if selected_purok == item %}selected{% endif %}>
+                                    {{ item }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="filter-group">
+
+                        <label for="age_group">Age Group</label>
+
+                        <select id="age_group" name="age_group">
+
+                            <option value="">All Age Groups</option>
+
+                            {% for group in age_groups %}
+
+                                <option value="{{ group }}"
+                                    {% if selected_age_group == group %}selected{% endif %}>
+                                    {{ group }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="filter-group">
+
+                        <label for="household_id">Household</label>
+
+                        <select id="household_id" name="household_id">
+
+                            <option value="">All Households</option>
+
+                            {% for household in households %}
+
+                                <option value="{{ household.id }}"
+                                    {% if selected_household|string == household.id|string %}selected{% endif %}>
+                                    {{ household.household_code }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <button type="submit" class="filter-button">
+                        Search
+                    </button>
+
+                    <a href="{{ url_for('main.residents') }}"
+                       class="reset-button">
+                        Reset
+                    </a>
+
+                </form>
+
+                <p class="filter-results">
+                    Showing {{ residents|length }} resident record(s).
+                </p>
+
+            </div>
+
+            <!-- RESIDENT RECORDS -->
+            <div class="table-container">
+
+                <table id="residentTable">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Resident Name</th>
+                            <th>Household</th>
+                            <th>Sex</th>
+                            <th>Birth Date</th>
+                            <th>Age</th>
+                            <th>Age Group</th>
+                            <th>PWD</th>
+                            <th>Solo Parent</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for resident in residents %}
+
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td class="resident-name">
+                                {{ resident.first_name }}
+                                {% if resident.middle_name %}
+                                    {{ resident.middle_name }}
+                                {% endif %}
+                                {{ resident.last_name }}
+                            </td>
+
+                            <td>
+                                {{ resident.household.household_code }}
+                            </td>
+
+                            <td>{{ resident.sex }}</td>
+
+                            <td>
+                                {{ resident.birth_date.strftime('%Y-%m-%d') if resident.birth_date else 'N/A' }}
+                            </td>
+
+                            <td>{{ resident.age }}</td>
+
+                            <td>
+                                <span class="age-badge">
+                                    {{ resident.age_group }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if resident.is_pwd %}
+                                    <span class="status-yes">Yes</span>
+                                {% else %}
+                                    <span class="status-no">No</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if resident.is_solo_parent %}
+                                    <span class="status-yes">Yes</span>
+                                {% else %}
+                                    <span class="status-no">No</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="action-cell">
+
+                                <div class="action-links">
+
+                                    {% if session.get('role') in ['Administrator', 'Barangay Secretary', 'Barangay Health Worker'] %}
+
+                                    <a href="{{ url_for('main.edit_resident', id=resident.id) }}"
+                                       class="btn-edit">
+                                        Edit
+                                    </a>
+
+                                    {% endif %}
+
+                                    {% if session.get('role') in ['Administrator', 'Barangay Secretary'] %}
+
+                                    <form
+                                        action="{{ url_for('main.delete_resident', id=resident.id) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Are you sure you want to delete this resident?');">
+
+                                        <button type="submit" class="btn-delete">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="10" class="empty-records">
+                                No resident records found matching your search or filters.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

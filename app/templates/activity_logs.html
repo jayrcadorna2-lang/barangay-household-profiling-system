@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Activity Logs | Barangay Libsong East</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR - SAME AS REPORTS
+        ========================= */
+
+        .sidebar {
+            width: 265px;
+            min-height: 100vh;
+            background: #102d46;
+            color: white;
+            padding: 25px 16px 20px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            text-align: center;
+            padding: 10px 8px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .municipal-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 13px;
+            border: 2px solid #d6b66a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .municipal-icon i {
+            display: block;
+            line-height: 1;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 18px;
+            line-height: 1.4;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .sidebar-brand p {
+            font-size: 11px;
+            color: #c3d0dc;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            margin-top: 25px;
+            flex: 1;
+        }
+
+        .menu-heading {
+            color: #aebfce;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+            padding: 16px 13px 10px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 6px;
+            color: #e3ebf2;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            transition: 0.2s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .sidebar-menu a.active {
+            background: #d6b66a;
+            color: #102d46;
+            font-weight: bold;
+        }
+
+        .menu-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        /* =========================
+           SIDEBAR FOOTER
+        ========================= */
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255,255,255,0.15);
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .user-information {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 18px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #d6b66a;
+            color: #102d46;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            min-width: 0;
+        }
+
+        .user-details strong {
+            display: block;
+            font-size: 13px;
+            color: white;
+            overflow-wrap: anywhere;
+        }
+
+        .user-details span {
+            display: block;
+            font-size: 11px;
+            color: #bdcbd7;
+            margin-top: 4px;
+        }
+
+        .logout-button {
+            width: 100%;
+            padding: 12px;
+            background: #a83d3d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .logout-button:hover {
+            background: #872d2d;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 35px;
+            background: #f3f5f8;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e1e6ec;
+        }
+
+        .activity-header h1 {
+            color: #102d46;
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .activity-header p {
+            color: #748091;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* =========================
+           BACK BUTTON
+        ========================= */
+
+        .back-button {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #102d46;
+            color: white;
+            border: 1px solid #d6b66a;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .back-button:hover {
+            background: #1d4b68;
+        }
+
+        /* =========================
+           ACTIVITY TABLE CARD
+        ========================= */
+
+        .activity-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .activity-card h3 {
+            color: #102d46;
+            font-size: 19px;
+            margin-bottom: 12px;
+        }
+
+        .activity-count {
+            margin-bottom: 20px;
+            color: #748091;
+            font-size: 13px;
+        }
+
+        .activity-count strong {
+            color: #102d46;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid #e8edf2;
+            border-radius: 7px;
+        }
+
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .activity-table thead {
+            background: #102d46;
+            color: white;
+        }
+
+        .activity-table th,
+        .activity-table td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+            font-size: 13px;
+        }
+
+        .activity-table th {
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .activity-table tbody tr {
+            transition: background 0.2s;
+        }
+
+        .activity-table tbody tr:hover {
+            background: #f3f6f9;
+        }
+
+        /* =========================
+           ACTION LABEL
+        ========================= */
+
+        .action-label {
+            display: inline-block;
+            background: #e5edf4;
+            color: #102d46;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* =========================
+           EMPTY RECORDS
+        ========================= */
+
+        .empty-message {
+            text-align: center !important;
+            padding: 35px !important;
+            color: #718096;
+        }
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 1000px) {
+            .sidebar {
+                width: 230px;
+            }
+
+            .main-content {
+                padding: 28px;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                padding: 25px 20px;
+            }
+
+            .activity-card {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-height: auto;
+                padding: 18px;
+            }
+
+            .sidebar-brand {
+                padding-bottom: 18px;
+            }
+
+            .municipal-icon {
+                width: 52px;
+                height: 52px;
+                font-size: 24px;
+            }
+
+            .sidebar-menu {
+                margin-top: 12px;
+            }
+
+            .sidebar-menu a {
+                padding: 11px 13px;
+            }
+
+            .sidebar-footer {
+                margin-top: 12px;
+            }
+
+            .main-content {
+                padding: 22px 16px;
+            }
+
+            .activity-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .activity-header h1 {
+                font-size: 23px;
+            }
+
+            .activity-card {
+                padding: 17px;
+            }
+
+            .back-button {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .main-content {
+                padding: 18px 12px;
+            }
+
+            .activity-header h1 {
+                font-size: 21px;
+            }
+
+            .activity-card {
+                padding: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="municipal-icon">
+                <i class="fa-solid fa-landmark" aria-hidden="true"></i>
+            </div>
+
+            <h2>Barangay Libsong East</h2>
+
+            <p>HOUSEHOLD PROFILING SYSTEM</p>
+
+        </div>
+
+        <nav class="sidebar-menu" aria-label="Main navigation">
+
+            <div class="menu-heading">Main Menu</div>
+
+            <a href="{{ url_for('main.dashboard') }}">
+                <span class="menu-icon">🏠</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.households') }}">
+                <span class="menu-icon">🏘️</span>
+                Household Management
+            </a>
+
+            <a href="{{ url_for('main.residents') }}">
+                <span class="menu-icon">👥</span>
+                Resident Management
+            </a>
+
+            <a href="{{ url_for('main.reports') }}">
+                <span class="menu-icon">📊</span>
+                Demographic Reports
+            </a>
+
+            {% if session.get("role") == "Administrator" %}
+
+            <div class="menu-heading">Administration</div>
+
+            <a href="{{ url_for('main.users') }}">
+                <span class="menu-icon">🔐</span>
+                User Management
+            </a>
+
+            <a href="{{ url_for('main.activity_logs') }}" class="active">
+                <span class="menu-icon">📋</span>
+                Activity Logs
+            </a>
+
+            <a href="{{ url_for('main.database_backup') }}">
+                <span class="menu-icon">💾</span>
+                Database Backup & Restore
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+        <!-- SIDEBAR FOOTER -->
+        <div class="sidebar-footer">
+
+            <div class="user-information">
+
+                <div class="user-avatar">
+                    {{ (session.get("username") or "U")[0]|upper }}
+                </div>
+
+                <div class="user-details">
+                    <strong>{{ session.get("username") }}</strong>
+                    <span>{{ session.get("role") }}</span>
+                </div>
+
+            </div>
+
+            <form method="POST" action="{{ url_for('main.logout') }}">
+
+                <button type="submit" class="logout-button">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- PAGE HEADER -->
+        <div class="activity-header">
+
+            <div>
+                <h1>Activity Logs</h1>
+
+                <p>
+                    Monitor user activities and system records.
+                </p>
+            </div>
+
+            <a href="{{ url_for('main.dashboard') }}"
+               class="back-button">
+                <i class="fa-solid fa-arrow-left"></i>
+                &nbsp; Back to Dashboard
+            </a>
+
+        </div>
+
+        <!-- ACTIVITY RECORDS -->
+        <section class="activity-card">
+
+            <h3>
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                &nbsp; System Activity History
+            </h3>
+
+            <p class="activity-count">
+                Total Activities:
+                <strong>{{ logs|length }}</strong>
+            </p>
+
+            <div class="table-container">
+
+                <table class="activity-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Action</th>
+                            <th>Description</th>
+                            <th>Date &amp; Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for log in logs %}
+
+                        <tr>
+
+                            <td>{{ log.id }}</td>
+
+                            <td>
+                                <strong>{{ log.username }}</strong>
+                            </td>
+
+                            <td>{{ log.role }}</td>
+
+                            <td>
+                                <span class="action-label">
+                                    {{ log.action }}
+                                </span>
+                            </td>
+
+                            <td>{{ log.description }}</td>
+
+                            <td>
+                                {{ log.created_at.strftime('%b %d, %Y %I:%M:%S %p') }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty-message">
+                                <i class="fa-solid fa-folder-open"></i>
+                                <br><br>
+                                No activity records found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

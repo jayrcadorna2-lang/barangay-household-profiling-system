@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>System Login | Barangay Libsong East</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="login-page">
+
+    <!-- =================================
+         HEADER
+    ================================== -->
+
+    <header class="government-header">
+
+        <div class="government-header-content">
+
+            <div class="barangay-brand">
+
+                <!-- Barangay Seal Placeholder -->
+                <div class="barangay-seal">
+                    <span>BLE</span>
+                </div>
+
+                <div class="barangay-title">
+
+                    <span class="republic-text">
+                        REPUBLIC OF THE PHILIPPINES
+                    </span>
+
+                    <h1>BARANGAY LIBSONG EAST</h1>
+
+                    <p>
+                        Municipality of Lingayen, Pangasinan
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="government-label">
+                <span class="government-dot"></span>
+                OFFICIAL INFORMATION SYSTEM
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- GOLD DIVIDER -->
+
+    <div class="government-divider"></div>
+
+
+    <!-- =================================
+         MAIN LOGIN CONTENT
+    ================================== -->
+
+    <main class="login-main">
+
+        <div class="login-content">
+
+
+            <!-- LEFT SIDE: SYSTEM INFORMATION -->
+
+            <section class="login-welcome">
+
+                <span class="welcome-label">
+                    HOUSEHOLD PROFILING AND DEMOGRAPHIC SYSTEM
+                </span>
+
+                <h2>
+                    Resident Profiling &
+                    <span>Demographic Reports</span>
+                </h2>
+
+                <p>
+                    A centralized information management system
+                    designed to organize household profiles,
+                    maintain resident records, and generate
+                    accurate demographic reports for Barangay
+                    Libsong East.
+                </p>
+
+                <div class="welcome-divider"></div>
+
+
+                <!-- Feature 1 -->
+
+                <div class="government-info">
+
+                    <div class="info-icon">
+                        ✓
+                    </div>
+
+                    <div>
+                        <strong>Household Profiling</strong>
+
+                        <p>
+                            Organized household and family information.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- Feature 2 -->
+
+                <div class="government-info">
+
+                    <div class="info-icon">
+                        ✓
+                    </div>
+
+                    <div>
+                        <strong>Resident Information Management</strong>
+
+                        <p>
+                            Centralized and structured resident records.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- Feature 3 -->
+
+                <div class="government-info">
+
+                    <div class="info-icon">
+                        ✓
+                    </div>
+
+                    <div>
+                        <strong>Demographic Reporting</strong>
+
+                        <p>
+                            Generate reports for population analysis
+                            and community planning.
+                        </p>
+                    </div>
+
+                </div>
+
+
+            </section>
+
+
+            <!-- RIGHT SIDE: LOGIN FORM -->
+
+            <section class="login-card">
+
+
+                <!-- Login Heading -->
+
+                <div class="login-card-header">
+
+                    <div class="login-icon">
+                        <span>♙</span>
+                    </div>
+
+                    <h2>System Login</h2>
+
+                    <p>
+                        Authorized personnel can access household
+                        profiling and demographic records.
+                    </p>
+
+                </div>
+
+
+                <!-- FLASH MESSAGES -->
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+
+                    {% for category, message in messages %}
+
+                        <div class="login-message {{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endwith %}
+
+
+                <!-- LOGIN FORM -->
+
+                <form method="POST"
+                      action="{{ url_for('main.login') }}">
+
+                    <div class="form-group">
+
+                        <label for="username">
+                            USERNAME
+                        </label>
+
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            placeholder="Enter your username"
+                            autocomplete="username"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="password">
+                            PASSWORD
+                        </label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                    </div>
+
+
+                    <button type="submit" class="login-button">
+
+                        <span>Sign In to Your Account</span>
+
+                        <span class="button-arrow">
+                            →
+                        </span>
+
+                    </button>
+
+                </form>
+
+
+                <!-- SECURITY NOTICE -->
+
+                <div class="login-security">
+
+                    <span>🔒</span>
+
+                    <p>
+                        Authorized access only. Keep your credentials confidential.
+                    </p>
+
+                </div>
+
+
+            </section>
+
+
+        </div>
+
+    </main>
+
+
+    <!-- =================================
+         FOOTER
+    ================================== -->
+
+    <footer class="government-footer">
+
+        <div class="footer-content">
+
+            <div>
+
+                <strong>
+                    BARANGAY LIBSONG EAST
+                </strong>
+
+                <p>
+                    Municipality of Lingayen, Pangasinan
+                </p>
+
+            </div>
+
+
+            <div class="footer-right">
+
+                <p>
+                    AUTHORIZED PERSONNEL ONLY
+                </p>
+
+                <span>
+                    © 2026 Barangay Libsong East. All Rights Reserved.
+                </span>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+</body>
+</html>

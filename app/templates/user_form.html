@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ "Edit Staff Account" if staff_user else "Add Staff Account" }} | Barangay Libsong East</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           TOPBAR
+        ========================= */
+
+        .topbar {
+            width: 100%;
+            min-height: 75px;
+            background: #102d46;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 35px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+
+        .topbar h2 {
+            font-size: 20px;
+            color: white;
+        }
+
+        .topbar a {
+            padding: 10px 18px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 6px;
+            background: transparent;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .topbar a:hover {
+            background: #d6b66a;
+            color: #102d46;
+        }
+
+        /* =========================
+           FORM PAGE
+        ========================= */
+
+        .form-page {
+            min-height: calc(100vh - 75px);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 55px 20px;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            padding: 35px;
+            border-radius: 10px;
+            border: 1px solid #e5e9ef;
+            box-shadow: 0 3px 12px rgba(16,45,70,0.07);
+        }
+
+        .form-container h1 {
+            color: #102d46;
+            font-size: 25px;
+            margin-bottom: 8px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #d6b66a;
+        }
+
+        .form-container > p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        /* =========================
+           FORM GROUPS
+        ========================= */
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34495e;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #d5dce5;
+            border-radius: 6px;
+            background: #fff;
+            color: #263445;
+            font-size: 14px;
+            font-family: Arial, Helvetica, sans-serif;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #d6b66a;
+            box-shadow: 0 0 0 3px rgba(214,182,106,0.15);
+        }
+
+        .form-group small {
+            display: block;
+            margin-top: 7px;
+            color: #8995a3;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* =========================
+           BUTTONS
+        ========================= */
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #d6b66a;
+            color: #102d46;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #c4a454;
+        }
+
+        .btn-back {
+            display: inline-block;
+            padding: 12px 20px;
+            border: 1px solid #d5dce5;
+            border-radius: 6px;
+            background: #f3f5f8;
+            color: #34495e;
+            font-size: 14px;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .btn-back:hover {
+            background: #e5e9ef;
+        }
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
+        @media(max-width: 600px) {
+            .topbar {
+                padding: 15px 18px;
+            }
+
+            .topbar h2 {
+                font-size: 17px;
+            }
+
+            .form-page {
+                padding: 30px 15px;
+            }
+
+            .form-container {
+                padding: 23px 20px;
+            }
+
+            .form-container h1 {
+                font-size: 22px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn-primary,
+            .btn-back {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <h2>Barangay Libsong East</h2>
+
+    <a href="{{ url_for('main.logout') }}"
+       onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+        Logout
+    </a>
+
+    <form id="logout-form"
+          action="{{ url_for('main.logout') }}"
+          method="POST"
+          style="display:none;">
+    </form>
+
+</header>
+
+
+<main class="form-page">
+
+    <div class="form-container">
+
+        <h1>
+            {{ "Edit Staff Account" if staff_user else "Add Staff Account" }}
+        </h1>
+
+        <p>Enter the staff account information below.</p>
+
+        <form method="POST">
+
+            <div class="form-group">
+
+                <label for="username">Username</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    value="{{ staff_user.username if staff_user else '' }}"
+                    minlength="3"
+                    maxlength="50"
+                    required>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="role">Staff Role</label>
+
+                <select id="role" name="role" required>
+
+                    <option value="">Select Role</option>
+
+                    {% for role in roles %}
+
+                    <option value="{{ role }}"
+                        {% if staff_user and staff_user.role == role %}
+                            selected
+                        {% endif %}>
+                        {{ role }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="password">
+                    {{ "New Password (leave blank to keep current password)" if staff_user else "Password" }}
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    minlength="8"
+                    {% if not staff_user %}required{% endif %}>
+
+                <small>
+                    Password must contain at least 8 characters.
+                </small>
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <button type="submit" class="btn-primary">
+                    {{ "Save Changes" if staff_user else "Create Account" }}
+                </button>
+
+                <a href="{{ url_for('main.users') }}" class="btn-back">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,677 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% if resident %}Edit Resident{% else %}Register Resident{% endif %}
+        | Barangay Libsong East
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           TOPBAR
+        ========================= */
+
+        .topbar {
+            background: #102d46;
+            color: white;
+            padding: 18px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #d6b66a;
+        }
+
+        .topbar h2 {
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .nav-back {
+            display: inline-block;
+            text-decoration: none;
+            color: #102d46;
+            background: #d6b66a;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .nav-back:hover {
+            background: #e8ca7d;
+            transform: translateY(-2px);
+        }
+
+        /* =========================
+           MAIN PAGE
+        ========================= */
+
+        .resident-form-page {
+            width: 100%;
+            max-width: 1100px;
+            margin: auto;
+            padding: 40px 25px;
+        }
+
+        .form-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-label {
+            display: inline-block;
+            color: #a1843e;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .form-heading h1 {
+            color: #102d46;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .form-heading p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* =========================
+           FLASH MESSAGES
+        ========================= */
+
+        .message {
+            padding: 13px 16px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .message.success {
+            background: #e5f5eb;
+            color: #206b3b;
+            border: 1px solid #b9e2c7;
+        }
+
+        .message.error,
+        .message.danger {
+            background: #fdeaea;
+            color: #a52828;
+            border: 1px solid #f3c3c3;
+        }
+
+        .message.warning {
+            background: #fff5dc;
+            color: #856404;
+            border: 1px solid #f2dfaa;
+        }
+
+        .message.info {
+            background: #e8f2fc;
+            color: #245780;
+            border: 1px solid #c6def5;
+        }
+
+        /* =========================
+           FORM CARD
+        ========================= */
+
+        .resident-form-card {
+            background: white;
+            border-radius: 10px;
+            border-top: 5px solid #d6b66a;
+            box-shadow: 0 4px 15px rgba(16,45,70,0.07);
+            overflow: hidden;
+        }
+
+        .form-card-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid #e5e9ef;
+        }
+
+        .form-card-header h2 {
+            color: #102d46;
+            font-size: 20px;
+            margin-bottom: 7px;
+        }
+
+        .form-card-header p {
+            color: #718096;
+            font-size: 12px;
+        }
+
+        /* =========================
+           FORM SECTIONS
+        ========================= */
+
+        .resident-form-card form {
+            padding: 10px 30px 30px;
+        }
+
+        .form-section {
+            padding: 25px 0;
+            border-bottom: 1px solid #e8edf2;
+        }
+
+        .form-section h3 {
+            color: #102d46;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            padding-left: 12px;
+            border-left: 4px solid #d6b66a;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            min-width: 0;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            display: block;
+            color: #344054;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group label span {
+            color: #c0392b;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #ccd4de;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #263445;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-group input::placeholder {
+            color: #9aa5b1;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #102d46;
+            box-shadow: 0 0 0 3px rgba(16,45,70,0.09);
+        }
+
+        /* =========================
+           CHECKBOX CARDS
+        ========================= */
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .checkbox-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 13px;
+            padding: 18px;
+            border: 1px solid #dce3eb;
+            border-radius: 8px;
+            background: #f8fafc;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .checkbox-card:hover {
+            border-color: #d6b66a;
+            background: #fffdf7;
+        }
+
+        .checkbox-card input {
+            width: 17px;
+            height: 17px;
+            margin-top: 2px;
+            accent-color: #102d46;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .checkbox-card span {
+            display: block;
+        }
+
+        .checkbox-card strong {
+            display: block;
+            color: #102d46;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .checkbox-card small {
+            display: block;
+            color: #718096;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* =========================
+           FORM ACTIONS
+        ========================= */
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            padding-top: 25px;
+        }
+
+        .btn-cancel,
+        .btn-save {
+            display: inline-block;
+            padding: 12px 22px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-cancel {
+            background: #e8edf2;
+            color: #344054;
+            border: 1px solid #d5dce5;
+        }
+
+        .btn-cancel:hover {
+            background: #d9e0e8;
+        }
+
+        .btn-save {
+            background: #102d46;
+            color: white;
+            border: none;
+        }
+
+        .btn-save:hover {
+            background: #1b4669;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(16,45,70,0.15);
+        }
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 768px) {
+
+            .topbar {
+                padding: 16px 20px;
+            }
+
+            .topbar h2 {
+                font-size: 17px;
+            }
+
+            .nav-back {
+                padding: 9px 12px;
+                font-size: 12px;
+            }
+
+            .resident-form-page {
+                padding: 25px 15px;
+            }
+
+            .form-heading h1 {
+                font-size: 23px;
+            }
+
+            .form-card-header {
+                padding: 20px;
+            }
+
+            .resident-form-card form {
+                padding: 5px 20px 22px;
+            }
+
+            .form-grid,
+            .checkbox-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .btn-cancel,
+            .btn-save {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 420px) {
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .form-heading h1 {
+                font-size: 21px;
+            }
+
+            .form-card-header h2 {
+                font-size: 18px;
+            }
+
+            .form-section h3 {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <h2>Barangay Libsong East</h2>
+    <a href="{{ url_for('main.dashboard') }}" class="nav-back">
+        ← Dashboard
+    </a>
+</header>
+
+<main class="resident-form-page">
+
+    <div class="form-heading">
+        <div>
+            <span class="page-label">RESIDENT MANAGEMENT</span>
+
+            <h1>
+                {% if resident %}
+                    Edit Resident
+                {% else %}
+                    Register New Resident
+                {% endif %}
+            </h1>
+
+            <p>
+                Enter the resident's personal and household information.
+            </p>
+        </div>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="resident-form-card">
+
+        <div class="form-card-header">
+            <h2>Resident Information</h2>
+            <p>Fields marked with * are required.</p>
+        </div>
+
+        {% if resident %}
+            <form method="POST"
+                  action="{{ url_for('main.edit_resident', id=resident.id) }}">
+        {% else %}
+            <form method="POST"
+                  action="{{ url_for('main.add_resident') }}">
+        {% endif %}
+
+            <!-- HOUSEHOLD INFORMATION -->
+            <div class="form-section">
+
+                <h3>01. Household Information</h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group full-width">
+
+                        <label for="household_id">
+                            Household <span>*</span>
+                        </label>
+
+                        <select name="household_id"
+                                id="household_id"
+                                required>
+
+                            <option value="">Select Household</option>
+
+                            {% for household in households %}
+
+                                <option value="{{ household.id }}"
+                                    {% if resident and resident.household_id == household.id %}selected{% endif %}>
+
+                                    {{ household.household_code }} -
+                                    {{ household.household_head_name }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- PERSONAL INFORMATION -->
+            <div class="form-section">
+
+                <h3>02. Personal Information</h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="first_name">
+                            First Name <span>*</span>
+                        </label>
+
+                        <input type="text"
+                               id="first_name"
+                               name="first_name"
+                               value="{{ resident.first_name if resident else '' }}"
+                               placeholder="Enter first name"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="middle_name">
+                            Middle Name
+                        </label>
+
+                        <input type="text"
+                               id="middle_name"
+                               name="middle_name"
+                               value="{{ resident.middle_name if resident and resident.middle_name else '' }}"
+                               placeholder="Enter middle name">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="last_name">
+                            Last Name <span>*</span>
+                        </label>
+
+                        <input type="text"
+                               id="last_name"
+                               name="last_name"
+                               value="{{ resident.last_name if resident else '' }}"
+                               placeholder="Enter last name"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="sex">
+                            Sex <span>*</span>
+                        </label>
+
+                        <select name="sex" id="sex" required>
+
+                            <option value="">Select Sex</option>
+
+                            <option value="Male"
+                                {% if resident and resident.sex == 'Male' %}selected{% endif %}>
+                                Male
+                            </option>
+
+                            <option value="Female"
+                                {% if resident and resident.sex == 'Female' %}selected{% endif %}>
+                                Female
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="birth_date">
+                            Birth Date <span>*</span>
+                        </label>
+
+                        <input type="date"
+                               id="birth_date"
+                               name="birth_date"
+                               value="{{ resident.birth_date.isoformat() if resident and resident.birth_date else '' }}"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="relationship_to_head">
+                            Relationship to Household Head
+                        </label>
+
+                        <input type="text"
+                               id="relationship_to_head"
+                               name="relationship_to_head"
+                               value="{{ resident.relationship_to_head if resident and resident.relationship_to_head else '' }}"
+                               placeholder="e.g. Head, Spouse, Child">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ADDITIONAL INFORMATION -->
+            <div class="form-section">
+
+                <h3>03. Additional Information</h3>
+
+                <div class="checkbox-grid">
+
+                    <label class="checkbox-card">
+
+                        <input type="checkbox"
+                               name="is_pwd"
+                               {% if resident and resident.is_pwd %}checked{% endif %}>
+
+                        <span>
+                            <strong>Person with Disability (PWD)</strong>
+                            <small>
+                                Mark if the resident is a person with disability.
+                            </small>
+                        </span>
+
+                    </label>
+
+                    <label class="checkbox-card">
+
+                        <input type="checkbox"
+                               name="is_solo_parent"
+                               {% if resident and resident.is_solo_parent %}checked{% endif %}>
+
+                        <span>
+                            <strong>Solo Parent</strong>
+                            <small>
+                                Mark if the resident is a solo parent.
+                            </small>
+                        </span>
+
+                    </label>
+
+                </div>
+
+            </div>
+
+            <!-- FORM BUTTONS -->
+            <div class="form-actions">
+
+                <a href="{{ url_for('main.residents') }}"
+                   class="btn-cancel">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn-save">
+
+                    {% if resident %}
+                        Update Resident
+                    {% else %}
+                        Save Resident
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>

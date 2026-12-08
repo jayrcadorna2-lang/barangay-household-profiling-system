@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Database Backup and Restore | Barangay Libsong East</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+        }
+
+        /* =========================
+           TOPBAR
+        ========================= */
+
+        .topbar {
+            width: 100%;
+            min-height: 75px;
+            background: #102d46;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 35px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+
+        .topbar h2 {
+            font-size: 20px;
+            color: white;
+        }
+
+        .logout-btn {
+            padding: 10px 18px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 6px;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .logout-btn:hover {
+            background: #d6b66a;
+            color: #102d46;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .backup-container {
+            padding: 35px;
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .backup-header {
+            margin-bottom: 25px;
+            padding-bottom: 18px;
+            border-bottom: 2px solid #d6b66a;
+        }
+
+        .backup-header h1 {
+            margin-bottom: 8px;
+            color: #102d46;
+            font-size: 27px;
+        }
+
+        .backup-header p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* =========================
+           ALERT MESSAGES
+        ========================= */
+
+        .alert {
+            padding: 13px 16px;
+            margin-bottom: 18px;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #dff3e5;
+            color: #236b3b;
+            border-left: 4px solid #329653;
+        }
+
+        .alert-danger,
+        .alert-error {
+            background: #fbe5e5;
+            color: #a12b2b;
+            border-left: 4px solid #c0392b;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #745600;
+            border-left: 4px solid #e0a800;
+        }
+
+        .alert-info {
+            background: #e3f1fb;
+            color: #245b80;
+            border-left: 4px solid #3498db;
+        }
+
+        /* =========================
+           WARNING BOX
+        ========================= */
+
+        .warning-box {
+            background: #fff8e6;
+            border-left: 5px solid #d6b66a;
+            padding: 17px 20px;
+            margin-bottom: 25px;
+            border-radius: 6px;
+            color: #745600;
+        }
+
+        .warning-box strong {
+            display: block;
+            margin-bottom: 7px;
+            color: #725313;
+        }
+
+        .warning-box p {
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* =========================
+           BACKUP CARDS
+        ========================= */
+
+        .backup-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .backup-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e5e9ef;
+            box-shadow: 0 2px 10px rgba(16,45,70,0.06);
+        }
+
+        .backup-card h2 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            color: #102d46;
+            font-size: 19px;
+        }
+
+        .backup-card p {
+            color: #718096;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .backup-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 10px;
+            background: #f5f0e3;
+            color: #102d46;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            margin-bottom: 17px;
+        }
+
+        /* =========================
+           BUTTONS
+        ========================= */
+
+        .backup-btn {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            color: #102d46;
+            background: #d6b66a;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            margin-top: 12px;
+            transition: 0.2s;
+        }
+
+        .backup-btn:hover {
+            background: #c4a454;
+        }
+
+        .restore-btn {
+            background: #102d46;
+            color: white;
+        }
+
+        .restore-btn:hover {
+            background: #1b4566;
+        }
+
+        /* =========================
+           RESTORE FORM
+        ========================= */
+
+        .restore-form {
+            margin-top: 18px;
+        }
+
+        .restore-form label {
+            display: block;
+            margin-bottom: 7px;
+            color: #34495e;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .restore-form input[type="file"],
+        .restore-form input[type="text"] {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin-bottom: 16px;
+            border: 1px solid #d5dce5;
+            border-radius: 5px;
+            font-size: 13px;
+            background: #fff;
+        }
+
+        .restore-form input:focus {
+            outline: none;
+            border-color: #d6b66a;
+            box-shadow: 0 0 0 2px rgba(214,182,106,0.15);
+        }
+
+        /* =========================
+           BACKUP HISTORY TABLE
+        ========================= */
+
+        .backup-table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid #e5e9ef;
+            box-shadow: 0 2px 10px rgba(16,45,70,0.06);
+            overflow-x: auto;
+        }
+
+        .backup-table-container h2 {
+            color: #102d46;
+            font-size: 19px;
+            margin-bottom: 8px;
+        }
+
+        .backup-table-container > p {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .backup-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            min-width: 650px;
+        }
+
+        .backup-table th,
+        .backup-table td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f4;
+            font-size: 13px;
+        }
+
+        .backup-table th {
+            background: #102d46;
+            color: white;
+            font-weight: 600;
+        }
+
+        .backup-table th:first-child {
+            border-radius: 5px 0 0 0;
+        }
+
+        .backup-table th:last-child {
+            border-radius: 0 5px 0 0;
+        }
+
+        .backup-table tr:hover {
+            background: #f8fafc;
+        }
+
+        .backup-table td .backup-btn {
+            margin-top: 0;
+            padding: 8px 13px;
+        }
+
+        .empty-message {
+            padding: 25px !important;
+            text-align: center !important;
+            color: #8995a3;
+        }
+
+        /* =========================
+           RESPONSIVE DESIGN
+        ========================= */
+
+        @media(max-width: 768px) {
+            .topbar {
+                padding: 15px 20px;
+            }
+
+            .topbar h2 {
+                font-size: 17px;
+            }
+
+            .backup-container {
+                padding: 20px 15px;
+            }
+
+            .backup-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .backup-header h1 {
+                font-size: 23px;
+            }
+        }
+
+        @media(max-width: 480px) {
+            .backup-card,
+            .backup-table-container {
+                padding: 18px;
+            }
+
+            .topbar {
+                padding: 14px;
+            }
+
+            .logout-btn {
+                padding: 9px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOPBAR -->
+
+<header class="topbar">
+
+    <h2>Barangay Libsong East</h2>
+
+    <form action="{{ url_for('main.logout') }}" method="POST">
+        <button type="submit" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+        </button>
+    </form>
+
+</header>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="backup-container">
+
+    <div class="backup-header">
+        <h1>Database Backup and Restore</h1>
+        <p>Manage and protect barangay household and resident records.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- SECURITY NOTICE -->
+
+    <div class="warning-box">
+
+        <strong>
+            <i class="fas fa-shield-alt"></i>
+            Important Security Notice
+        </strong>
+
+        <p>
+            Database backups contain confidential household,
+            resident, and staff information. Keep downloaded
+            backup files in a secure location.
+        </p>
+
+    </div>
+
+
+    <!-- BACKUP AND RESTORE CARDS -->
+
+    <div class="backup-grid">
+
+        <!-- CREATE BACKUP -->
+
+        <section class="backup-card">
+
+            <div class="backup-icon">
+                💾
+            </div>
+
+            <h2>Create Database Backup</h2>
+
+            <p>
+                Generate and download a complete copy of the
+                current barangay database.
+            </p>
+
+            <form action="{{ url_for('main.create_backup') }}"
+                  method="POST">
+
+                <button type="submit" class="backup-btn">
+                    <i class="fas fa-download"></i>
+                    Download Database Backup
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- RESTORE BACKUP -->
+
+        <section class="backup-card">
+
+            <div class="backup-icon">
+                🔄
+            </div>
+
+            <h2>Restore Database</h2>
+
+            <p>
+                Upload a previously created database backup
+                to restore your barangay records.
+            </p>
+
+            <form action="{{ url_for('main.restore_database') }}"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  class="restore-form"
+                  onsubmit="return confirmRestore();">
+
+                <label for="backup_file">
+                    Select Database Backup
+                </label>
+
+                <input
+                    type="file"
+                    id="backup_file"
+                    name="backup_file"
+                    accept=".db,.sqlite,.sqlite3"
+                    required
+                >
+
+                <label for="confirmation">
+                    Type RESTORE DATABASE to confirm
+                </label>
+
+                <input
+                    type="text"
+                    id="confirmation"
+                    name="confirmation"
+                    placeholder="RESTORE DATABASE"
+                    required
+                >
+
+                <button type="submit"
+                        class="backup-btn restore-btn">
+                    <i class="fas fa-rotate"></i>
+                    Restore Database
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+
+    <!-- BACKUP HISTORY -->
+
+    <section class="backup-table-container">
+
+        <h2>
+            <i class="fas fa-clock-rotate-left"></i>
+            Database Backup History
+        </h2>
+
+        <p>
+            List of previously generated database backups.
+        </p>
+
+        <table class="backup-table">
+
+            <thead>
+                <tr>
+                    <th>Backup Filename</th>
+                    <th>File Size</th>
+                    <th>Date Created</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for backup in backups %}
+
+                    <tr>
+
+                        <td>{{ backup.filename }}</td>
+
+                        <td>{{ backup.size }} KB</td>
+
+                        <td>
+                            {{ backup.created.strftime('%B %d, %Y %I:%M %p') }}
+                        </td>
+
+                        <td>
+                            <a class="backup-btn"
+                               href="{{ url_for(
+                                   'main.download_backup',
+                                   filename=backup.filename
+                               ) }}">
+                                <i class="fas fa-download"></i>
+                                Download
+                            </a>
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="4" class="empty-message">
+                            <i class="fas fa-folder-open"></i>
+                            No database backups available.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </section>
+
+</main>
+
+
+<script>
+    function confirmRestore() {
+
+        const confirmation = document
+            .getElementById("confirmation")
+            .value.trim();
+
+        if (confirmation !== "RESTORE DATABASE") {
+            alert("Please type RESTORE DATABASE correctly.");
+            return false;
+        }
+
+        return confirm(
+            "WARNING: Restoring will replace your current database. " +
+            "A safety backup will be created first. Continue?"
+        );
+    }
+</script>
+
+</body>
+</html>
