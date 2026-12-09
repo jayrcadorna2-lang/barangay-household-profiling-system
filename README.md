@@ -860,7 +860,7 @@ barangay population reports.
 Allows administrators to create, download, validate, and restore
 database backup files.
 
-![Database Backup and Restore](screenshots/databaase_backup.png)
+![Database Backup and Restore](screenshots/database_backup.png)
 
 ---
 
