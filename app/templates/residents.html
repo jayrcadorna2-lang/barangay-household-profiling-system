@@ -2223,6 +2223,15 @@ body {
 
                     </div>
 
+                    <!-- SORT BY LAST NAME -->
+                    <div class="filter-group">
+                        <label for="sort_name">Sort by Last Name</label>
+                        <select id="sort_name" name="sort_name">
+                            <option value="asc" {% if request.args.get('sort_name', 'asc') != 'desc' %}selected{% endif %}>A–Z (Ascending)</option>
+                            <option value="desc" {% if request.args.get('sort_name') == 'desc' %}selected{% endif %}>Z–A (Descending)</option>
+                        </select>
+                    </div>
+
                     <!-- FILTER BUTTONS -->
 
                     <div class="filter-actions">
@@ -2277,7 +2286,8 @@ body {
 
                             <th scope="col">#</th>
 
-                            <th scope="col">Resident Name</th>
+                            <th scope="col">Resident Name (Last Name First)</th>
+                            <th scope="col">Purok</th>
 
                             <th scope="col">Household</th>
 
@@ -2301,9 +2311,13 @@ body {
 
                     <tbody>
 
-                        {% for resident in residents %}
+                        {% for resident in residents|sort(attribute='first_name')|sort(attribute='last_name', reverse=request.args.get('sort_name') == 'desc')|sort(attribute='household.purok') %}
 
-                            <tr>
+                            <tr data-resident-row
+                                data-purok="{{ resident.household.purok }}"
+                                data-last-name="{{ resident.last_name }}"
+                                data-first-name="{{ resident.first_name }}"
+                                data-middle-name="{{ resident.middle_name or '' }}">
 
                                 <!-- RECORD NUMBER -->
 
@@ -2316,18 +2330,9 @@ body {
                                 <!-- RESIDENT NAME -->
 
                                 <td class="resident-name">
-
-                                    {{ resident.first_name }}
-
-                                    {% if resident.middle_name %}
-
-                                        {{ resident.middle_name }}
-
-                                    {% endif %}
-
-                                    {{ resident.last_name }}
-
+                                    {{ resident.last_name }}, {{ resident.first_name }}{% if resident.middle_name %} {{ resident.middle_name }}{% endif %}
                                 </td>
+                                <td>{{ resident.household.purok }}</td>
 
                                 <!-- HOUSEHOLD CODE -->
 
@@ -2472,7 +2477,7 @@ body {
 
                             <tr>
 
-                                <td colspan="10"
+                                <td colspan="11"
                                     class="empty-records">
 
                                     <span class="empty-icon">
@@ -2534,5 +2539,29 @@ body {
 
 </div>
 
+<script>
+(() => {
+    const sort = document.getElementById('sort_name');
+    const tbody = document.querySelector('#residentTable tbody');
+    const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+
+    function sortResidents() {
+        const direction = sort.value === 'desc' ? -1 : 1;
+        const rows = Array.from(tbody.querySelectorAll('tr[data-resident-row]'));
+        rows.sort((a, b) =>
+            collator.compare(a.dataset.purok, b.dataset.purok) ||
+            direction * collator.compare(a.dataset.lastName, b.dataset.lastName) ||
+            collator.compare(a.dataset.firstName, b.dataset.firstName) ||
+            collator.compare(a.dataset.middleName, b.dataset.middleName)
+        );
+        rows.forEach((row, index) => {
+            row.cells[0].textContent = index + 1;
+            tbody.appendChild(row);
+        });
+    }
+    sort.addEventListener('change', sortResidents);
+    sortResidents();
+})();
+</script>
 </body>
 </html>
