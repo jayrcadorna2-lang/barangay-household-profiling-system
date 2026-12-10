@@ -548,6 +548,100 @@
                 flex-direction: column;
             }
         }
+    
+/* Uniform management interface */
+body { font-size:16px; line-height:1.5; }
+.sidebar { width:320px; padding:18px 14px; flex-shrink:0; }
+.sidebar-brand { padding:2px 0 20px; text-align:center; }
+.brand-icon { width:78px; height:78px; font-size:36px; margin:0 auto 14px; }
+.sidebar-brand h2 { font-size:24px; font-weight:700; line-height:1.4; white-space:nowrap; letter-spacing:-.5px; margin-bottom:5px; }
+.sidebar-brand p { font-size:13px; letter-spacing:.5px; white-space:nowrap; }
+.sidebar-menu { margin-top:15px; }
+.menu-heading { font-size:13px; padding:14px 12px 8px; }
+.sidebar-menu a { font-size:17px; padding:14px 15px; margin-bottom:6px; gap:12px; border-radius:9px; }
+.menu-icon { width:28px; font-size:23px; flex-shrink:0; }
+.sidebar-footer { margin-top:15px; padding-top:15px; }
+.user-information { margin-bottom:12px; }
+.user-avatar { width:50px; height:50px; font-size:22px; }
+.user-details strong { font-size:17px; }
+.user-details span { font-size:15px; }
+.logout-button { font-size:17px; padding:14px; }
+.main-content { padding:24px; }
+.page-heading { gap:12px; margin-bottom:18px; padding-bottom:14px; }
+.page-heading h1 { font-size:clamp(28px,3vw,40px); line-height:1.2; margin-bottom:5px; }
+.page-heading p { font-size:16px; color:#647487; }
+.btn-add { font-size:16px; padding:12px 18px; border-radius:8px; }
+.table-card { padding:20px; border:1px solid #dce5ed; border-top:5px solid #d6b66a; border-radius:12px; }
+.table-heading { margin-bottom:14px; gap:12px; }
+.table-heading h2 { font-size:26px; }
+.account-count { font-size:16px; padding:10px 14px; background:#f8f2e3; color:#806525; }
+.table-container { max-height:65vh; overflow:auto; }
+.table-container table { min-width:850px; border-collapse:separate; border-spacing:0; }
+.table-container th,.table-container td { font-size:16px; padding:12px 10px; }
+.table-container thead th { position:sticky; top:0; z-index:2; background:#102d46; color:white; }
+.table-container tbody tr:nth-child(even) { background:#f7f9fb; }
+.table-container tbody tr:hover { background:#eaf0f6; }
+.status-active,.status-inactive,.role-badge { font-size:14px; padding:5px 10px; }
+.current-account { font-size:14px; }
+.btn-edit,.btn-activate,.btn-deactivate { font-family:inherit; font-size:15px; padding:9px 12px; border-radius:6px; }
+.message { font-size:16px; }
+a:focus-visible,button:focus-visible { outline:3px solid #d6b66a; outline-offset:3px; }
+@media screen and (min-width:769px) {
+ .dashboard-layout { align-items:flex-start; }
+ .sidebar { position:sticky; top:0; height:100vh; height:100dvh; min-height:0; overflow-y:auto; }
+ .sidebar-menu { flex:1 0 auto; }
+ .sidebar-footer { flex-shrink:0; }
+}
+@media(max-width:1200px) { .sidebar { width:290px; } .sidebar-brand h2 { font-size:22px; } .sidebar-menu a { font-size:16px; } }
+@media(max-width:900px) { .sidebar { width:265px; } .sidebar-brand h2 { font-size:20px; } .sidebar-brand p { font-size:11px; } .main-content { padding:18px; } }
+@media(max-width:768px) { .sidebar { width:100%; min-height:auto; position:static; height:auto; } .sidebar-brand h2 { font-size:24px; white-space:normal; } .sidebar-brand p { white-space:normal; } .main-content { padding:16px; width:100%; } .table-card { padding:14px; } .table-heading h2 { font-size:23px; } }
+@media(max-width:480px) { .main-content { padding:12px; } .table-card { padding:12px; } }
+
+    
+        /* OFFICIAL LOGO AND COMPACT SIDEBAR */
+        .sidebar-brand {
+            padding: 0 0 10px;
+        }
+        .sidebar-brand .brand-icon {
+            width: 170px;
+            height: 170px;
+            margin: 0 auto 8px;
+            border: none;
+            background: transparent;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+        .sidebar-brand .brand-icon img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+        .sidebar-menu {
+            margin-top: 6px;
+        }
+        .menu-heading {
+            padding: 8px 12px 5px;
+        }
+        .sidebar-menu a {
+            padding: 8px 15px;
+            margin-bottom: 3px;
+        }
+        .sidebar-footer {
+            padding-top: 10px;
+            margin-top: 8px;
+        }
+        .user-information {
+            margin-bottom: 8px;
+        }
+        .logout-button {
+            padding: 10px;
+        }
+        .sidebar-brand, .sidebar-menu, .sidebar-footer {
+            flex-shrink: 0;
+        }
+    
     </style>
 </head>
 
@@ -561,7 +655,8 @@
         <div class="sidebar-brand">
 
             <div class="brand-icon">
-                <i class="fa-solid fa-landmark" aria-hidden="true"></i>
+                <img src="{{ url_for('static', filename='images/logo.png') }}"
+                     alt="Barangay Libsong East Official Seal">
             </div>
 
             <h2>Barangay Libsong East</h2>

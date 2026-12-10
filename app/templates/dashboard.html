@@ -6,420 +6,873 @@
 
     <title>Dashboard | Barangay Libsong East</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-<style>
-    
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+    <style>
 
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: #f3f5f8;
-    color: #263445;
-}
+        /* =========================
+           GLOBAL STYLES
+        ========================= */
 
-.dashboard-layout {
-    display: flex;
-    min-height: 100vh;
-}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-/* =========================
-   SIDEBAR
-========================= */
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 290px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+            background: #102d46;
+            color: white;
+            padding: 28px 18px 22px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            text-align: center;
+            padding: 12px 8px 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.18);
+        }
+
+        .brand-icon {
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 18px;
+            border: 3px solid #d6b66a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .sidebar-brand h2 {
+            font-size: 23px;
+            line-height: 1.4;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .sidebar-brand p {
+            font-size: 12px;
+            color: #c3d0dc;
+            letter-spacing: 1px;
+            line-height: 1.6;
+        }
+
+        /* =========================
+           SIDEBAR NAVIGATION
+        ========================= */
+
+        .sidebar-menu {
+            margin-top: 20px;
+            flex: 1;
+        }
+
+        .menu-heading {
+            color: #b9c9d7;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            padding: 18px 14px 12px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 14px;
+            margin-bottom: 7px;
+            color: #e3ebf2;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.5;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .sidebar-menu a.active {
+            background: #d6b66a;
+            color: #102d46;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .menu-icon {
+            width: 28px;
+            flex-shrink: 0;
+            text-align: center;
+            font-size: 23px;
+        }
+
+        /* =========================
+           SIDEBAR FOOTER
+        ========================= */
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255,255,255,0.18);
+            padding-top: 22px;
+            margin-top: 24px;
+        }
+
+        .user-information {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 20px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #d6b66a;
+            color: #102d46;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            min-width: 0;
+        }
+
+        .user-details strong {
+            display: block;
+            font-size: 17px;
+            color: white;
+            overflow-wrap: anywhere;
+        }
+
+        .user-details span {
+            display: block;
+            font-size: 13px;
+            color: #bdcbd7;
+            margin-top: 4px;
+        }
+
+        .logout-button {
+            width: 100%;
+            padding: 14px;
+            background: #a83d3d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.2s ease;
+        }
+
+        .logout-button:hover {
+            background: #872d2d;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 35px 40px;
+
+            background:
+                linear-gradient(
+                    rgba(245,248,251,0.91),
+                    rgba(245,248,251,0.95)
+                ),
+                url("{{ url_for('static', filename='images/lingayen.jpg') }}");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* =========================
+           PAGE HEADER
+        ========================= */
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 30px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #dce4eb;
+        }
+
+        .content-header h1 {
+            color: #102d46;
+            font-size: clamp(28px, 3vw, 40px);
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 8px;
+        }
+
+        .content-header p {
+            color: #536477;
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .header-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #e5edf4;
+            color: #254b69;
+            border: 1px solid #ccdbe7;
+            border-radius: 30px;
+            padding: 12px 18px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #27935c;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* =========================
+           WELCOME PANEL
+        ========================= */
+
+        .welcome-panel {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                120deg,
+                #102d46,
+                #1d4b68
+            );
+            padding: 38px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            color: white;
+            border-left: 6px solid #d6b66a;
+            box-shadow: 0 8px 25px rgba(16,45,70,0.15);
+        }
+
+        .welcome-panel::after {
+            content: "🏛️";
+            position: absolute;
+            right: 35px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 145px;
+            opacity: 0.10;
+            pointer-events: none;
+        }
+
+        .welcome-panel h2 {
+            font-size: clamp(25px, 2.8vw, 36px);
+            line-height: 1.4;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .welcome-panel h2 span {
+            color: #e4c779;
+        }
+
+        .welcome-panel p {
+            max-width: 850px;
+            color: #e0e8ef;
+            line-height: 1.9;
+            font-size: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-tag {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 10px 16px;
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.20);
+            border-radius: 7px;
+            color: #f0d991;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.7px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* =========================
+           BARANGAY MAP SECTION
+        ========================= */
+
+        .barangay-map-section {
+            background: #ffffff;
+            border: 1px solid #dce5ed;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(16,45,70,0.08);
+        }
+
+        .map-section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 22px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid #e3e9ef;
+        }
+
+        .map-header-icon {
+            width: 60px;
+            height: 60px;
+            background: #eaf0f6;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .map-section-header h2 {
+            font-size: 27px;
+            color: #102d46;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .map-section-header p {
+            font-size: 16px;
+            color: #647487;
+        }
+
+        .map-wrapper {
+            width: 100%;
+            min-width: 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .map-wrapper #map,
+        .map-wrapper #barangayMap,
+        .map-wrapper #barangay-map,
+        .map-wrapper .leaflet-container {
+            width: 100%;
+            height: 550px;
+            min-height: 450px;
+            border-radius: 12px;
+        }
+
+        .map-wrapper .leaflet-control-layers {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .map-wrapper .leaflet-control-layers-expanded {
+            padding: 12px 16px;
+        }
+
+        .map-wrapper .leaflet-control-zoom a {
+            width: 36px;
+            height: 36px;
+            line-height: 36px;
+            font-size: 23px;
+        }
+
+        /* =========================
+           SYSTEM INFORMATION
+        ========================= */
+
+        .content-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-top: 28px;
+            background: #fff9e9;
+            border: 1px solid #ead9a8;
+            border-left: 5px solid #d6b66a;
+            padding: 22px 24px;
+            border-radius: 10px;
+            color: #65552d;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .note-icon {
+            font-size: 28px;
+            flex-shrink: 0;
+        }
+
+        .content-note strong {
+            display: block;
+            color: #4e411f;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        /* =========================
+           DASHBOARD FOOTER
+        ========================= */
+
+        .dashboard-footer {
+            margin-top: 35px;
+            padding: 24px 15px;
+            border-top: 1px solid #dce4eb;
+            color: #667586;
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .dashboard-footer strong {
+            display: block;
+            font-size: 16px;
+            color: #102d46;
+            margin-bottom: 5px;
+        }
+
+        .footer-authorized {
+            display: block;
+            margin-top: 8px;
+            font-weight: bold;
+            color: #536477;
+        }
+
+        /* =========================
+           KEYBOARD ACCESSIBILITY
+        ========================= */
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid #d6b66a;
+            outline-offset: 4px;
+        }
+
+        /* =========================
+           SCROLLBAR
+        ========================= */
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.25);
+            border-radius: 10px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        /* =========================
+           TABLET RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 1100px) {
+
+            .sidebar {
+                width: 265px;
+            }
+
+            .sidebar-menu a {
+                font-size: 15px;
+            }
+
+            .main-content {
+                padding: 28px;
+            }
+
+            .content-header {
+                flex-wrap: wrap;
+            }
+
+            .welcome-panel {
+                padding: 30px;
+            }
+
+            .welcome-panel p {
+                font-size: 17px;
+            }
+
+            .barangay-map-section {
+                padding: 22px;
+            }
+
+        }
+
+        /* =========================
+           MOBILE RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 768px) {
+
+            .dashboard-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 22px;
+                overflow-y: visible;
+            }
+
+            .sidebar-brand {
+                padding-bottom: 20px;
+            }
+
+            .brand-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 32px;
+            }
+
+            .sidebar-brand h2 {
+                font-size: 23px;
+            }
+
+            .sidebar-menu {
+                margin-top: 12px;
+            }
+
+            .sidebar-menu a {
+                padding: 14px;
+                font-size: 16px;
+            }
+
+            .sidebar-footer {
+                margin-top: 18px;
+            }
+
+            .main-content {
+                padding: 24px 18px;
+                background-attachment: scroll;
+            }
+
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .content-header h1 {
+                font-size: 30px;
+            }
+
+            .content-header p {
+                font-size: 16px;
+            }
+
+            .welcome-panel {
+                padding: 26px 22px;
+            }
+
+            .welcome-panel h2 {
+                font-size: 27px;
+            }
+
+            .welcome-panel p {
+                font-size: 16px;
+                line-height: 1.8;
+            }
+
+            .welcome-panel::after {
+                right: 15px;
+                font-size: 85px;
+            }
+
+            .welcome-tag {
+                font-size: 11px;
+                line-height: 1.6;
+            }
+
+            .barangay-map-section {
+                padding: 18px;
+            }
+
+            .map-section-header {
+                gap: 12px;
+            }
+
+            .map-section-header h2 {
+                font-size: 23px;
+            }
+
+            .map-section-header p {
+                font-size: 14px;
+            }
+
+            .map-header-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 25px;
+            }
+
+            .map-wrapper #map,
+            .map-wrapper #barangayMap,
+            .map-wrapper #barangay-map,
+            .map-wrapper .leaflet-container {
+                height: 400px;
+                min-height: 350px;
+            }
+
+            .content-note {
+                padding: 18px;
+                font-size: 15px;
+            }
+
+        }
+
+        @media (max-width: 420px) {
+
+            .main-content {
+                padding: 18px 12px;
+            }
+
+            .welcome-panel::after {
+                display: none;
+            }
+
+            .welcome-panel {
+                padding: 24px 18px;
+            }
+
+            .content-header h1 {
+                font-size: 27px;
+            }
+
+            .barangay-map-section {
+                padding: 14px;
+            }
+
+            .map-section-header h2 {
+                font-size: 20px;
+            }
+
+            .map-section-header p {
+                font-size: 14px;
+            }
+
+            .map-wrapper #map,
+            .map-wrapper #barangayMap,
+            .map-wrapper #barangay-map,
+            .map-wrapper .leaflet-container {
+                height: 350px;
+                min-height: 350px;
+            }
+
+            .content-note {
+                gap: 10px;
+                padding: 16px;
+            }
+
+        }
+
+        /* ==========================================
+   UNIFORM SIDEBAR DESIGN
+========================================== */
 
 .sidebar {
-    width: 265px;
+    width: 320px;
     min-height: 100vh;
-    background: #102d46;
-    color: white;
-    padding: 25px 16px 20px;
-    display: flex;
-    flex-direction: column;
+    padding: 24px 18px;
     flex-shrink: 0;
 }
 
+/* BARANGAY BRANDING */
+
 .sidebar-brand {
-    text-align: center;
-    padding: 10px 8px 25px;
-    border-bottom: 1px solid rgba(255,255,255,0.15);
+    padding: 8px 5px 20px;
 }
 
+.municipal-icon,
 .brand-icon {
-    width: 65px;
-    height: 65px;
-    margin: 0 auto 13px;
-    border: 2px solid #d6b66a;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 30px;
-    background: rgba(255,255,255,0.08);
+    width: 78px;
+    height: 78px;
+    font-size: 36px;
+    margin: 0 auto 12px;
 }
 
 .sidebar-brand h2 {
-    font-size: 18px;
+    font-size: 24px;
     line-height: 1.4;
     margin-bottom: 5px;
 }
 
 .sidebar-brand p {
-    font-size: 11px;
-    color: #c3d0dc;
-    letter-spacing: 0.5px;
-}
-
-.sidebar-menu {
-    margin-top: 25px;
-    flex: 1;
-}
-
-.menu-heading {
-    color: #aebfce;
-    font-size: 10px;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 1.3px;
-    padding: 16px 13px 10px;
-}
-
-.sidebar-menu a {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 13px 14px;
-    margin-bottom: 6px;
-    color: #e3ebf2;
-    text-decoration: none;
-    border-radius: 7px;
-    font-size: 13px;
-    transition: 0.2s ease;
-}
-
-.sidebar-menu a:hover {
-    background: rgba(255,255,255,0.12);
-    color: white;
-    transform: translateX(3px);
-}
-
-.sidebar-menu a.active {
-    background: #d6b66a;
-    color: #102d46;
-    font-weight: bold;
-}
-
-.menu-icon {
-    width: 22px;
-    text-align: center;
-    font-size: 17px;
-}
-
-.sidebar-footer {
-    border-top: 1px solid rgba(255,255,255,0.15);
-    padding-top: 20px;
-    margin-top: 20px;
-}
-
-.user-information {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    margin-bottom: 18px;
-}
-
-.user-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: #d6b66a;
-    color: #102d46;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 17px;
-    font-weight: bold;
-    flex-shrink: 0;
-}
-
-.user-details {
-    min-width: 0;
-}
-
-.user-details strong {
-    display: block;
-    font-size: 13px;
-    color: white;
-    overflow-wrap: anywhere;
-}
-
-.user-details span {
-    display: block;
-    font-size: 11px;
-    color: #bdcbd7;
-    margin-top: 4px;
-}
-
-.logout-button {
-    width: 100%;
-    padding: 12px;
-    background: #a83d3d;
-    color: white;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: bold;
-    transition: 0.2s;
-}
-
-.logout-button:hover {
-    background: #872d2d;
-}
-
-/* =========================
-   MAIN CONTENT + BACKGROUND
-========================= */
-
-.main-content {
-    flex: 1;
-    min-width: 0;
-    padding: 35px;
-
-    /* Dashboard background photo */
-    background:
-        linear-gradient(
-            rgba(245, 248, 251, 0.88),
-            rgba(245, 248, 251, 0.92)
-        ),
-        url("../images/lingayen.jpg");
-
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-}
-
-.content-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    margin-bottom: 28px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid rgba(225,230,236,0.9);
-}
-
-.content-header h1 {
-    color: #102d46;
-    font-size: 27px;
-    margin-bottom: 7px;
-}
-
-.content-header p {
-    color: #536477;
     font-size: 13px;
     line-height: 1.5;
 }
 
-.header-label {
-    background: #e8eef4;
-    color: #254b69;
-    border-radius: 20px;
-    padding: 9px 15px;
-    font-size: 11px;
-    font-weight: bold;
-    white-space: nowrap;
+/* NAVIGATION MENU */
+
+.sidebar-menu {
+    margin-top: 15px;
 }
 
-/* =========================
-   WELCOME PANEL
-========================= */
-
-.welcome-panel {
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(120deg, #102d46, #1d4b68);
-    padding: 32px;
-    border-radius: 11px;
-    margin-bottom: 30px;
-    color: white;
-    box-shadow: 0 5px 15px rgba(16,45,70,0.12);
-}
-
-.welcome-panel::after {
-    content: "🏛️";
-    position: absolute;
-    right: 35px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 95px;
-    opacity: 0.12;
-}
-
-.welcome-panel h2 {
-    font-size: 24px;
-    margin-bottom: 12px;
-    position: relative;
-    z-index: 1;
-}
-
-.welcome-panel h2 span {
-    color: #e4c779;
-}
-
-.welcome-panel p {
-    max-width: 680px;
-    color: #e0e8ef;
-    line-height: 1.8;
+.menu-heading {
     font-size: 13px;
-    position: relative;
-    z-index: 1;
+    padding: 14px 12px 8px;
 }
 
-.welcome-tag {
-    display: inline-block;
-    margin-top: 18px;
-    padding: 7px 12px;
-    background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 5px;
-    color: #f0d991;
-    font-size: 10px;
-    font-weight: bold;
-    letter-spacing: 0.8px;
-    position: relative;
-    z-index: 1;
-}
-
-/* =========================
-   SECTION HEADER
-========================= */
-
-.section-header {
-    margin-bottom: 18px;
-}
-
-.section-header h2 {
-    font-size: 19px;
-    color: #102d46;
+.sidebar-menu a {
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 14px 15px;
     margin-bottom: 6px;
+    gap: 12px;
+    border-radius: 9px;
 }
 
-.section-header p {
-    color: #536477;
-    font-size: 12px;
-}
-
-/* =========================
-   OVERVIEW CARDS
-========================= */
-
-.overview-grid {
-    display: grid;
-    grid-template-columns: repeat(
-        auto-fit,
-        minmax(220px, 1fr)
-    );
-    gap: 20px;
-}
-
-.overview-card {
-    background: rgba(255,255,255,0.96);
-    padding: 24px;
-    border-radius: 10px;
-    border: 1px solid rgba(232,237,242,0.9);
-    box-shadow: 0 3px 10px rgba(0,0,0,0.06);
-    transition: 0.2s ease;
-}
-
-.overview-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 7px 18px rgba(0,0,0,0.10);
-    border-color: #d6b66a;
-}
-
-.overview-icon {
-    width: 52px;
-    height: 52px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #edf3f7;
-    border-radius: 10px;
-    font-size: 26px;
-    margin-bottom: 17px;
-}
-
-.overview-card h3 {
-    color: #173c59;
-    font-size: 16px;
-    margin-bottom: 10px;
-}
-
-.overview-card p {
-    color: #667586;
-    font-size: 12px;
-    line-height: 1.8;
-}
-
-/* =========================
-   SYSTEM NOTE
-========================= */
-
-.content-note {
-    margin-top: 28px;
-    background: rgba(255,249,233,0.96);
-    border: 1px solid #ead9a8;
-    border-left: 4px solid #d6b66a;
-    padding: 17px 20px;
-    border-radius: 7px;
-    color: #65552d;
-    font-size: 12px;
-    line-height: 1.8;
-}
-
-.content-note strong {
-    color: #4e411f;
-}
-
-/* =========================
-   FOOTER
-========================= */
-
-.dashboard-footer {
-    margin-top: 30px;
-    padding-top: 17px;
-    border-top: 1px solid rgba(225,230,236,0.9);
-    color: #667586;
-    font-size: 11px;
+.menu-icon {
+    width: 28px;
+    font-size: 23px;
+    flex-shrink: 0;
     text-align: center;
-    line-height: 1.6;
 }
 
-/* =========================
+/* SIDEBAR FOOTER */
+
+.sidebar-footer {
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+.user-information {
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.user-details strong {
+    font-size: 17px;
+}
+
+.user-details span {
+    font-size: 15px;
+}
+
+.logout-button {
+    font-size: 17px;
+    padding: 14px;
+    border-radius: 8px;
+}
+
+/* ==========================================
+   COMPACT MAIN CONTENT
+========================================== */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 24px;
+}
+
+.page-header {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+}
+
+.page-label {
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.page-header h1 {
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.3;
+    margin-bottom: 4px;
+}
+
+.page-header p {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* ==========================================
    RESPONSIVE DESIGN
-========================= */
+========================================== */
+
+@media (max-width: 1200px) {
+
+    .sidebar {
+        width: 290px;
+    }
+
+    .sidebar-menu a {
+        font-size: 16px;
+    }
+
+}
 
 @media (max-width: 900px) {
+
     .sidebar {
-        width: 230px;
+        width: 265px;
+        padding: 18px 14px;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 22px;
     }
 
     .main-content {
-        padding: 25px;
+        padding: 18px;
     }
 
-    .welcome-panel::after {
-        right: 15px;
-        font-size: 75px;
-    }
 }
 
 @media (max-width: 768px) {
+
     .dashboard-layout {
         flex-direction: column;
     }
@@ -430,91 +883,190 @@ body {
         padding: 18px;
     }
 
-    .sidebar-brand {
-        padding-bottom: 18px;
+    .main-content {
+        padding: 16px;
     }
 
-    .brand-icon {
-        width: 52px;
-        height: 52px;
-        font-size: 24px;
+    .page-header h1 {
+        font-size: 30px;
     }
 
-    .sidebar-menu {
-        margin-top: 12px;
+}
+
+@media (max-width: 480px) {
+
+    .main-content {
+        padding: 12px;
+    }
+
+    .page-header h1 {
+        font-size: 27px;
+    }
+
+}
+    /* UNIFORM SIDEBAR BRANDING */
+
+.sidebar {
+    width: 320px;
+    padding: 18px 14px;
+    flex-shrink: 0;
+}
+
+.sidebar-brand {
+    text-align: center;
+    padding: 2px 0 20px;
+}
+
+.municipal-icon {
+    width: 78px;
+    height: 78px;
+    font-size: 36px;
+    margin: 0 auto 14px;
+}
+
+.sidebar-brand h2 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    letter-spacing: -0.5px;
+    margin-bottom: 5px;
+    color: white;
+}
+
+.sidebar-brand p {
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.sidebar-menu {
+    margin-top: 15px;
+}
+
+.menu-heading {
+    font-size: 13px;
+    padding: 14px 12px 8px;
+}
+
+.sidebar-menu a {
+    font-size: 17px;
+    padding: 14px 15px;
+    margin-bottom: 6px;
+    gap: 12px;
+    border-radius: 9px;
+}
+
+.menu-icon {
+    width: 28px;
+    font-size: 23px;
+    flex-shrink: 0;
+}
+
+/* RESPONSIVE SIDEBAR */
+
+@media (max-width: 1200px) {
+    .sidebar {
+        width: 290px;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 22px;
     }
 
     .sidebar-menu a {
-        padding: 11px 13px;
-    }
-
-    .sidebar-footer {
-        margin-top: 12px;
-    }
-
-    .main-content {
-        padding: 22px 16px;
-
-        /* Better mobile background behavior */
-        background-attachment: scroll;
-        background-position: center;
-    }
-
-    .content-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-
-    .content-header h1 {
-        font-size: 23px;
-    }
-
-    .welcome-panel {
-        padding: 25px 20px;
-    }
-
-    .welcome-panel h2 {
-        font-size: 21px;
-    }
-
-    .welcome-panel::after {
-        font-size: 55px;
-        right: 10px;
-        top: 20px;
-        transform: none;
-    }
-
-    .overview-grid {
-        grid-template-columns: 1fr;
+        font-size: 16px;
     }
 }
 
-@media (max-width: 420px) {
-    .main-content {
-        padding: 18px 12px;
+@media (max-width: 900px) {
+    .sidebar {
+        width: 265px;
     }
 
-    .welcome-panel::after {
-        display: none;
+    .sidebar-brand h2 {
+        font-size: 20px;
     }
 
-    .overview-card {
-        padding: 20px;
+    .sidebar-brand p {
+        font-size: 11px;
     }
 }
-</style>
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 24px;
+        white-space: normal;
+    }
+
+    .sidebar-brand p {
+        white-space: normal;
+    }
+}
+
+    
+        /* BARANGAY OFFICIAL LOGO */
+        .sidebar-brand .brand-icon {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 12px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            overflow: hidden;
+        }
+        .sidebar-brand .brand-icon img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+    
+        /* ENLARGED LOGO AND COMPACT SIDEBAR */
+        .sidebar-brand .brand-icon {
+            width: 170px;
+            height: 170px;
+            margin: 0 auto 10px;
+            font-size: 12px;
+        }
+        .sidebar-brand { padding-bottom: 14px; }
+        .sidebar-menu { margin-top: 8px; }
+        .menu-heading { padding: 10px 12px 6px; }
+        .sidebar-menu a {
+            padding: 10px 15px;
+            margin-bottom: 4px;
+        }
+        .sidebar-footer { padding-top: 12px; margin-top: 10px; }
+        .user-information { margin-bottom: 10px; }
+        .logout-button { padding: 12px; }
+        @media (max-width: 768px) {
+            .sidebar-brand .brand-icon { width: 100px; height: 100px; }
+        }
+    </style>
 </head>
 
 <body>
 
 <div class="dashboard-layout">
 
-    <!-- SIDEBAR -->
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+
     <aside class="sidebar">
 
         <div class="sidebar-brand">
 
-            <div class="brand-icon">🏛️</div>
+            <div class="brand-icon">
+                <img src="{{ url_for('static', filename='images/logo.png') }}"
+                     alt="Barangay Libsong East Official Seal">
+            </div>
 
             <h2>Barangay Libsong East</h2>
 
@@ -522,48 +1074,76 @@ body {
 
         </div>
 
+        <!-- NAVIGATION MENU -->
+
         <nav class="sidebar-menu" aria-label="Main navigation">
 
-            <div class="menu-heading">Main Menu</div>
+            <div class="menu-heading">
+                Main Menu
+            </div>
 
             <a href="{{ url_for('main.dashboard') }}"
-               class="active">
+               class="active"
+               aria-current="page">
+
                 <span class="menu-icon">🏠</span>
+
                 Dashboard
+
             </a>
 
             <a href="{{ url_for('main.households') }}">
+
                 <span class="menu-icon">🏘️</span>
+
                 Household Management
+
             </a>
 
             <a href="{{ url_for('main.residents') }}">
+
                 <span class="menu-icon">👥</span>
+
                 Resident Management
+
             </a>
 
             <a href="{{ url_for('main.reports') }}">
+
                 <span class="menu-icon">📊</span>
+
                 Demographic Reports
+
             </a>
 
             {% if user.role == "Administrator" %}
 
-            <div class="menu-heading">Administration</div>
+            <div class="menu-heading">
+                Administration
+            </div>
 
             <a href="{{ url_for('main.users') }}">
+
                 <span class="menu-icon">🔐</span>
+
                 User Management
+
             </a>
 
             <a href="{{ url_for('main.activity_logs') }}">
+
                 <span class="menu-icon">📋</span>
+
                 Activity Logs
+
             </a>
 
             <a href="{{ url_for('main.database_backup') }}">
+
                 <span class="menu-icon">💾</span>
+
                 Database Backup & Restore
+
             </a>
 
             {% endif %}
@@ -571,12 +1151,15 @@ body {
         </nav>
 
         <!-- USER INFORMATION -->
+
         <div class="sidebar-footer">
 
             <div class="user-information">
 
                 <div class="user-avatar">
+
                     {{ user.username[0]|upper }}
+
                 </div>
 
                 <div class="user-details">
@@ -592,8 +1175,11 @@ body {
             <form method="POST"
                   action="{{ url_for('main.logout') }}">
 
-                <button type="submit" class="logout-button">
+                <button type="submit"
+                        class="logout-button">
+
                     ↪ Logout
+
                 </button>
 
             </form>
@@ -603,188 +1189,146 @@ body {
     </aside>
 
 
-    <!-- MAIN CONTENT -->
+    <!-- =========================
+         MAIN CONTENT
+    ========================== -->
+
     <main class="main-content">
 
         <!-- PAGE HEADER -->
+
         <header class="content-header">
 
             <div>
+
                 <h1>System Dashboard</h1>
 
                 <p>
-                    Barangay Household Profiling and Demographic
-                    Report System
+                    Barangay Household Profiling and
+                    Demographic Report System
                 </p>
+
             </div>
 
             <div class="header-label">
+
+                <span class="status-dot"></span>
+
                 AUTHORIZED SYSTEM
+
             </div>
 
         </header>
 
 
-        <!-- WELCOME PANEL -->
+        <!-- =========================
+             WELCOME PANEL
+        ========================== -->
+
         <section class="welcome-panel">
 
             <h2>
+
                 Welcome, <span>{{ user.username }}!</span>
+
             </h2>
 
             <p>
                 Welcome to the Barangay Libsong East Household
-                Profiling and Demographic Report System. This system
-                provides authorized personnel with tools to manage
-                household records, maintain resident information,
-                and generate demographic reports for barangay
-                planning and administration.
+                Profiling and Demographic Report System.
+                Manage household records, maintain resident
+                information, and generate accurate demographic
+                reports to support effective barangay planning
+                and administration.
             </p>
 
             <div class="welcome-tag">
+
                 RESIDENT PROFILING AND DEMOGRAPHIC INFORMATION
+
             </div>
 
         </section>
 
 
-        <!-- SYSTEM OVERVIEW -->
-        <div class="section-header">
+        <!-- =========================
+             BARANGAY MAP
+        ========================== -->
 
-            <h2>System Modules</h2>
+        <section class="barangay-map-section">
 
-            <p>
-                Access the available system features using the
-                navigation menu or module descriptions below.
-            </p>
+            <div class="map-section-header">
 
-        </div>
+                <div class="map-header-icon">
 
+                    🗺️
 
-        <section class="overview-grid">
+                </div>
 
-            <!-- HOUSEHOLD MANAGEMENT -->
-            <div class="overview-card">
+                <div>
 
-                <div class="overview-icon">🏘️</div>
+                    <h2>Barangay Location Map</h2>
 
-                <h3>Household Management</h3>
+                    <p>
+                        Libsong East, Lingayen, Pangasinan,
+                        Philippines
+                    </p>
 
-                <p>
-                    Register, update, and maintain household records,
-                    including household heads, addresses, and
-                    Purok assignments.
-                </p>
+                </div>
 
             </div>
 
+            <div class="map-wrapper">
 
-            <!-- RESIDENT MANAGEMENT -->
-            <div class="overview-card">
-
-                <div class="overview-icon">👥</div>
-
-                <h3>Resident Management</h3>
-
-                <p>
-                    Maintain resident profiles, personal information,
-                    household assignments, and demographic
-                    classifications.
-                </p>
+                {% include 'barangay_map.html' %}
 
             </div>
-
-
-            <!-- DEMOGRAPHIC REPORTS -->
-            <div class="overview-card">
-
-                <div class="overview-icon">📊</div>
-
-                <h3>Demographic Reports</h3>
-
-                <p>
-                    View population statistics, age groups, senior
-                    citizens, PWD records, solo parents, and
-                    population distribution by Purok.
-                </p>
-
-            </div>
-
-
-            {% if user.role == "Administrator" %}
-
-            <!-- USER MANAGEMENT -->
-            <div class="overview-card">
-
-                <div class="overview-icon">🔐</div>
-
-                <h3>User Management</h3>
-
-                <p>
-                    Create and manage staff accounts, assign
-                    user roles, and control authorized access
-                    to system features.
-                </p>
-
-            </div>
-
-
-            <!-- ACTIVITY LOGS -->
-            <div class="overview-card">
-
-                <div class="overview-icon">📋</div>
-
-                <h3>Activity Logs</h3>
-
-                <p>
-                    Monitor system activities and review actions
-                    performed by authorized users.
-                </p>
-
-            </div>
-
-
-            <!-- DATABASE BACKUP -->
-            <div class="overview-card">
-
-                <div class="overview-icon">💾</div>
-
-                <h3>Database Backup and Restore</h3>
-
-                <p>
-                    Create database backups and restore previously
-                    saved database files to help protect system data.
-                </p>
-
-            </div>
-
-            {% endif %}
 
         </section>
 
 
-        <!-- SYSTEM INFORMATION -->
+        <!-- =========================
+             SYSTEM INFORMATION
+        ========================== -->
+
         <div class="content-note">
 
-            <strong>System Information:</strong>
+            <div class="note-icon">
 
-            Only authorized personnel can access the system
-            features assigned to their respective user roles.
-            All household and resident information should be
-            handled responsibly and kept confidential.
+                🔒
+
+            </div>
+
+            <div>
+
+                <strong>System Information</strong>
+
+                Only authorized personnel can access the
+                system features assigned to their respective
+                user roles. All household and resident
+                information must be handled responsibly
+                and kept confidential.
+
+            </div>
 
         </div>
 
 
-        <!-- FOOTER -->
+        <!-- =========================
+             FOOTER
+        ========================== -->
+
         <footer class="dashboard-footer">
 
-            Barangay Libsong East | Household Profiling and
-            Demographic Report System
+            <strong>Barangay Libsong East</strong>
 
-            <br>
+            Household Profiling and Demographic Report System
 
-            Authorized Personnel Only
+            <span class="footer-authorized">
+
+                Authorized Personnel Only
+
+            </span>
 
         </footer>
 

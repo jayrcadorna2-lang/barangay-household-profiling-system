@@ -1,0 +1,238 @@
+/* ==========================================
+   RESPONSIVE UI IMPROVEMENTS
+========================================== */
+
+@media screen {
+
+    body {
+        font-size: 16px;
+    }
+
+    .main-content {
+        min-width: 0;
+        width: 100%;
+        max-width: 1600px;
+        margin-inline: auto;
+        padding: clamp(18px, 3vw, 42px);
+    }
+
+    /* ======================================
+       CONTENT HEADER
+    ====================================== */
+
+    .content-header {
+        flex-wrap: wrap;
+    }
+
+    .content-header h1 {
+        font-size: clamp(26px, 3vw, 34px);
+    }
+
+    .content-header p,
+    .section-header p,
+    .sidebar a,
+    .sidebar nav a {
+        font-size: 15px;
+    }
+
+    /* ======================================
+       DASHBOARD AND REPORT CARDS
+    ====================================== */
+
+    .overview-grid,
+    .report-cards {
+        grid-template-columns: repeat(
+            auto-fit,
+            minmax(min(100%, 250px), 1fr)
+        );
+        gap: 20px;
+    }
+
+    .overview-card,
+    .report-card {
+        min-width: 0;
+        padding: 24px;
+    }
+
+    .overview-card h3,
+    .report-card h3 {
+        font-size: 18px;
+    }
+
+    .overview-card p,
+    .report-card p {
+        font-size: 16px;
+    }
+
+    /* ======================================
+       TABLES
+    ====================================== */
+
+    .table-container,
+    .report-table-container {
+        overflow-x: auto;
+        max-width: 100%;
+    }
+
+    table th,
+    table td {
+        font-size: 15px;
+        padding: 13px 12px;
+    }
+
+    /* ======================================
+       FORMS AND INPUTS
+    ====================================== */
+
+    input,
+    select,
+    textarea,
+    button {
+        font-size: 16px;
+    }
+
+    .login-container,
+    .form-container {
+        width: 100%;
+        max-width: 780px;
+    }
+
+    .login-container label,
+    .form-container label {
+        font-size: 16px;
+    }
+
+    .login-container input,
+    .login-container select,
+    .form-container input,
+    .form-container select {
+        font-size: 16px;
+        min-height: 46px;
+    }
+
+    /* ======================================
+       CHARTS
+    ====================================== */
+
+    .chart-container {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    /* ======================================
+       BARANGAY LOCATION MAP
+    ====================================== */
+
+    .barangay-map {
+        position: relative;
+        background: white;
+        border: 1px solid #dce4eb;
+        border-radius: 12px;
+        padding: 22px;
+        margin: 28px 0;
+    }
+
+    .barangay-map h2 {
+        font-size: 22px;
+        color: #102d46;
+        margin-bottom: 10px;
+    }
+
+    .barangay-map p {
+        font-size: 15px;
+        line-height: 1.5;
+        margin: 10px 0;
+    }
+
+    .barangay-map iframe {
+        display: block;
+        width: 100%;
+        height: 650px;
+        border: 0;
+        border-radius: 8px;
+    }
+
+    /* ======================================
+       MAP TOOLBAR
+    ====================================== */
+
+    .barangay-map .map-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    /* ======================================
+       EXPAND MAP BUTTON
+    ====================================== */
+
+    .barangay-map .map-expand {
+        background: #102d46;
+        color: white;
+        border: 1px solid #d6b66a;
+        border-radius: 8px;
+        padding: 12px 18px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    /* ======================================
+       FULLSCREEN MAP
+    ====================================== */
+
+    .barangay-map.map-expanded {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        margin: 0;
+        border-radius: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        box-sizing: border-box;
+        background: white;
+    }
+
+    .barangay-map.map-expanded iframe {
+        flex: 1;
+        min-height: 220px;
+        height: auto;
+    }
+
+    /* Prevent background scrolling */
+
+    body.map-overlay-open {
+        overflow: hidden;
+    }
+
+    /* ======================================
+       MOBILE RESPONSIVE MAP
+    ====================================== */
+
+    @media (max-width: 700px) {
+
+        .barangay-map {
+            padding: 14px;
+        }
+
+        .barangay-map iframe {
+            height: 460px;
+        }
+
+    }
+
+}
+
+/* ==========================================
+   PRINT SETTINGS
+========================================== */
+
+@media print {
+
+    .barangay-map {
+        display: none !important;
+    }
+
+}

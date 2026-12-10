@@ -369,6 +369,273 @@
                 padding: 9px 12px;
             }
         }
+            .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR - SAME AS REPORTS
+        ========================= */
+
+        .sidebar {
+            width: 265px;
+            min-height: 100vh;
+            background: #102d46;
+            color: white;
+            padding: 25px 16px 20px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            text-align: center;
+            padding: 10px 8px 25px;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .municipal-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 13px;
+            border: 2px solid #d6b66a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            background: rgba(255,255,255,0.08);
+            color: white;
+        }
+
+        .municipal-icon i {
+            display: block;
+            line-height: 1;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 18px;
+            line-height: 1.4;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .sidebar-brand p {
+            font-size: 11px;
+            color: #c3d0dc;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-menu {
+            margin-top: 25px;
+            flex: 1;
+        }
+
+        .menu-heading {
+            color: #aebfce;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+            padding: 16px 13px 10px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 13px 14px;
+            margin-bottom: 6px;
+            color: #e3ebf2;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            transition: 0.2s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .sidebar-menu a.active {
+            background: #d6b66a;
+            color: #102d46;
+            font-weight: bold;
+        }
+
+        .menu-icon {
+            width: 22px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        /* =========================
+           SIDEBAR FOOTER
+        ========================= */
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255,255,255,0.15);
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        .user-information {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            margin-bottom: 18px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #d6b66a;
+            color: #102d46;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            min-width: 0;
+        }
+
+        .user-details strong {
+            display: block;
+            font-size: 13px;
+            color: white;
+            overflow-wrap: anywhere;
+        }
+
+        .user-details span {
+            display: block;
+            font-size: 11px;
+            color: #bdcbd7;
+            margin-top: 4px;
+        }
+
+        .logout-button {
+            width: 100%;
+            padding: 12px;
+            background: #a83d3d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .logout-button:hover {
+            background: #872d2d;
+        }
+
+/* Uniform management interface */
+
+body { font-size:16px; line-height:1.5; }
+.sidebar { width:320px; padding:18px 14px; flex-shrink:0; }
+.sidebar-brand { padding:2px 0 20px; text-align:center; }
+.municipal-icon { width:78px; height:78px; font-size:36px; margin:0 auto 14px; }
+.sidebar-brand h2 { font-size:24px; font-weight:700; line-height:1.4; white-space:nowrap; letter-spacing:-.5px; margin-bottom:5px; }
+.sidebar-brand p { font-size:13px; letter-spacing:.5px; white-space:nowrap; }
+.sidebar-menu { margin-top:15px; }
+.menu-heading { font-size:13px; padding:14px 12px 8px; }
+.sidebar-menu a { font-size:17px; padding:14px 15px; margin-bottom:6px; gap:12px; border-radius:9px; }
+.menu-icon { width:28px; font-size:23px; flex-shrink:0; }
+.sidebar-footer { margin-top:15px; padding-top:15px; }
+.user-information { margin-bottom:12px; }
+.user-avatar { width:50px; height:50px; font-size:22px; }
+.user-details strong { font-size:17px; }
+.user-details span { font-size:15px; }
+.logout-button { font-size:17px; padding:14px; }
+@media screen and (min-width:769px) {
+ .dashboard-layout { align-items:flex-start; }
+ .sidebar { position:sticky; top:0; height:100vh; height:100dvh; min-height:0; overflow-y:auto; }
+ .sidebar-menu { flex:1 0 auto; }
+ .sidebar-footer { flex-shrink:0; }
+}
+@media(max-width:1200px) { .sidebar { width:290px; } .sidebar-brand h2 { font-size:22px; } .sidebar-menu a { font-size:16px; } }
+@media(max-width:900px) { .sidebar { width:265px; } .sidebar-brand h2 { font-size:20px; } .sidebar-brand p { font-size:11px; } .main-content { padding:18px; } }
+@media(max-width:768px) { .sidebar { width:100%; min-height:auto; position:static; height:auto; } .sidebar-brand h2 { font-size:24px; white-space:normal; } .sidebar-brand p { white-space:normal; } .main-content { padding:16px; width:100%; } .activity-card { padding:14px; } .activity-card h3 { font-size:23px; } }
+@media(max-width:480px) { .main-content { padding:12px; } .activity-card { padding:12px; } }
+
+    
+
+.backup-container { flex:1; min-width:0; max-width:none; margin:0; padding:24px; }
+.backup-header { margin-bottom:18px; padding-bottom:14px; }
+.backup-header h1 { font-size:clamp(28px,3vw,40px); line-height:1.2; }
+.backup-header p,.alert,.warning-box p,.backup-card p { font-size:16px; }
+.warning-box { padding:14px 18px; margin-bottom:16px; }
+.backup-grid { gap:16px; margin-bottom:18px; }
+.backup-card,.backup-table-container { padding:20px; border-radius:12px; border-top:4px solid #d6b66a; min-width:0; }
+.backup-card h2,.backup-table-container h2 { font-size:24px; }
+.backup-icon { width:60px; height:60px; font-size:28px; margin-bottom:12px; }
+.backup-btn { font-size:16px; padding:12px 16px; }
+.restore-form { margin-top:14px; }
+.restore-form label { font-size:16px; }
+.restore-form input[type="file"],.restore-form input[type="text"] { font-size:16px; min-height:46px; }
+.backup-table-container > p { font-size:16px; }
+.backup-table th,.backup-table td { font-size:16px; padding:12px; }
+.backup-table tbody tr:nth-child(even) { background:#f7f9fb; }
+.backup-table td:first-child { overflow-wrap:anywhere; }
+.backup-table td .backup-btn { font-size:15px; }
+@media(max-width:1100px) { .backup-grid { grid-template-columns:1fr; } }
+@media(max-width:768px) { .dashboard-layout { flex-direction:column; } .backup-container { width:100%; padding:16px; } }
+@media(max-width:480px) { .backup-container { padding:12px; } .backup-card,.backup-table-container { padding:14px; } }
+
+
+        /* OFFICIAL LOGO AND COMPACT SIDEBAR */
+        .sidebar-brand {
+            padding: 0 0 10px;
+        }
+        .sidebar-brand .municipal-icon {
+            width: 170px;
+            height: 170px;
+            margin: 0 auto 8px;
+            border: none;
+            background: transparent;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+        .sidebar-brand .municipal-icon img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+        .sidebar-menu {
+            margin-top: 6px;
+        }
+        .menu-heading {
+            padding: 8px 12px 5px;
+        }
+        .sidebar-menu a {
+            padding: 8px 15px;
+            margin-bottom: 3px;
+        }
+        .sidebar-footer {
+            padding-top: 10px;
+            margin-top: 8px;
+        }
+        .user-information {
+            margin-bottom: 8px;
+        }
+        .logout-button {
+            padding: 10px;
+        }
+        .sidebar-brand, .sidebar-menu, .sidebar-footer {
+            flex-shrink: 0;
+        }
+    
     </style>
 </head>
 
@@ -376,23 +643,101 @@
 
 <!-- TOPBAR -->
 
-<header class="topbar">
+<div class="dashboard-layout">
+<aside class="sidebar">
 
-    <h2>Barangay Libsong East</h2>
+        <div class="sidebar-brand">
 
-    <form action="{{ url_for('main.logout') }}" method="POST">
-        <button type="submit" class="logout-btn">
-            <i class="fas fa-sign-out-alt"></i>
-            Logout
-        </button>
-    </form>
+            <div class="municipal-icon">
+                <img src="{{ url_for('static', filename='images/logo.png') }}"
+                     alt="Barangay Libsong East Official Seal">
+            </div>
 
-</header>
+            <h2>Barangay Libsong East</h2>
+
+            <p>HOUSEHOLD PROFILING SYSTEM</p>
+
+        </div>
+
+        <nav class="sidebar-menu" aria-label="Main navigation">
+
+            <div class="menu-heading">Main Menu</div>
+
+            <a href="{{ url_for('main.dashboard') }}">
+                <span class="menu-icon">🏠</span>
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('main.households') }}">
+                <span class="menu-icon">🏘️</span>
+                Household Management
+            </a>
+
+            <a href="{{ url_for('main.residents') }}">
+                <span class="menu-icon">👥</span>
+                Resident Management
+            </a>
+
+            <a href="{{ url_for('main.reports') }}">
+                <span class="menu-icon">📊</span>
+                Demographic Reports
+            </a>
+
+            {% if session.get("role") == "Administrator" %}
+
+            <div class="menu-heading">Administration</div>
+
+            <a href="{{ url_for('main.users') }}">
+                <span class="menu-icon">🔐</span>
+                User Management
+            </a>
+
+            <a href="{{ url_for('main.activity_logs') }}">
+                <span class="menu-icon">📋</span>
+                Activity Logs
+            </a>
+
+            <a href="{{ url_for('main.database_backup') }}" class="active">
+                <span class="menu-icon">💾</span>
+                Database Backup & Restore
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+        <!-- SIDEBAR FOOTER -->
+        <div class="sidebar-footer">
+
+            <div class="user-information">
+
+                <div class="user-avatar">
+                    {{ (session.get("username") or "U")[0]|upper }}
+                </div>
+
+                <div class="user-details">
+                    <strong>{{ session.get("username") }}</strong>
+                    <span>{{ session.get("role") }}</span>
+                </div>
+
+            </div>
+
+            <form method="POST" action="{{ url_for('main.logout') }}">
+
+                <button type="submit" class="logout-button">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
 
 
 <!-- MAIN CONTENT -->
 
-<main class="backup-container">
+<main class="backup-container main-content">
 
     <div class="backup-header">
         <h1>Database Backup and Restore</h1>
@@ -587,6 +932,7 @@
     </section>
 
 </main>
+</div>
 
 
 <script>

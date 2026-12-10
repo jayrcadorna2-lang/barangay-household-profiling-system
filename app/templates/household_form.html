@@ -2,421 +2,1402 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Household Form | Barangay Libsong East</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-
     <style>
+
+        /* GLOBAL STYLES */
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        :root {
+            --primary: #102d46;
+            --primary-light: #1d4b68;
+            --gold: #d6b66a;
+            --background: #f3f5f8;
+            --text: #263445;
+            --muted: #647487;
+            --border: #dce5ed;
+        }
+
         body {
             font-family: Arial, Helvetica, sans-serif;
-            background: #f3f5f8;
-            color: #263445;
+            background: var(--background);
+            color: var(--text);
+            font-size: 16px;
+            line-height: 1.6;
             min-height: 100vh;
         }
 
-        /* =========================
-           TOPBAR
-        ========================= */
+        input,
+        select,
+        textarea,
+        button {
+            font-family: inherit;
+        }
+
+        /* TOPBAR */
 
         .topbar {
-            background: #102d46;
+            background: var(--primary);
             color: white;
-            padding: 20px 35px;
+            padding: 24px 40px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 4px solid #d6b66a;
+            gap: 20px;
+            border-bottom: 5px solid var(--gold);
+            box-shadow: 0 4px 15px rgba(16,45,70,0.12);
         }
 
-        .topbar h2 {
-            font-size: 21px;
-            font-weight: 700;
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 18px;
         }
 
-        .topbar a {
+        .brand-icon {
+            width: 65px;
+            height: 65px;
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.08);
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+
+        .brand h2 {
+            font-size: 25px;
+            line-height: 1.4;
+        }
+
+        .brand p {
+            font-size: 13px;
+            color: #c3d0dc;
+            letter-spacing: 0.8px;
+            margin-top: 4px;
+        }
+
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
             text-decoration: none;
-            color: #102d46;
-            background: #d6b66a;
-            padding: 10px 18px;
-            border-radius: 6px;
-            font-size: 14px;
+            color: var(--primary);
+            background: var(--gold);
+            padding: 14px 22px;
+            border-radius: 9px;
+            font-size: 16px;
             font-weight: bold;
-            transition: 0.3s;
+            transition: 0.2s ease;
         }
 
-        .topbar a:hover {
+        .back-button:hover {
             background: #e8ca7d;
             transform: translateY(-2px);
         }
 
-        /* =========================
-           MAIN CONTENT
-        ========================= */
+        /* MAIN CONTENT */
 
         .dashboard {
-            min-height: calc(100vh - 75px);
+            min-height: calc(100vh - 110px);
+            padding: 40px 25px;
+        }
+
+        .page-container {
+            width: 100%;
+            max-width: 1050px;
+            margin: 0 auto;
+        }
+
+        /* PAGE HEADER */
+
+        .page-header {
+            margin-bottom: 30px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .page-header h1 {
+            color: var(--primary);
+            font-size: clamp(28px, 3vw, 40px);
+            line-height: 1.3;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: var(--muted);
+            font-size: 17px;
+        }
+
+        /* FORM CONTAINER */
+
+        .form-container {
+            width: 100%;
+            background: white;
+            border-radius: 16px;
+            padding: 35px;
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--gold);
+            box-shadow: 0 5px 20px rgba(16,45,70,0.08);
+        }
+
+        .form-section {
+            margin-bottom: 32px;
+        }
+
+        .section-header {
             display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            padding: 50px 20px;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
         }
 
-        /* =========================
-           FORM CONTAINER
-        ========================= */
-
-        .login-container {
-            width: 100%;
-            max-width: 600px;
-            background: #ffffff;
-            padding: 35px 40px;
+        .section-icon {
+            width: 58px;
+            height: 58px;
+            background: #eaf0f6;
             border-radius: 12px;
-            box-shadow: 0 5px 20px rgba(16, 45, 70, 0.10);
-            border-top: 5px solid #d6b66a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 29px;
+            flex-shrink: 0;
         }
 
-        .login-container h2 {
-            color: #102d46;
-            font-size: 25px;
-            margin-bottom: 8px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #e5e9ef;
+        .section-header h2 {
+            color: var(--primary);
+            font-size: 26px;
+            line-height: 1.4;
         }
 
-        .login-container h2::after {
-            content: "";
+        .section-header p {
+            color: var(--muted);
+            font-size: 15px;
+            margin-top: 3px;
+        }
+
+        /* FORM GRID */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+        }
+
+        .form-group {
+            min-width: 0;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
             display: block;
-            width: 55px;
-            height: 3px;
-            background: #d6b66a;
-            margin-top: 12px;
+            color: var(--text);
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 10px;
         }
 
-        /* =========================
-           FORM
-        ========================= */
-
-        form {
-            margin-top: 25px;
+        .required {
+            color: #a83d3d;
         }
 
-        form label {
-            display: block;
-            margin-bottom: 8px;
-            margin-top: 18px;
-            color: #263445;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        form input,
-        form select {
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
             width: 100%;
-            padding: 13px 14px;
-            border: 1px solid #ccd4de;
-            border-radius: 6px;
+            min-height: 58px;
+            padding: 14px 16px;
+            border: 1px solid #ccd7e2;
+            border-radius: 9px;
             outline: none;
-            font-family: Arial, Helvetica, sans-serif;
+            font-size: 17px;
+            color: var(--text);
+            background: white;
+            transition: 0.2s ease;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: #758393;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16,45,70,0.10);
+        }
+
+        .field-description {
+            display: block;
+            margin-top: 8px;
+            color: var(--muted);
             font-size: 14px;
-            color: #263445;
-            background: #ffffff;
-            transition: 0.3s;
         }
 
-        form input::placeholder {
-            color: #9aa5b1;
-        }
+        /* DROPDOWN DESIGN */
 
-        form input:focus,
-        form select:focus {
-            border-color: #102d46;
-            box-shadow: 0 0 0 3px rgba(16, 45, 70, 0.10);
-        }
-
-        /* =========================
-           PUROK DROPDOWN
-        ========================= */
-
-        form select {
-            cursor: pointer;
+        .form-group select {
             appearance: none;
             -webkit-appearance: none;
             -moz-appearance: none;
+            cursor: pointer;
 
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23102d46' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23102d46' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
 
             background-repeat: no-repeat;
-            background-position: right 14px center;
-            background-size: 16px;
-            padding-right: 40px;
+            background-position: right 16px center;
+            background-size: 20px;
+            padding-right: 45px;
         }
 
-        form select:invalid {
-            color: #9aa5b1;
+        .form-group select:invalid {
+            color: #758393;
         }
 
-        form select option {
-            color: #263445;
-            background: #ffffff;
+        .form-group select option {
+            color: var(--text);
+            background: white;
         }
 
-        form select:hover {
-            border-color: #102d46;
+        /* ADDRESS CARD */
+
+        .address-card {
+            background: #f7f9fb;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
         }
 
-        /* =========================
-           SUBMIT BUTTON
-        ========================= */
-
-        form button {
-            width: 100%;
-            margin-top: 28px;
-            padding: 14px;
-            background: #102d46;
-            color: white;
-            border: none;
-            border-radius: 6px;
+        .address-notice {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px 18px;
+            margin-bottom: 25px;
+            background: #e8f1fa;
+            color: #254b69;
+            border: 1px solid #ccdbe7;
+            border-left: 4px solid #2876b9;
+            border-radius: 8px;
             font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .notice-icon {
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        /* ADDRESS PREVIEW */
+
+        .address-preview {
+            margin-top: 25px;
+            padding: 24px;
+            border: 1px solid #cddfd4;
+            border-left: 5px solid #27935c;
+            border-radius: 10px;
+            background: #f0f8f3;
+        }
+
+        .address-preview label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #23633b;
+            font-size: 18px;
             font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .address-preview textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 15px;
+            border: 1px solid #cddfd4;
+            border-radius: 8px;
+            background: white;
+            color: #263445;
+            font-size: 17px;
+            line-height: 1.8;
+            resize: vertical;
+        }
+
+        .address-preview p {
+            color: #456b53;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        /* FORM BUTTONS */
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            padding-top: 25px;
+            border-top: 1px solid var(--border);
+        }
+
+        .cancel-button,
+        .submit-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 54px;
+            padding: 15px 26px;
+            border: none;
+            border-radius: 9px;
+            font-size: 17px;
+            font-weight: bold;
+            text-decoration: none;
             cursor: pointer;
-            transition: 0.3s;
+            transition: 0.2s ease;
         }
 
-        form button:hover {
-            background: #1b4669;
+        .cancel-button {
+            background: #e5eaf0;
+            color: #34475a;
+        }
+
+        .cancel-button:hover {
+            background: #d4dce5;
+        }
+
+        .submit-button {
+            background: var(--primary);
+            color: white;
+        }
+
+        .submit-button:hover {
+            background: var(--primary-light);
             transform: translateY(-2px);
-            box-shadow: 0 4px 10px rgba(16, 45, 70, 0.18);
+            box-shadow: 0 5px 15px rgba(16,45,70,0.15);
         }
 
-        /* =========================
-           FLASH MESSAGES
-        ========================= */
+        /* FLASH MESSAGES */
 
         .message {
-            padding: 12px 15px;
-            margin-top: 15px;
-            margin-bottom: 10px;
-            border-radius: 6px;
-            font-size: 14px;
+            padding: 18px 22px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            font-size: 16px;
+            line-height: 1.7;
+            border: 1px solid transparent;
         }
 
         .message.success {
-            background: #e5f5eb;
-            color: #206b3b;
-            border: 1px solid #b9e2c7;
+            background: #e6f4ea;
+            color: #23633b;
+            border-color: #c7e5cf;
+            border-left: 5px solid #27935c;
         }
 
         .message.error,
         .message.danger {
-            background: #fdeaea;
-            color: #a52828;
-            border: 1px solid #f3c3c3;
+            background: #fbe9e9;
+            color: #922f35;
+            border-color: #efcaca;
+            border-left: 5px solid #a83d3d;
         }
 
         .message.warning {
-            background: #fff5dc;
-            color: #856404;
-            border: 1px solid #f2dfaa;
+            background: #fff6df;
+            color: #80621e;
+            border-color: #f0dfaa;
+            border-left: 5px solid var(--gold);
         }
 
         .message.info {
-            background: #e8f2fc;
-            color: #245780;
-            border: 1px solid #c6def5;
+            background: #e8f1fa;
+            color: #254b69;
+            border-color: #ccdbe7;
+            border-left: 5px solid #2876b9;
         }
 
-        /* =========================
-           RESPONSIVE DESIGN
-        ========================= */
+        /* FOOTER */
 
-        @media (max-width: 600px) {
+        .page-footer {
+            margin-top: 35px;
+            padding: 24px 15px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .page-footer strong {
+            display: block;
+            color: var(--primary);
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .footer-authorized {
+            display: block;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        /* ACCESSIBILITY */
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid var(--gold);
+            outline-offset: 4px;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 768px) {
+
             .topbar {
-                padding: 16px 18px;
-                gap: 12px;
+                padding: 20px;
                 flex-wrap: wrap;
             }
 
-            .topbar h2 {
-                font-size: 17px;
+            .brand-icon {
+                width: 55px;
+                height: 55px;
+                font-size: 27px;
             }
 
-            .topbar a {
-                font-size: 12px;
-                padding: 9px 12px;
+            .brand h2 {
+                font-size: 21px;
+            }
+
+            .brand p {
+                font-size: 11px;
+            }
+
+            .back-button {
+                font-size: 15px;
+                padding: 12px 18px;
             }
 
             .dashboard {
-                padding: 25px 15px;
+                padding: 25px 18px;
             }
 
-            .login-container {
-                padding: 25px 20px;
+            .page-header h1 {
+                font-size: 30px;
             }
 
-            .login-container h2 {
-                font-size: 21px;
+            .page-header p {
+                font-size: 16px;
             }
+
+            .form-container {
+                padding: 24px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .section-header h2 {
+                font-size: 23px;
+            }
+
+            .section-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 24px;
+            }
+
+            .address-card {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .cancel-button,
+            .submit-button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 420px) {
+
+            .dashboard {
+                padding: 18px 12px;
+            }
+
+            .form-container {
+                padding: 18px;
+            }
+
+            .address-card {
+                padding: 15px;
+            }
+
+            .address-preview {
+                padding: 16px;
+            }
+
+            .page-header h1 {
+                font-size: 27px;
+            }
+
+            .section-header h2 {
+                font-size: 20px;
+            }
+        }
+
+    
+        /* OFFICIAL BARANGAY LOGO WATERMARK */
+        .form-container {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+        }
+        .form-container::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: url("{{ url_for('static', filename='images/logo.png') }}") center / min(500px, 85%) auto no-repeat;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .form-container .address-card {
+            background-color: rgba(247,249,251,0.35);
+        }
+        .form-container .form-group input,
+        .form-container .form-group select,
+        .form-container .form-group textarea,
+        .form-container .address-preview textarea {
+            background-color: rgba(255,255,255,0.72);
+        }
+        .form-container .address-preview {
+            background-color: rgba(240,248,243,0.65);
         }
     </style>
 </head>
 
 <body>
 
-<!-- =========================
-     TOPBAR
-========================= -->
+<!-- TOPBAR -->
 
 <header class="topbar">
 
-    <h2>Barangay Libsong East</h2>
+    <div class="brand">
 
-    <a href="{{ url_for('main.households') }}">
+        <div class="brand-icon">🏛️</div>
+
+        <div>
+            <h2>Barangay Libsong East</h2>
+            <p>HOUSEHOLD PROFILING SYSTEM</p>
+        </div>
+
+    </div>
+
+    <a href="{{ url_for('main.households') }}"
+       class="back-button">
+
         ← Back to Households
+
     </a>
 
 </header>
 
-<!-- =========================
-     MAIN CONTENT
-========================= -->
+<!-- MAIN CONTENT -->
 
 <main class="dashboard">
 
-    <div class="login-container">
+    <div class="page-container">
 
-        <h2>
-            {% if household %}
-                Edit Household
-            {% else %}
-                Register New Household
-            {% endif %}
-        </h2>
+        <!-- PAGE HEADER -->
+
+        <header class="page-header">
+
+            <h1>
+                {% if household %}
+                    Edit Household
+                {% else %}
+                    Register New Household
+                {% endif %}
+            </h1>
+
+            <p>
+                {% if household %}
+
+                    Update the household information
+                    and complete address below.
+
+                {% else %}
+
+                    Enter the required household information
+                    to register a new household record.
+
+                {% endif %}
+            </p>
+
+        </header>
 
         <!-- FLASH MESSAGES -->
 
         {% with messages = get_flashed_messages(with_categories=true) %}
+
             {% for category, message in messages %}
-                <p class="message {{ category }}">
+
+                <div class="message {{ category }}"
+                     role="status">
+
                     {{ message }}
-                </p>
+
+                </div>
+
             {% endfor %}
+
         {% endwith %}
 
-        <!-- HOUSEHOLD FORM -->
+        <!-- FORM CONTAINER -->
 
-        <form method="POST">
+        <div class="form-container">
 
-            <!-- HOUSEHOLD NUMBER -->
+            <form method="POST" id="householdForm">
 
-            <label for="household_code">
-                Household Number
-            </label>
+                <!-- HOUSEHOLD INFORMATION -->
 
-            <input
-                type="text"
-                id="household_code"
-                name="household_code"
-                value="{{ household.household_code if household else '' }}"
-                placeholder="Example: H-0001"
-                required>
+                <section class="form-section">
 
-            <!-- PUROK DROPDOWN -->
+                    <div class="section-header">
 
-            <label for="purok">
-                Purok
-            </label>
+                        <div class="section-icon">🏘️</div>
 
-            {% set current_purok = (
-                household.purok | default('', true) |
-                lower | replace(' ', '')
-            ) if household else '' %}
+                        <div>
 
-            {% set valid_puroks = [
-                'purok1',
-                'purok2',
-                'purok3',
-                'purok4',
-                'purok5',
-                'purok6',
-                'purok7'
-            ] %}
+                            <h2>Household Information</h2>
 
-            <select id="purok" name="purok" required>
+                            <p>
+                                Enter the basic household details.
+                            </p>
 
-                <option value="" disabled
-                    {% if current_purok not in valid_puroks %}
-                        selected
-                    {% endif %}>
-                    Select Purok
-                </option>
+                        </div>
 
-                {% for i in range(1, 8) %}
+                    </div>
 
-                    <option value="Purok {{ i }}"
-                        {% if current_purok == ('purok' ~ i) %}
-                            selected
-                        {% endif %}>
-                        Purok {{ i }}
-                    </option>
+                    <div class="form-grid">
 
-                {% endfor %}
+                        <!-- HOUSEHOLD NUMBER -->
 
-            </select>
+                        <div class="form-group">
 
-            <!-- COMPLETE ADDRESS -->
+                            <label for="household_code">
 
-            <label for="address">
-                Complete Address
-            </label>
+                                Household Number
+                                <span class="required">*</span>
 
-            <input
-                type="text"
-                id="address"
-                name="address"
-                value="{{ household.address if household else '' }}"
-                placeholder="Enter household address"
-                required>
+                            </label>
 
-            <!-- HOUSEHOLD HEAD NAME -->
+                            <input
+                                type="text"
+                                id="household_code"
+                                name="household_code"
+                                value="{{ request.form.get('household_code', household.household_code if household else '') }}"
+                                placeholder="Example: H-0001"
+                                required>
 
-            <label for="household_head_name">
-                Household Head Name
-            </label>
+                        </div>
 
-            <input
-                type="text"
-                id="household_head_name"
-                name="household_head_name"
-                value="{{ household.household_head_name if household else '' }}"
-                placeholder="Enter household head's name"
-                required>
+                        <!-- HOUSEHOLD HEAD -->
 
-            <!-- SUBMIT BUTTON -->
+                        <div class="form-group">
 
-            <button type="submit">
+                            <label for="household_head_name">
 
-                {% if household %}
-                    Update Household
-                {% else %}
-                    Save Household
-                {% endif %}
+                                Household Head Name
+                                <span class="required">*</span>
 
-            </button>
+                            </label>
 
-        </form>
+                            <input
+                                type="text"
+                                id="household_head_name"
+                                name="household_head_name"
+                                value="{{ request.form.get('household_head_name', household.household_head_name if household else '') }}"
+                                placeholder="Enter household head's full name"
+                                required>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- ADDRESS INFORMATION -->
+
+                <section class="form-section">
+
+                    <div class="section-header">
+
+                        <div class="section-icon">📍</div>
+
+                        <div>
+
+                            <h2>Address Information</h2>
+
+                            <p>
+                                Select the province, municipality,
+                                barangay, and assigned Purok.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="address-card">
+
+                        <!-- ADDRESS NOTICE -->
+
+                        <div class="address-notice">
+
+                            <span class="notice-icon">ℹ️</span>
+
+                            <div>
+
+                                <strong>Household Location</strong>
+
+                                <br>
+
+                                Please select the required address
+                                information. This system is exclusively
+                                for households located in Barangay
+                                Libsong East, Lingayen, Pangasinan.
+
+                            </div>
+
+                        </div>
+
+                        <div class="form-grid">
+
+                            <!-- PROVINCE DROPDOWN -->
+
+                            <div class="form-group">
+
+                                <label for="province">
+
+                                    Province
+                                    <span class="required">*</span>
+
+                                </label>
+
+                                {% set current_province =
+                                    request.form.get(
+                                        'province',
+                                        'Pangasinan' if household else ''
+                                    )
+                                %}
+
+                                <select
+                                    id="province"
+                                    name="province"
+                                    required>
+
+                                    <option
+                                        value=""
+                                        disabled
+                                        {% if current_province != 'Pangasinan' %}
+                                            selected
+                                        {% endif %}>
+
+                                        Select Province
+
+                                    </option>
+
+                                    <option
+                                        value="Pangasinan"
+                                        {% if current_province == 'Pangasinan' %}
+                                            selected
+                                        {% endif %}>
+
+                                        Pangasinan
+
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- MUNICIPALITY DROPDOWN -->
+
+                            <div class="form-group">
+
+                                <label for="municipality">
+
+                                    Municipality
+                                    <span class="required">*</span>
+
+                                </label>
+
+                                {% set current_municipality =
+                                    request.form.get(
+                                        'municipality',
+                                        'Lingayen' if household else ''
+                                    )
+                                %}
+
+                                <select
+                                    id="municipality"
+                                    name="municipality"
+                                    required>
+
+                                    <option
+                                        value=""
+                                        disabled
+                                        {% if current_municipality != 'Lingayen' %}
+                                            selected
+                                        {% endif %}>
+
+                                        Select Municipality
+
+                                    </option>
+
+                                    <option
+                                        value="Lingayen"
+                                        {% if current_municipality == 'Lingayen' %}
+                                            selected
+                                        {% endif %}>
+
+                                        Lingayen
+
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- BARANGAY DROPDOWN -->
+
+                            <div class="form-group">
+
+                                <label for="barangay">
+
+                                    Barangay
+                                    <span class="required">*</span>
+
+                                </label>
+
+                                {% set current_barangay =
+                                    request.form.get(
+                                        'barangay',
+                                        'Libsong East' if household else ''
+                                    )
+                                %}
+
+                                <select
+                                    id="barangay"
+                                    name="barangay"
+                                    required>
+
+                                    <option
+                                        value=""
+                                        disabled
+                                        {% if current_barangay != 'Libsong East' %}
+                                            selected
+                                        {% endif %}>
+
+                                        Select Barangay
+
+                                    </option>
+
+                                    <option
+                                        value="Libsong East"
+                                        {% if current_barangay == 'Libsong East' %}
+                                            selected
+                                        {% endif %}>
+
+                                        Libsong East
+
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <!-- PUROK DROPDOWN -->
+
+                            <div class="form-group">
+
+                                <label for="purok">
+
+                                    Purok
+                                    <span class="required">*</span>
+
+                                </label>
+
+                                {% set current_purok = (
+                                    request.form.get(
+                                        'purok',
+                                        household.purok if household else ''
+                                    ) or ''
+                                ) | lower | replace(' ', '') %}
+
+                                {% set valid_puroks = [
+                                    'purok1',
+                                    'purok2',
+                                    'purok3',
+                                    'purok4',
+                                    'purok5',
+                                    'purok6',
+                                    'purok7'
+                                ] %}
+
+                                <select
+                                    id="purok"
+                                    name="purok"
+                                    required>
+
+                                    <option
+                                        value=""
+                                        disabled
+
+                                        {% if current_purok not in valid_puroks %}
+                                            selected
+                                        {% endif %}>
+
+                                        Select Purok
+
+                                    </option>
+
+                                    {% for i in range(1, 8) %}
+
+                                        <option
+                                            value="Purok {{ i }}"
+
+                                            {% if current_purok == ('purok' ~ i) %}
+                                                selected
+                                            {% endif %}>
+
+                                            Purok {{ i }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </div>
+
+                            <!-- SPECIFIC ADDRESS -->
+
+                            <div class="form-group full-width">
+
+                                <label for="street_address">
+
+                                    House Number / Street / Landmark
+
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="street_address"
+                                    name="street_address"
+                                    value="{{ request.form.get('street_address', '') }}"
+                                    placeholder="Example: House No. 123, Casaclang Street">
+
+                                <span class="field-description">
+
+                                    Enter the house number, street name,
+                                    building name, or nearby landmark,
+                                    if available.
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- COMPLETE ADDRESS PREVIEW -->
+
+                        <div class="address-preview">
+
+                            <label for="address">
+
+                                📍 Complete Address Preview
+
+                            </label>
+
+                            <textarea
+                                id="address"
+                                name="address"
+                                rows="3"
+                                readonly
+                                aria-live="polite"
+                                placeholder="Select all required address fields first.">{{ request.form.get('address', household.address if household else '') }}</textarea>
+
+                            <p>
+
+                                Review the complete address
+                                before saving the household record.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- FORM ACTIONS -->
+
+                <div class="form-actions">
+
+                    <a href="{{ url_for('main.households') }}"
+                       class="cancel-button">
+
+                        Cancel
+
+                    </a>
+
+                    <button
+                        type="submit"
+                        class="submit-button">
+
+                        {% if household %}
+
+                            💾 Update Household
+
+                        {% else %}
+
+                            💾 Save Household
+
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <!-- FOOTER -->
+
+        <footer class="page-footer">
+
+            <strong>
+
+                Barangay Libsong East
+
+            </strong>
+
+            Household Profiling and Demographic Report System
+
+            <span class="footer-authorized">
+
+                Authorized Personnel Only
+
+            </span>
+
+        </footer>
 
     </div>
 
 </main>
+
+<!-- ADDRESS JAVASCRIPT -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const householdForm =
+            document.getElementById("householdForm");
+
+        const province =
+            document.getElementById("province");
+
+        const municipality =
+            document.getElementById("municipality");
+
+        const barangay =
+            document.getElementById("barangay");
+
+        const purok =
+            document.getElementById("purok");
+
+        const streetAddress =
+            document.getElementById("street_address");
+
+        const completeAddress =
+            document.getElementById("address");
+
+        const existingAddress =
+            completeAddress.value.trim();
+
+        let addressChanged = false;
+
+        /* CHECK REQUIRED ADDRESS FIELDS */
+
+        function validAddressSelection() {
+
+            return (
+                province.value === "Pangasinan" &&
+                municipality.value === "Lingayen" &&
+                barangay.value === "Libsong East" &&
+                /^Purok [1-7]$/.test(purok.value)
+            );
+
+        }
+
+        /* GENERATE COMPLETE ADDRESS */
+
+        function generateAddress() {
+
+            if (!validAddressSelection()) {
+
+                completeAddress.value = "";
+
+                return;
+
+            }
+
+            const addressParts = [];
+
+            const street =
+                streetAddress.value.trim();
+
+            if (street !== "") {
+
+                addressParts.push(street);
+
+            }
+
+            addressParts.push(purok.value);
+
+            addressParts.push(
+                "Barangay " + barangay.value
+            );
+
+            addressParts.push(
+                municipality.value
+            );
+
+            addressParts.push(
+                province.value
+            );
+
+            completeAddress.value =
+                addressParts.join(", ");
+
+        }
+
+        /* RESTORE SAVED ADDRESS WHEN EDITING */
+
+        function restoreExistingAddress() {
+
+            if (!existingAddress) {
+
+                generateAddress();
+
+                return;
+
+            }
+
+            const locationParts = [
+                "barangay libsong east",
+                "libsong east",
+                "lingayen",
+                "pangasinan",
+                "ilocos region",
+                "2401",
+                "philippines"
+            ];
+
+            const parts =
+                existingAddress.split(",");
+
+            const streetParts =
+                parts.filter(function (part) {
+
+                    const normalized =
+                        part.toLowerCase().trim();
+
+                    const isPurok =
+                        /^purok\s*[1-7]$/i.test(
+                            normalized
+                        );
+
+                    const isLocation =
+                        locationParts.includes(
+                            normalized
+                        );
+
+                    return (
+                        normalized !== "" &&
+                        !isPurok &&
+                        !isLocation
+                    );
+
+                });
+
+            if (!streetAddress.value.trim()) {
+
+                streetAddress.value =
+                    streetParts.map(function (part) {
+
+                        return part.trim();
+
+                    }).join(", ");
+
+            }
+
+            if (validAddressSelection()) {
+
+                completeAddress.value =
+                    existingAddress;
+
+            } else {
+
+                completeAddress.value = "";
+
+            }
+
+        }
+
+        /* UPDATE ADDRESS */
+
+        function updateAddress() {
+
+            addressChanged = true;
+
+            generateAddress();
+
+        }
+
+        province.addEventListener(
+            "change",
+            updateAddress
+        );
+
+        municipality.addEventListener(
+            "change",
+            updateAddress
+        );
+
+        barangay.addEventListener(
+            "change",
+            updateAddress
+        );
+
+        purok.addEventListener(
+            "change",
+            updateAddress
+        );
+
+        streetAddress.addEventListener(
+            "input",
+            updateAddress
+        );
+
+        /* FORM VALIDATION */
+
+        householdForm.addEventListener(
+            "submit",
+            function (event) {
+
+                if (province.value !== "Pangasinan") {
+
+                    event.preventDefault();
+
+                    alert("Please select a province.");
+
+                    province.focus();
+
+                    return;
+
+                }
+
+                if (municipality.value !== "Lingayen") {
+
+                    event.preventDefault();
+
+                    alert("Please select a municipality.");
+
+                    municipality.focus();
+
+                    return;
+
+                }
+
+                if (barangay.value !== "Libsong East") {
+
+                    event.preventDefault();
+
+                    alert("Please select a barangay.");
+
+                    barangay.focus();
+
+                    return;
+
+                }
+
+                if (!/^Purok [1-7]$/.test(purok.value)) {
+
+                    event.preventDefault();
+
+                    alert("Please select a valid Purok.");
+
+                    purok.focus();
+
+                    return;
+
+                }
+
+                if (
+                    addressChanged ||
+                    !completeAddress.value.trim()
+                ) {
+
+                    generateAddress();
+
+                }
+
+                if (!completeAddress.value.trim()) {
+
+                    event.preventDefault();
+
+                    alert("Please complete the address.");
+
+                    province.focus();
+
+                }
+
+            }
+        );
+
+        /* INITIALIZE FORM */
+
+        restoreExistingAddress();
+
+    });
+
+</script>
 
 </body>
 </html>

@@ -1,0 +1,403 @@
+<link rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+    .barangay-map-container {
+        margin: 30px 0;
+        padding: 24px;
+        background: #ffffff;
+        border: 1px solid #e8edf2;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+    }
+
+    .barangay-map-header {
+        margin-bottom: 18px;
+    }
+
+    .barangay-map-header h2 {
+        color: #102d46;
+        font-size: 21px;
+        margin-bottom: 8px;
+    }
+
+    .barangay-map-header p {
+        color: #667586;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    #barangayMap {
+        display: block;
+        width: 100%;
+        height: 550px !important;
+        min-height: 550px;
+        border: 1px solid #dce3eb;
+        border-radius: 10px;
+        background: #edf3f7;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* BARANGAY LABEL */
+
+    .barangay-label {
+        background: #102d46;
+        color: white;
+        border: 2px solid #d6b66a;
+        border-radius: 6px;
+        padding: 8px 12px;
+        font-size: 13px;
+        font-weight: bold;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.20);
+    }
+
+    /* MAP LAYER CONTROL */
+
+    .leaflet-control-layers {
+        border-radius: 7px !important;
+        font-size: 13px;
+    }
+
+    .leaflet-control-layers-expanded {
+        padding: 12px !important;
+        color: #102d46;
+        background: #ffffff;
+    }
+
+    /* LOCATION INFORMATION */
+
+    .barangay-map-info {
+        display: grid;
+        grid-template-columns: repeat(
+            auto-fit, minmax(150px, 1fr)
+        );
+        gap: 15px;
+        margin-top: 18px;
+        padding: 18px;
+        background: #edf3f7;
+        border-left: 4px solid #d6b66a;
+        border-radius: 7px;
+    }
+
+    .map-info-item strong {
+        display: block;
+        color: #102d46;
+        font-size: 11px;
+        margin-bottom: 5px;
+    }
+
+    .map-info-item span {
+        font-size: 13px;
+        color: #536477;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 768px) {
+
+        .barangay-map-container {
+            padding: 15px;
+        }
+
+        #barangayMap {
+            height: 400px !important;
+            min-height: 400px;
+        }
+    }
+</style>
+
+<section class="barangay-map-container">
+
+    <div class="barangay-map-header">
+
+        <h2>📍 Barangay Libsong East Interactive Map</h2>
+
+        <p>
+            View the geographical location of Barangay Libsong East,
+            Lingayen, Pangasinan, using street and satellite maps.
+        </p>
+
+    </div>
+
+    <!-- MAP CONTAINER -->
+
+    <div id="barangayMap"></div>
+
+    <!-- BARANGAY INFORMATION -->
+
+    <div class="barangay-map-info">
+
+        <div class="map-info-item">
+            <strong>BARANGAY</strong>
+            <span>Libsong East</span>
+        </div>
+
+        <div class="map-info-item">
+            <strong>MUNICIPALITY</strong>
+            <span>Lingayen</span>
+        </div>
+
+        <div class="map-info-item">
+            <strong>PROVINCE</strong>
+            <span>Pangasinan</span>
+        </div>
+
+        <div class="map-info-item">
+            <strong>REGION</strong>
+            <span>Ilocos Region (Region I)</span>
+        </div>
+
+    </div>
+
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const container = document.getElementById("barangayMap");
+
+    if (!container) {
+        return;
+    }
+
+    if (typeof L === "undefined") {
+
+        container.textContent =
+            "Unable to load the map. Please check your internet connection.";
+
+        return;
+    }
+
+    // ==========================================
+    // BARANGAY LOCATION
+    // ==========================================
+
+    const latitude = 16.0343119;
+    const longitude = 120.2485800;
+
+    const barangayCenter = [
+        latitude,
+        longitude
+    ];
+
+    // Approximate barangay viewing area
+
+    const barangayBounds = L.latLngBounds(
+        [16.0303119, 120.2445800],
+        [16.0383119, 120.2525800]
+    );
+
+    // ==========================================
+    // INITIALIZE MAP
+    // ==========================================
+
+    const map = L.map("barangayMap", {
+
+        center: barangayCenter,
+
+        zoom: 17,
+
+        minZoom: 16,
+
+        maxZoom: 19,
+
+        maxBounds: barangayBounds,
+
+        maxBoundsViscosity: 1.0,
+
+        scrollWheelZoom: false,
+
+        zoomControl: true,
+
+        dragging: true,
+
+        doubleClickZoom: true,
+
+        touchZoom: true
+
+    });
+
+    // ==========================================
+    // STREET MAP
+    // ==========================================
+
+    const streetMap = L.tileLayer(
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 19,
+
+            noWrap: true,
+
+            attribution:
+                "&copy; OpenStreetMap contributors"
+        }
+    );
+
+    // ==========================================
+    // SATELLITE MAP
+    // ==========================================
+
+    const satelliteMap = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        {
+            maxZoom: 19,
+
+            noWrap: true,
+
+            attribution:
+                "Tiles &copy; Esri and imagery providers"
+        }
+    );
+
+    // DEFAULT MAP VIEW
+
+    streetMap.addTo(map);
+
+    // ==========================================
+    // BARANGAY LOCATION MARKER
+    // ==========================================
+
+    L.marker(barangayCenter)
+
+        .addTo(map)
+
+        .bindTooltip(
+            "BARANGAY LIBSONG EAST",
+            {
+                permanent: true,
+
+                direction: "top",
+
+                offset: [0, -15],
+
+                className: "barangay-label"
+            }
+        )
+
+        .bindPopup(`
+            <div style="text-align:center;">
+
+                <strong style="color:#102d46;">
+                    Barangay Libsong East
+                </strong>
+
+                <br>
+
+                Lingayen, Pangasinan
+
+                <br>
+
+                Philippines
+
+            </div>
+        `);
+
+    // ==========================================
+    // MAP VIEW OPTIONS
+    // ==========================================
+
+    L.control.layers(
+
+        {
+            "Street Map": streetMap,
+
+            "Satellite Map": satelliteMap
+        },
+
+        null,
+
+        {
+            position: "topright",
+
+            collapsed: true
+        }
+
+    ).addTo(map);
+
+    // ==========================================
+    // MAP SCALE
+    // ==========================================
+
+    L.control.scale({
+
+        position: "bottomleft",
+
+        imperial: false
+
+    }).addTo(map);
+
+    // ==========================================
+    // RESET MAP BUTTON
+    // ==========================================
+
+    const resetControl = L.control({
+
+        position: "topleft"
+
+    });
+
+    resetControl.onAdd = function () {
+
+        const button = L.DomUtil.create("button");
+
+        button.type = "button";
+
+        button.innerHTML = "⌂";
+
+        button.title = "Return to Barangay Libsong East";
+
+        button.setAttribute(
+            "aria-label",
+            "Reset map location"
+        );
+
+        button.style.cssText = `
+            width:34px;
+            height:34px;
+            background:white;
+            border:2px solid #ccc;
+            border-radius:5px;
+            font-size:22px;
+            cursor:pointer;
+            color:#102d46;
+        `;
+
+        L.DomEvent.disableClickPropagation(button);
+
+        L.DomEvent.on(button, "click", function () {
+
+            map.setView(
+                barangayCenter,
+                17
+            );
+
+        });
+
+        return button;
+
+    };
+
+    resetControl.addTo(map);
+
+    // ==========================================
+    // AUTOMATIC MAP RESIZING
+    // ==========================================
+
+    setTimeout(function () {
+
+        map.invalidateSize();
+
+    }, 300);
+
+    window.addEventListener("resize", function () {
+
+        map.invalidateSize();
+
+    });
+
+});
+</script>

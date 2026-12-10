@@ -40,6 +40,12 @@ from app.models import (
 )
 
 
+from app.id_validation import collect_documents, apply_documents
+from app.models import ResidentID
+from sqlalchemy.exc import IntegrityError
+from flask import abort
+import io
+
 main = Blueprint("main", __name__)
 
 
@@ -848,6 +854,12 @@ def add_resident():
 
             return redirect(url_for("main.add_resident"))
 
+        try:
+            documents = collect_documents(None, birth_date)
+        except ValueError as exc:
+            flash(str(exc), "danger")
+            return redirect(url_for("main.add_resident"))
+
         new_resident = Resident(
             household_id=household_id,
             first_name=first_name,
@@ -860,6 +872,7 @@ def add_resident():
             is_solo_parent=request.form.get("is_solo_parent") == "on"
         )
 
+        apply_documents(new_resident, documents)
         db.session.add(new_resident)
 
         record_activity(
@@ -867,7 +880,12 @@ def add_resident():
             f"Added resident {first_name} {last_name} to household {household.household_code}"
         )
 
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash("Duplicate ID or conflicting record.", "danger")
+            return redirect(url_for("main.add_resident"))
 
         flash(
             "Resident registered successfully!",
@@ -1003,6 +1021,12 @@ def edit_resident(id):
 
             return redirect(url_for("main.edit_resident", id=id))
 
+        try:
+            documents = collect_documents(resident, birth_date)
+        except ValueError as exc:
+            flash(str(exc), "danger")
+            return redirect(url_for("main.edit_resident", id=id))
+        apply_documents(resident, documents)
         resident.household_id = household_id
         resident.first_name = first_name
         resident.middle_name = middle_name or None
@@ -1018,7 +1042,12 @@ def edit_resident(id):
             f"Updated resident information for {first_name} {last_name}"
         )
 
-        db.session.commit()
+        try:
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash("Duplicate ID or conflicting record.", "danger")
+            return redirect(url_for("main.edit_resident", id=id))
 
         flash(
             "Resident information updated successfully!",
@@ -1027,6 +1056,8 @@ def edit_resident(id):
 
         return redirect(url_for("main.residents"))
 
+    import secrets
+    session.setdefault("id_review_token", secrets.token_urlsafe(32))
     return render_template(
         "resident_form.html",
         resident=resident,
@@ -1578,6 +1609,8 @@ def activity_logs():
 # ==========================================
 
 import tempfile
+from contextlib import closing
+from uuid import uuid4
 from pathlib import Path
 from werkzeug.utils import secure_filename
 
@@ -1625,78 +1658,49 @@ def get_backup_folder():
 
 
 def create_database_backup():
-
     database_path = get_database_path()
-
     if not os.path.isfile(database_path):
-        raise FileNotFoundError(
-            "The current database file was not found."
-        )
-
-    backup_folder = get_backup_folder()
-
-    timestamp = datetime.now().strftime(
-        "%Y%m%d_%H%M%S"
-    )
-
-    backup_filename = (
-        f"barangay_backup_{timestamp}.db"
-    )
-
-    backup_path = os.path.join(
-        backup_folder,
-        backup_filename
-    )
-
-    # Create a consistent SQLite backup
-    with sqlite3.connect(database_path) as source:
-
-        with sqlite3.connect(backup_path) as destination:
-
+        raise FileNotFoundError("Current database not found.")
+    filename = f"barangay_backup_{datetime.now():%Y%m%d_%H%M%S}_{uuid4().hex[:8]}.db"
+    backup_path = os.path.join(get_backup_folder(), filename)
+    with closing(sqlite3.connect(database_path, timeout=10)) as source:
+        with closing(sqlite3.connect(backup_path, timeout=10)) as destination:
             source.backup(destination)
-
     return backup_path
 
 
 def validate_backup_database(database_path):
-
+    from sqlalchemy.schema import CreateTable
     try:
-
-        with sqlite3.connect(
-            f"file:{database_path}?mode=ro",
-            uri=True
-        ) as connection:
-
-            result = connection.execute(
-                "PRAGMA integrity_check"
-            ).fetchone()
-
-            if not result or result[0] != "ok":
+        with closing(sqlite3.connect(database_path)) as connection:
+            connection.execute("PRAGMA trusted_schema=OFF")
+            if connection.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
                 return False, "Database integrity check failed."
-
-            tables = {
-                row[0]
-                for row in connection.execute(
-                    """
-                    SELECT name
-                    FROM sqlite_master
-                    WHERE type = 'table'
-                    """
-                ).fetchall()
-            }
-
-            missing_tables = REQUIRED_TABLES - tables
-
-            if missing_tables:
-                return (
-                    False,
-                    "Backup is missing required system tables."
-                )
-
+            tables = {row[0] for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'"
+            )}
+            missing = REQUIRED_TABLES - tables
+            if missing:
+                return False, "Missing tables: " + ", ".join(sorted(missing))
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(residents)")}
+            if "created_at" not in columns:
+                connection.execute("ALTER TABLE residents ADD COLUMN created_at DATETIME")
+            if "resident_ids" not in tables:
+                connection.execute(str(CreateTable(ResidentID.__table__).compile(dialect=db.engine.dialect)))
+            for table in db.metadata.sorted_tables:
+                columns = {row[1] for row in connection.execute(f'PRAGMA table_info("{table.name}")')}
+                missing = {column.name for column in table.columns} - columns
+                if missing:
+                    return False, f"Missing columns in {table.name}: " + ", ".join(sorted(missing))
+            if not connection.execute("SELECT id FROM users WHERE role='Administrator' AND is_active=1 LIMIT 1").fetchone():
+                return False, "Backup has no active administrator."
+            if connection.execute("PRAGMA foreign_key_check").fetchone():
+                return False, "Backup contains invalid record relationships."
+            connection.commit()
         return True, "Database backup is valid."
-
     except sqlite3.Error:
-        return False, "Invalid or corrupted database file."
+        current_app.logger.exception("Database validation failed.")
+        return False, "Invalid or incompatible database file."
 
 
 # ==========================================
@@ -1886,105 +1890,76 @@ def restore_database():
             url_for("main.database_backup")
         )
 
-    database_path = get_database_path()
-
     temporary_path = None
-    safety_backup_path = None
-
+    restored = False
     try:
-
-        # Save uploaded database to a temporary file
-        with tempfile.NamedTemporaryFile(
-            mode="wb",
-            suffix=".db",
-            dir=current_app.instance_path,
-            delete=False
-        ) as temporary_file:
-
+        database_path = get_database_path()
+        with tempfile.NamedTemporaryFile(suffix=".db", dir=current_app.instance_path, delete=False) as temporary_file:
             temporary_path = temporary_file.name
-
             uploaded_file.save(temporary_file)
-
-        # Validate uploaded database
-        valid, message = validate_backup_database(
-            temporary_path
-        )
-
+        valid, message = validate_backup_database(temporary_path)
         if not valid:
-
             flash(message, "danger")
+            return redirect(url_for("main.database_backup"))
 
-            return redirect(
-                url_for("main.database_backup")
-            )
-
-        # Create safety backup before replacing current database
-        safety_backup_path = create_database_backup()
-
-        # Close existing SQLAlchemy connections
+        restored_by = session.get("username", "Administrator")
+        previous_admin = db.session.get(User, session["user_id"])
+        previous_password_hash = previous_admin.password_hash
         db.session.remove()
         db.engine.dispose()
+        safety_backup_path = create_database_backup()
 
-        # Remove SQLite temporary sidecar files if present
-        for suffix in ("-wal", "-shm"):
+        # Bound retries if SQLite is busy.
+        import time
+        deadline = time.monotonic() + 15
+        def check_progress(status, remaining, total):
+            if time.monotonic() > deadline and remaining:
+                raise TimeoutError("Database restore timed out.")
 
-            sidecar = database_path + suffix
-
-            if os.path.exists(sidecar):
-                os.remove(sidecar)
-
-        # Replace the existing database
-        os.replace(
-            temporary_path,
-            database_path
-        )
-
-        temporary_path = None
-
-        # Reconnect SQLAlchemy
+        with closing(sqlite3.connect(temporary_path, timeout=5)) as source:
+            with closing(sqlite3.connect(database_path, timeout=5)) as destination:
+                source.backup(destination, pages=128, progress=check_progress, sleep=0.1)
+        restored = True
+        session.clear()
         db.engine.dispose()
-
-        # Log the restoration in the restored database
-        record_activity(
-            "DATABASE RESTORE",
-            (
-                f"Database restored from {original_filename}. "
-                f"Previous database saved as "
-                f"{os.path.basename(safety_backup_path)}."
-            )
-        )
-
-        db.session.commit()
-
-        flash(
-            "Database restored successfully! "
-            "Your previous database was also backed up.",
-            "success"
-        )
-
+        try:
+            db.session.add(ActivityLog(
+                user_id=None, username=restored_by, role="Administrator",
+                action="DATABASE RESTORE",
+                description=f"Restored {original_filename}. Safety backup: {os.path.basename(safety_backup_path)}"
+            ))
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            current_app.logger.exception("Database restored but activity logging failed.")
     except Exception:
-
         db.session.rollback()
-
-        current_app.logger.exception(
-            "Database restoration failed."
-        )
-
-        flash(
-            "Database restoration failed. "
-            "Check the application logs and verify your database.",
-            "danger"
-        )
-
+        current_app.logger.exception("Database restoration failed.")
+        flash("Database restoration failed. Check application logs.", "danger")
     finally:
+        db.session.remove()
+        if temporary_path:
+            try:
+                os.remove(temporary_path)
+            except OSError:
+                current_app.logger.exception("Temporary database cleanup failed.")
+    if restored:
+        administrator = User.query.filter_by(
+            username=restored_by,
+            role="Administrator",
+            is_active=True
+        ).first()
 
-        if temporary_path and os.path.exists(temporary_path):
+        if administrator and administrator.password_hash == previous_password_hash:
+            session["user_id"] = administrator.id
+            session["username"] = administrator.username
+            session["role"] = administrator.role
+            flash("Database restored successfully! Previous database backed up.", "success")
+            return redirect(url_for("main.database_backup"))
 
-            os.remove(temporary_path)
-
-    return redirect(
-        url_for("main.database_backup")
-    )
+        flash("Database restored successfully. Your account has changed; please log in again.", "success")
+        return redirect(url_for("main.login"))
+    return redirect(url_for("main.database_backup"))
 
 
 # ==========================================
@@ -2467,3 +2442,31 @@ def logout():
     )
 
     return redirect(url_for("main.login"))
+
+
+@main.route('/resident-ids/<int:document_id>')
+@role_required('Administrator', 'Barangay Secretary', 'Barangay Health Worker')
+def view_resident_id(document_id):
+    doc = db.get_or_404(ResidentID, document_id)
+    response = send_file(io.BytesIO(doc.image_data), mimetype='image/jpeg', max_age=0)
+    response.headers['Cache-Control'] = 'private, no-store'
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+@main.route('/resident-ids/<int:document_id>/review', methods=['POST'])
+@role_required('Administrator', 'Barangay Secretary')
+def review_resident_id(document_id):
+    import secrets
+    token = session.get('id_review_token')
+    if not token or not secrets.compare_digest(token, request.form.get('review_token', '')):
+        abort(403)
+    doc = db.get_or_404(ResidentID, document_id)
+    status = request.form.get('status')
+    if status not in ('Verified', 'Rejected', 'Pending'):
+        abort(400)
+    doc.status = status
+    doc.verified_by = session.get('username')
+    doc.verified_at = datetime.utcnow()
+    record_activity('ID REVIEW', f'Reviewed {doc.category} document for resident {doc.resident_id}: {status}')
+    db.session.commit()
+    return redirect(url_for('main.edit_resident', id=doc.resident_id))

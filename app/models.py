@@ -285,3 +285,18 @@ class ActivityLog(db.Model):
         default=datetime.utcnow,
         nullable=False
     )
+
+
+class ResidentID(db.Model):
+    __tablename__ = 'resident_ids'
+    __table_args__ = (db.UniqueConstraint('resident_id', 'category'), db.UniqueConstraint('category', 'normalized_number'))
+    id = db.Column(db.Integer, primary_key=True)
+    resident_id = db.Column(db.Integer, db.ForeignKey('residents.id'), nullable=False)
+    category = db.Column(db.String(30), nullable=False)
+    number = db.Column(db.String(80), nullable=False)
+    normalized_number = db.Column(db.String(80), nullable=False)
+    image_data = db.deferred(db.Column(db.LargeBinary, nullable=False))
+    status = db.Column(db.String(20), nullable=False, default='Pending')
+    verified_by = db.Column(db.String(50))
+    verified_at = db.Column(db.DateTime)
+    resident = db.relationship('Resident', backref=db.backref('id_documents', cascade='all, delete-orphan'))

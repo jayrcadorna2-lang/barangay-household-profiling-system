@@ -6,10 +6,12 @@
 
     <title>Household Management | Barangay Libsong East</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-
     <style>
+
+        /* =========================
+           GLOBAL STYLES
+        ========================= */
+
         * {
             margin: 0;
             padding: 0;
@@ -20,6 +22,14 @@
             font-family: Arial, Helvetica, sans-serif;
             background: #f3f5f8;
             color: #263445;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        button,
+        input,
+        select {
+            font-family: inherit;
         }
 
         .dashboard-layout {
@@ -32,11 +42,14 @@
         ========================= */
 
         .sidebar {
-            width: 265px;
-            min-height: 100vh;
+            width: 290px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
             background: #102d46;
             color: white;
-            padding: 25px 16px 20px;
+            padding: 28px 18px 22px;
             display: flex;
             flex-direction: column;
             flex-shrink: 0;
@@ -44,60 +57,68 @@
 
         .sidebar-brand {
             text-align: center;
-            padding: 10px 8px 25px;
-            border-bottom: 1px solid rgba(255,255,255,0.15);
+            padding: 12px 8px 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.18);
         }
 
         .brand-icon {
-            width: 65px;
-            height: 65px;
-            margin: 0 auto 13px;
-            border: 2px solid #d6b66a;
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 18px;
+            border: 3px solid #d6b66a;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 30px;
+            font-size: 40px;
             background: rgba(255,255,255,0.08);
         }
 
         .sidebar-brand h2 {
-            font-size: 18px;
+            font-size: 23px;
             line-height: 1.4;
-            margin-bottom: 5px;
+            margin-bottom: 8px;
+            font-weight: 700;
         }
 
         .sidebar-brand p {
-            font-size: 11px;
+            font-size: 12px;
             color: #c3d0dc;
-            letter-spacing: 0.5px;
+            letter-spacing: 1px;
+            line-height: 1.6;
         }
 
+        /* =========================
+           SIDEBAR NAVIGATION
+        ========================= */
+
         .sidebar-menu {
-            margin-top: 25px;
+            margin-top: 20px;
             flex: 1;
         }
 
         .menu-heading {
-            color: #aebfce;
-            font-size: 10px;
+            color: #b9c9d7;
+            font-size: 12px;
             font-weight: bold;
             text-transform: uppercase;
-            letter-spacing: 1.3px;
-            padding: 16px 13px 10px;
+            letter-spacing: 1.4px;
+            padding: 18px 14px 12px;
         }
 
         .sidebar-menu a {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 13px 14px;
-            margin-bottom: 6px;
+            gap: 14px;
+            padding: 15px 14px;
+            margin-bottom: 7px;
             color: #e3ebf2;
             text-decoration: none;
-            border-radius: 7px;
-            font-size: 13px;
-            transition: 0.2s ease;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.5;
+            transition: all 0.2s ease;
         }
 
         .sidebar-menu a:hover {
@@ -110,37 +131,43 @@
             background: #d6b66a;
             color: #102d46;
             font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
         }
 
         .menu-icon {
-            width: 22px;
+            width: 28px;
+            flex-shrink: 0;
             text-align: center;
-            font-size: 17px;
+            font-size: 23px;
         }
 
+        /* =========================
+           SIDEBAR FOOTER
+        ========================= */
+
         .sidebar-footer {
-            border-top: 1px solid rgba(255,255,255,0.15);
-            padding-top: 20px;
-            margin-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.18);
+            padding-top: 22px;
+            margin-top: 24px;
         }
 
         .user-information {
             display: flex;
             align-items: center;
-            gap: 11px;
-            margin-bottom: 18px;
+            gap: 13px;
+            margin-bottom: 20px;
         }
 
         .user-avatar {
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             border-radius: 50%;
             background: #d6b66a;
             color: #102d46;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 17px;
+            font-size: 23px;
             font-weight: bold;
             flex-shrink: 0;
         }
@@ -151,29 +178,29 @@
 
         .user-details strong {
             display: block;
-            font-size: 13px;
+            font-size: 17px;
             color: white;
             overflow-wrap: anywhere;
         }
 
         .user-details span {
             display: block;
-            font-size: 11px;
+            font-size: 13px;
             color: #bdcbd7;
             margin-top: 4px;
         }
 
         .logout-button {
             width: 100%;
-            padding: 12px;
+            padding: 14px;
             background: #a83d3d;
             color: white;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
-            font-size: 13px;
+            font-size: 16px;
             font-weight: bold;
-            transition: 0.2s;
+            transition: 0.2s ease;
         }
 
         .logout-button:hover {
@@ -187,40 +214,58 @@
         .main-content {
             flex: 1;
             min-width: 0;
-            padding: 35px;
+            padding: 35px 40px;
             background: #f3f5f8;
         }
+
+        /* =========================
+           PAGE HEADER
+        ========================= */
 
         .page-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 20px;
-            margin-bottom: 28px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid #e1e6ec;
+            gap: 24px;
+            margin-bottom: 30px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #dce4eb;
         }
 
         .page-header h1 {
             color: #102d46;
-            font-size: 27px;
-            margin-bottom: 7px;
+            font-size: clamp(28px, 3vw, 40px);
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 8px;
         }
 
         .page-header p {
-            color: #748091;
-            font-size: 13px;
-            line-height: 1.5;
+            color: #536477;
+            font-size: 17px;
+            line-height: 1.6;
         }
 
         .header-label {
-            background: #e8eef4;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #e5edf4;
             color: #254b69;
-            border-radius: 20px;
-            padding: 9px 15px;
-            font-size: 11px;
+            border: 1px solid #ccdbe7;
+            border-radius: 30px;
+            padding: 12px 18px;
+            font-size: 13px;
             font-weight: bold;
             white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #27935c;
+            border-radius: 50%;
+            flex-shrink: 0;
         }
 
         /* =========================
@@ -228,11 +273,11 @@
         ========================= */
 
         .message {
-            padding: 14px 17px;
-            margin-bottom: 18px;
-            border-radius: 7px;
-            font-size: 13px;
-            line-height: 1.5;
+            padding: 18px 22px;
+            margin-bottom: 24px;
+            border-radius: 10px;
+            font-size: 16px;
+            line-height: 1.7;
             border: 1px solid transparent;
         }
 
@@ -240,6 +285,7 @@
             background: #e6f4ea;
             color: #23633b;
             border-color: #c7e5cf;
+            border-left: 5px solid #27935c;
         }
 
         .message.error,
@@ -247,12 +293,21 @@
             background: #fbe9e9;
             color: #922f35;
             border-color: #efcaca;
+            border-left: 5px solid #a83d3d;
         }
 
         .message.warning {
             background: #fff6df;
             color: #80621e;
             border-color: #f0dfaa;
+            border-left: 5px solid #d6b66a;
+        }
+
+        .message.info {
+            background: #e8f1fa;
+            color: #254b69;
+            border-color: #ccdbe7;
+            border-left: 5px solid #2876b9;
         }
 
         /* =========================
@@ -261,40 +316,62 @@
 
         .table-card {
             background: white;
-            padding: 25px;
-            border-radius: 11px;
-            border: 1px solid #e8edf2;
-            box-shadow: 0 3px 12px rgba(0,0,0,0.045);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid #dce5ed;
+            box-shadow: 0 5px 20px rgba(16,45,70,0.08);
         }
 
         .table-toolbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 15px;
-            margin-bottom: 22px;
+            gap: 20px;
+            margin-bottom: 26px;
             flex-wrap: wrap;
         }
 
         .table-toolbar h2 {
             color: #102d46;
-            font-size: 19px;
+            font-size: 26px;
+            line-height: 1.4;
         }
 
+        .table-toolbar p {
+            color: #647487;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        /* =========================
+           ADD HOUSEHOLD BUTTON
+        ========================= */
+
         .add-button {
-            display: inline-block;
-            padding: 11px 17px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 22px;
             background: #102d46;
             color: white;
             text-decoration: none;
-            border-radius: 6px;
-            font-size: 13px;
+            border-radius: 9px;
+            font-size: 16px;
             font-weight: bold;
-            transition: 0.2s;
+            transition: 0.2s ease;
+            min-height: 48px;
         }
 
         .add-button:hover {
             background: #1d4b68;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(16,45,70,0.15);
+        }
+
+        .add-icon {
+            font-size: 23px;
+            line-height: 1;
         }
 
         /* =========================
@@ -303,62 +380,82 @@
 
         .filter-card {
             background: #f7f9fb;
-            border: 1px solid #e3e9ef;
-            border-radius: 9px;
-            padding: 20px;
-            margin-bottom: 24px;
+            border: 1px solid #dce5ed;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 28px;
         }
 
         .filter-card h3 {
             color: #102d46;
-            font-size: 15px;
-            margin-bottom: 16px;
+            font-size: 21px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .filter-form {
             display: grid;
-            grid-template-columns: 2fr 1fr auto auto;
-            gap: 12px;
+            grid-template-columns: minmax(0, 2fr)
+                                   minmax(0, 1fr)
+                                   auto auto;
+            gap: 16px;
             align-items: end;
+        }
+
+        .filter-group {
+            min-width: 0;
         }
 
         .filter-group label {
             display: block;
-            font-size: 12px;
+            font-size: 16px;
             font-weight: bold;
-            margin-bottom: 7px;
+            margin-bottom: 9px;
             color: #435365;
         }
 
         .filter-group input,
         .filter-group select {
             width: 100%;
-            padding: 11px 12px;
-            border: 1px solid #d5dde6;
-            border-radius: 6px;
+            min-height: 50px;
+            padding: 13px 15px;
+            border: 1px solid #ccd7e2;
+            border-radius: 8px;
             background: white;
-            font-size: 13px;
+            font-size: 16px;
             outline: none;
             color: #263445;
+            transition: 0.2s ease;
+        }
+
+        .filter-group input::placeholder {
+            color: #758393;
+            font-size: 15px;
         }
 
         .filter-group input:focus,
         .filter-group select:focus {
             border-color: #254b69;
-            box-shadow: 0 0 0 3px rgba(37,75,105,0.09);
+            box-shadow: 0 0 0 3px rgba(37,75,105,0.12);
         }
 
         .filter-button,
         .reset-button {
-            display: inline-block;
-            padding: 11px 17px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 50px;
+            padding: 13px 22px;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
             text-decoration: none;
             text-align: center;
-            font-size: 13px;
+            font-size: 16px;
+            font-weight: bold;
             cursor: pointer;
-            transition: 0.2s;
+            transition: 0.2s ease;
         }
 
         .filter-button {
@@ -379,10 +476,26 @@
             background: #d4dce5;
         }
 
+        /* =========================
+           FILTER RESULTS
+        ========================= */
+
         .filter-results {
-            color: #788493;
-            font-size: 12px;
-            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            color: #536477;
+            font-size: 16px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid #dce5ed;
+        }
+
+        .record-count {
+            color: #102d46;
+            font-size: 18px;
+            font-weight: bold;
         }
 
         /* =========================
@@ -392,14 +505,14 @@
         .table-container {
             width: 100%;
             overflow-x: auto;
-            border: 1px solid #e8edf2;
-            border-radius: 7px;
+            border: 1px solid #dce5ed;
+            border-radius: 10px;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 750px;
+            min-width: 900px;
         }
 
         thead {
@@ -409,31 +522,77 @@
 
         th,
         td {
-            padding: 15px 13px;
+            padding: 19px 16px;
             text-align: left;
-            border-bottom: 1px solid #e8edf2;
-            font-size: 13px;
+            border-bottom: 1px solid #e3e9ef;
+            font-size: 16px;
+            line-height: 1.6;
+            vertical-align: middle;
         }
 
         th {
             font-weight: 600;
             white-space: nowrap;
+            font-size: 16px;
         }
 
         tbody tr {
-            transition: background 0.2s;
+            transition: background 0.2s ease;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8fafc;
         }
 
         tbody tr:hover {
-            background: #f4f7fa;
+            background: #edf3f8;
         }
 
         tbody tr:last-child td {
             border-bottom: none;
         }
 
+        td {
+            color: #34475a;
+        }
+
         td strong {
             color: #173c59;
+            font-size: 16px;
+        }
+
+        /* =========================
+           PUROK LABEL
+        ========================= */
+
+        .purok-label {
+            display: inline-block;
+            background: #e8eef4;
+            color: #254b69;
+            border: 1px solid #d3e0eb;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* =========================
+           HOUSEHOLD MEMBERS
+        ========================= */
+
+        .members-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            height: 40px;
+            padding: 0 10px;
+            border-radius: 8px;
+            background: #edf3f7;
+            color: #102d46;
+            font-size: 17px;
+            font-weight: bold;
         }
 
         /* =========================
@@ -443,21 +602,27 @@
         .action-links {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
         .edit-button,
         .delete-button {
-            display: inline-block;
-            padding: 8px 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 42px;
+            padding: 10px 15px;
             border: none;
-            border-radius: 5px;
+            border-radius: 7px;
             color: white;
             text-decoration: none;
-            font-size: 12px;
+            font-size: 15px;
+            font-weight: bold;
             cursor: pointer;
-            transition: 0.2s;
+            transition: 0.2s ease;
+            white-space: nowrap;
         }
 
         .edit-button {
@@ -477,20 +642,42 @@
         }
 
         .delete-form {
-            display: inline;
+            display: inline-flex;
         }
 
         .view-only {
-            color: #89939e;
-            font-style: italic;
-            font-size: 12px;
+            display: inline-block;
+            background: #edf1f5;
+            color: #536477;
+            padding: 8px 13px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
         }
+
+        /* =========================
+           EMPTY TABLE MESSAGE
+        ========================= */
 
         .empty-message {
             text-align: center;
-            color: #788493;
-            padding: 35px;
-            font-size: 13px;
+            color: #647487;
+            padding: 55px 25px;
+            font-size: 16px;
+        }
+
+        .empty-icon {
+            display: block;
+            font-size: 45px;
+            margin-bottom: 12px;
+        }
+
+        .empty-message strong {
+            display: block;
+            color: #102d46;
+            font-size: 20px;
+            margin-bottom: 6px;
         }
 
         /* =========================
@@ -498,54 +685,139 @@
         ========================= */
 
         .page-footer {
-            margin-top: 28px;
-            padding-top: 17px;
-            border-top: 1px solid #e1e6ec;
-            color: #929ba6;
-            font-size: 11px;
+            margin-top: 35px;
+            padding: 24px 15px;
+            border-top: 1px solid #dce4eb;
+            color: #667586;
+            font-size: 14px;
             text-align: center;
-            line-height: 1.6;
+            line-height: 1.8;
+        }
+
+        .page-footer strong {
+            display: block;
+            font-size: 16px;
+            color: #102d46;
+            margin-bottom: 5px;
+        }
+
+        .footer-authorized {
+            display: block;
+            margin-top: 8px;
+            font-weight: bold;
+            color: #536477;
         }
 
         /* =========================
-           RESPONSIVE
+           KEYBOARD ACCESSIBILITY
         ========================= */
 
-        @media (max-width: 1000px) {
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid #d6b66a;
+            outline-offset: 4px;
+        }
+
+        /* =========================
+           SCROLLBAR
+        ========================= */
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.25);
+            border-radius: 10px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .table-container::-webkit-scrollbar {
+            height: 9px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background: #b8c7d5;
+            border-radius: 10px;
+        }
+
+        .table-container::-webkit-scrollbar-track {
+            background: #edf1f5;
+        }
+
+        /* =========================
+           TABLET RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 1300px) {
+
             .filter-form {
                 grid-template-columns: 1fr 1fr;
             }
+
+            .page-header {
+                flex-wrap: wrap;
+            }
+
         }
 
-        @media (max-width: 900px) {
+        @media (max-width: 1100px) {
+
             .sidebar {
-                width: 230px;
+                width: 265px;
+            }
+
+            .sidebar-menu a {
+                font-size: 15px;
             }
 
             .main-content {
-                padding: 25px;
+                padding: 28px;
             }
+
+            .table-card {
+                padding: 24px;
+            }
+
+            .filter-card {
+                padding: 20px;
+            }
+
         }
 
+        /* =========================
+           MOBILE RESPONSIVE DESIGN
+        ========================= */
+
         @media (max-width: 768px) {
+
             .dashboard-layout {
                 flex-direction: column;
             }
 
             .sidebar {
                 width: 100%;
-                min-height: auto;
-                padding: 18px;
+                height: auto;
+                position: relative;
+                padding: 22px;
+                overflow-y: visible;
             }
 
             .sidebar-brand {
-                padding-bottom: 18px;
+                padding-bottom: 20px;
             }
 
             .brand-icon {
-                width: 52px;
-                height: 52px;
-                font-size: 24px;
+                width: 70px;
+                height: 70px;
+                font-size: 32px;
+            }
+
+            .sidebar-brand h2 {
+                font-size: 23px;
             }
 
             .sidebar-menu {
@@ -553,42 +825,34 @@
             }
 
             .sidebar-menu a {
-                padding: 11px 13px;
+                padding: 14px;
+                font-size: 16px;
             }
 
             .sidebar-footer {
-                margin-top: 12px;
+                margin-top: 18px;
             }
 
             .main-content {
-                padding: 22px 16px;
+                padding: 24px 18px;
             }
 
             .page-header {
-                align-items: flex-start;
                 flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
             }
 
             .page-header h1 {
-                font-size: 23px;
+                font-size: 30px;
+            }
+
+            .page-header p {
+                font-size: 16px;
             }
 
             .table-card {
-                padding: 17px;
-            }
-
-            .filter-form {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        @media (max-width: 420px) {
-            .main-content {
-                padding: 18px 12px;
-            }
-
-            .table-card {
-                padding: 13px;
+                padding: 20px;
             }
 
             .table-toolbar {
@@ -596,10 +860,410 @@
                 flex-direction: column;
             }
 
+            .table-toolbar h2 {
+                font-size: 23px;
+            }
+
             .add-button {
                 width: 100%;
-                text-align: center;
             }
+
+            .filter-card {
+                padding: 18px;
+            }
+
+            .filter-card h3 {
+                font-size: 19px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-button,
+            .reset-button {
+                width: 100%;
+            }
+
+            th,
+            td {
+                padding: 16px 14px;
+                font-size: 16px;
+            }
+
+        }
+
+        @media (max-width: 420px) {
+
+            .main-content {
+                padding: 18px 12px;
+            }
+
+            .page-header h1 {
+                font-size: 27px;
+            }
+
+            .table-card {
+                padding: 15px;
+            }
+
+            .filter-card {
+                padding: 15px;
+            }
+
+            .table-toolbar h2 {
+                font-size: 22px;
+            }
+
+            .add-button {
+                font-size: 15px;
+                padding: 13px;
+            }
+
+        }
+
+        /* ==========================================
+   UNIFORM SIDEBAR DESIGN
+========================================== */
+
+.sidebar {
+    width: 320px;
+    min-height: 100vh;
+    padding: 24px 18px;
+    flex-shrink: 0;
+}
+
+/* BARANGAY BRANDING */
+
+.sidebar-brand {
+    padding: 8px 5px 20px;
+}
+
+.municipal-icon,
+.brand-icon {
+    width: 78px;
+    height: 78px;
+    font-size: 36px;
+    margin: 0 auto 12px;
+}
+
+.sidebar-brand h2 {
+    font-size: 24px;
+    line-height: 1.4;
+    margin-bottom: 5px;
+}
+
+.sidebar-brand p {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* NAVIGATION MENU */
+
+.sidebar-menu {
+    margin-top: 15px;
+}
+
+.menu-heading {
+    font-size: 13px;
+    padding: 14px 12px 8px;
+}
+
+.sidebar-menu a {
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 14px 15px;
+    margin-bottom: 6px;
+    gap: 12px;
+    border-radius: 9px;
+}
+
+.menu-icon {
+    width: 28px;
+    font-size: 23px;
+    flex-shrink: 0;
+    text-align: center;
+}
+
+/* SIDEBAR FOOTER */
+
+.sidebar-footer {
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+.user-information {
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.user-details strong {
+    font-size: 17px;
+}
+
+.user-details span {
+    font-size: 15px;
+}
+
+.logout-button {
+    font-size: 17px;
+    padding: 14px;
+    border-radius: 8px;
+}
+
+/* ==========================================
+   COMPACT MAIN CONTENT
+========================================== */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 24px;
+}
+
+.page-header {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+}
+
+.page-label {
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.page-header h1 {
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.3;
+    margin-bottom: 4px;
+}
+
+.page-header p {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1200px) {
+
+    .sidebar {
+        width: 290px;
+    }
+
+    .sidebar-menu a {
+        font-size: 16px;
+    }
+
+}
+
+@media (max-width: 900px) {
+
+    .sidebar {
+        width: 265px;
+        padding: 18px 14px;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 22px;
+    }
+
+    .main-content {
+        padding: 18px;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .dashboard-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+        padding: 18px;
+    }
+
+    .main-content {
+        padding: 16px;
+    }
+
+    .page-header h1 {
+        font-size: 30px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .main-content {
+        padding: 12px;
+    }
+
+    .page-header h1 {
+        font-size: 27px;
+    }
+
+}
+
+/* UNIFORM SIDEBAR BRANDING */
+
+.sidebar {
+    width: 320px;
+    padding: 18px 14px;
+    flex-shrink: 0;
+}
+
+.sidebar-brand {
+    text-align: center;
+    padding: 2px 0 20px;
+}
+
+.municipal-icon {
+    width: 78px;
+    height: 78px;
+    font-size: 36px;
+    margin: 0 auto 14px;
+}
+
+.sidebar-brand h2 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    letter-spacing: -0.5px;
+    margin-bottom: 5px;
+    color: white;
+}
+
+.sidebar-brand p {
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.sidebar-menu {
+    margin-top: 15px;
+}
+
+.menu-heading {
+    font-size: 13px;
+    padding: 14px 12px 8px;
+}
+
+.sidebar-menu a {
+    font-size: 17px;
+    padding: 14px 15px;
+    margin-bottom: 6px;
+    gap: 12px;
+    border-radius: 9px;
+}
+
+.menu-icon {
+    width: 28px;
+    font-size: 23px;
+    flex-shrink: 0;
+}
+
+/* RESPONSIVE SIDEBAR */
+
+@media (max-width: 1200px) {
+    .sidebar {
+        width: 290px;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 22px;
+    }
+
+    .sidebar-menu a {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 900px) {
+    .sidebar {
+        width: 265px;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 20px;
+    }
+
+    .sidebar-brand p {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 24px;
+        white-space: normal;
+    }
+
+    .sidebar-brand p {
+        white-space: normal;
+    }
+}
+
+    
+        /* OFFICIAL LOGO AND COMPACT SIDEBAR */
+        .sidebar-brand {
+            padding: 0 0 10px;
+        }
+        .sidebar-brand .brand-icon {
+            width: 170px;
+            height: 170px;
+            margin: 0 auto 8px;
+            border: none;
+            background: transparent;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+        .sidebar-brand .brand-icon img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+        .sidebar-menu {
+            margin-top: 6px;
+        }
+        .menu-heading {
+            padding: 8px 12px 5px;
+        }
+        .sidebar-menu a {
+            padding: 8px 15px;
+            margin-bottom: 3px;
+        }
+        .sidebar-footer {
+            padding-top: 10px;
+            margin-top: 8px;
+        }
+        .user-information {
+            margin-bottom: 8px;
+        }
+        .logout-button {
+            padding: 10px;
+        }
+        .sidebar-brand, .sidebar-menu, .sidebar-footer {
+            flex-shrink: 0;
         }
     </style>
 </head>
@@ -608,12 +1272,18 @@
 
 <div class="dashboard-layout">
 
-    <!-- SIDEBAR -->
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+
     <aside class="sidebar">
 
         <div class="sidebar-brand">
 
-            <div class="brand-icon">🏛️</div>
+            <div class="brand-icon">
+                <img src="{{ url_for('static', filename='images/logo.png') }}"
+                     alt="Barangay Libsong East Official Seal">
+            </div>
 
             <h2>Barangay Libsong East</h2>
 
@@ -621,47 +1291,76 @@
 
         </div>
 
+        <!-- NAVIGATION MENU -->
+
         <nav class="sidebar-menu" aria-label="Main navigation">
 
-            <div class="menu-heading">Main Menu</div>
+            <div class="menu-heading">
+                Main Menu
+            </div>
 
             <a href="{{ url_for('main.dashboard') }}">
+
                 <span class="menu-icon">🏠</span>
+
                 Dashboard
+
             </a>
 
-            <a href="{{ url_for('main.households') }}" class="active">
+            <a href="{{ url_for('main.households') }}"
+               class="active"
+               aria-current="page">
+
                 <span class="menu-icon">🏘️</span>
+
                 Household Management
+
             </a>
 
             <a href="{{ url_for('main.residents') }}">
+
                 <span class="menu-icon">👥</span>
+
                 Resident Management
+
             </a>
 
             <a href="{{ url_for('main.reports') }}">
+
                 <span class="menu-icon">📊</span>
+
                 Demographic Reports
+
             </a>
 
             {% if session.get("role") == "Administrator" %}
 
-            <div class="menu-heading">Administration</div>
+            <div class="menu-heading">
+                Administration
+            </div>
 
             <a href="{{ url_for('main.users') }}">
+
                 <span class="menu-icon">🔐</span>
+
                 User Management
+
             </a>
 
             <a href="{{ url_for('main.activity_logs') }}">
+
                 <span class="menu-icon">📋</span>
+
                 Activity Logs
+
             </a>
 
             <a href="{{ url_for('main.database_backup') }}">
+
                 <span class="menu-icon">💾</span>
+
                 Database Backup & Restore
+
             </a>
 
             {% endif %}
@@ -669,25 +1368,39 @@
         </nav>
 
         <!-- USER INFORMATION -->
+
         <div class="sidebar-footer">
 
             <div class="user-information">
 
                 <div class="user-avatar">
+
                     {{ (session.get("username") or "U")[0]|upper }}
+
                 </div>
 
                 <div class="user-details">
-                    <strong>{{ session.get("username") }}</strong>
-                    <span>{{ session.get("role") }}</span>
+
+                    <strong>
+                        {{ session.get("username") }}
+                    </strong>
+
+                    <span>
+                        {{ session.get("role") }}
+                    </span>
+
                 </div>
 
             </div>
 
-            <form method="POST" action="{{ url_for('main.logout') }}">
+            <form method="POST"
+                  action="{{ url_for('main.logout') }}">
 
-                <button type="submit" class="logout-button">
+                <button type="submit"
+                        class="logout-button">
+
                     ↪ Logout
+
                 </button>
 
             </form>
@@ -697,35 +1410,51 @@
     </aside>
 
 
-    <!-- MAIN CONTENT -->
+    <!-- =========================
+         MAIN CONTENT
+    ========================== -->
+
     <main class="main-content">
 
         <!-- PAGE HEADER -->
+
         <header class="page-header">
 
             <div>
+
                 <h1>Household Management</h1>
 
                 <p>
                     Register, view, search, and manage household
                     information in Barangay Libsong East.
                 </p>
+
             </div>
 
             <div class="header-label">
+
+                <span class="status-dot"></span>
+
                 HOUSEHOLD RECORDS
+
             </div>
 
         </header>
 
 
-        <!-- FLASH MESSAGES -->
+        <!-- =========================
+             FLASH MESSAGES
+        ========================== -->
+
         {% with messages = get_flashed_messages(with_categories=true) %}
 
             {% for category, message in messages %}
 
-                <div class="message {{ category }}">
+                <div class="message {{ category }}"
+                     role="status">
+
                     {{ message }}
+
                 </div>
 
             {% endfor %}
@@ -733,18 +1462,33 @@
         {% endwith %}
 
 
-        <!-- HOUSEHOLD RECORDS -->
+        <!-- =========================
+             HOUSEHOLD RECORDS
+        ========================== -->
+
         <section class="table-card">
 
             <div class="table-toolbar">
 
-                <h2>Registered Households</h2>
+                <div>
+
+                    <h2>Registered Households</h2>
+
+                    <p>
+                        View and manage registered household records.
+                    </p>
+
+                </div>
 
                 {% if session.get("role") in ["Administrator", "Barangay Secretary"] %}
 
                     <a href="{{ url_for('main.add_household') }}"
                        class="add-button">
-                        + Register New Household
+
+                        <span class="add-icon">+</span>
+
+                        Register New Household
+
                     </a>
 
                 {% endif %}
@@ -752,18 +1496,29 @@
             </div>
 
 
-            <!-- SEARCH AND FILTER -->
+            <!-- =========================
+                 SEARCH AND FILTER
+            ========================== -->
+
             <div class="filter-card">
 
-                <h3>🔎 Search and Filter Households</h3>
+                <h3>
+                    🔎 Search and Filter Households
+                </h3>
 
                 <form method="GET"
                       action="{{ url_for('main.households') }}"
                       class="filter-form">
 
+                    <!-- SEARCH HOUSEHOLD -->
+
                     <div class="filter-group">
 
-                        <label for="search">Search Household</label>
+                        <label for="search">
+
+                            Search Household
+
+                        </label>
 
                         <input
                             type="search"
@@ -775,19 +1530,33 @@
                     </div>
 
 
+                    <!-- FILTER BY PUROK -->
+
                     <div class="filter-group">
 
-                        <label for="purok">Filter by Purok</label>
+                        <label for="purok">
+
+                            Filter by Purok
+
+                        </label>
 
                         <select id="purok" name="purok">
 
-                            <option value="">All Puroks</option>
+                            <option value="">
+
+                                All Puroks
+
+                            </option>
 
                             {% for item in puroks %}
 
                                 <option value="{{ item }}"
-                                    {% if selected_purok == item %}selected{% endif %}>
+                                    {% if selected_purok == item %}
+                                        selected
+                                    {% endif %}>
+
                                     {{ item }}
+
                                 </option>
 
                             {% endfor %}
@@ -797,41 +1566,90 @@
                     </div>
 
 
-                    <button type="submit" class="filter-button">
+                    <!-- SEARCH BUTTON -->
+
+                    <button type="submit"
+                            class="filter-button">
+
                         Search
+
                     </button>
+
+
+                    <!-- RESET BUTTON -->
 
                     <a href="{{ url_for('main.households') }}"
                        class="reset-button">
+
                         Reset
+
                     </a>
 
                 </form>
 
+
+                <!-- RECORD COUNT -->
+
                 <p class="filter-results">
-                    Showing {{ households|length }} household record(s).
+
+                    Showing
+
+                    <span class="record-count">
+
+                        {{ households|length }}
+
+                    </span>
+
+                    household record(s).
+
                 </p>
 
             </div>
 
 
-            <!-- HOUSEHOLD TABLE -->
-            <div class="table-container">
+            <!-- =========================
+                 HOUSEHOLD TABLE
+            ========================== -->
+
+            <div class="table-container"
+                 tabindex="0"
+                 role="region"
+                 aria-label="Household records table">
 
                 <table>
 
                     <thead>
 
                         <tr>
-                            <th>Household Number</th>
-                            <th>Purok</th>
-                            <th>Address</th>
-                            <th>Household Head</th>
-                            <th>Members</th>
-                            <th>Actions</th>
+
+                            <th scope="col">
+                                Household Number
+                            </th>
+
+                            <th scope="col">
+                                Purok
+                            </th>
+
+                            <th scope="col">
+                                Address
+                            </th>
+
+                            <th scope="col">
+                                Household Head
+                            </th>
+
+                            <th scope="col">
+                                Members
+                            </th>
+
+                            <th scope="col">
+                                Actions
+                            </th>
+
                         </tr>
 
                     </thead>
+
 
                     <tbody>
 
@@ -839,21 +1657,64 @@
 
                         <tr>
 
+                            <!-- HOUSEHOLD NUMBER -->
+
                             <td>
+
                                 <strong>
+
                                     {{ household.household_code }}
+
                                 </strong>
+
                             </td>
 
-                            <td>{{ household.purok }}</td>
 
-                            <td>{{ household.address }}</td>
-
-                            <td>{{ household.household_head_name }}</td>
+                            <!-- PUROK -->
 
                             <td>
-                                {{ household.residents|length }}
+
+                                <span class="purok-label">
+
+                                    {{ household.purok }}
+
+                                </span>
+
                             </td>
+
+
+                            <!-- ADDRESS -->
+
+                            <td>
+
+                                {{ household.address }}
+
+                            </td>
+
+
+                            <!-- HOUSEHOLD HEAD -->
+
+                            <td>
+
+                                {{ household.household_head_name }}
+
+                            </td>
+
+
+                            <!-- TOTAL MEMBERS -->
+
+                            <td>
+
+                                <span class="members-count">
+
+                                    {{ household.residents|length }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- ACTION BUTTONS -->
 
                             <td>
 
@@ -861,10 +1722,17 @@
 
                                     <div class="action-links">
 
+                                        <!-- EDIT BUTTON -->
+
                                         <a href="{{ url_for('main.edit_household', id=household.id) }}"
                                            class="edit-button">
-                                            Edit
+
+                                            ✏️ Edit
+
                                         </a>
+
+
+                                        <!-- DELETE BUTTON -->
 
                                         <form method="POST"
                                               action="{{ url_for('main.delete_household', id=household.id) }}"
@@ -873,7 +1741,9 @@
 
                                             <button type="submit"
                                                     class="delete-button">
-                                                Delete
+
+                                                🗑️ Delete
+
                                             </button>
 
                                         </form>
@@ -883,7 +1753,9 @@
                                 {% else %}
 
                                     <span class="view-only">
-                                        View only
+
+                                        👁️ View only
+
                                     </span>
 
                                 {% endif %}
@@ -894,11 +1766,28 @@
 
                         {% else %}
 
+                        <!-- EMPTY TABLE -->
+
                         <tr>
 
-                            <td colspan="6" class="empty-message">
+                            <td colspan="6"
+                                class="empty-message">
+
+                                <span class="empty-icon">
+
+                                    📂
+
+                                </span>
+
+                                <strong>
+
+                                    No Household Records Found
+
+                                </strong>
+
                                 No household records found matching
                                 your search or filter.
+
                             </td>
 
                         </tr>
@@ -914,15 +1803,25 @@
         </section>
 
 
-        <!-- FOOTER -->
+        <!-- =========================
+             FOOTER
+        ========================== -->
+
         <footer class="page-footer">
 
-            Barangay Libsong East | Household Profiling and
-            Demographic Report System
+            <strong>
 
-            <br>
+                Barangay Libsong East
 
-            Authorized Personnel Only
+            </strong>
+
+            Household Profiling and Demographic Report System
+
+            <span class="footer-authorized">
+
+                Authorized Personnel Only
+
+            </span>
 
         </footer>
 

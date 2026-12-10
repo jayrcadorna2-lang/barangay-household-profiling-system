@@ -458,6 +458,81 @@
                 font-size: 14px;
             }
         }
+    
+        /* Enlarged resident form — consistent with household form */
+        body { font-size: 16px; line-height: 1.5; }
+        .topbar { padding: 20px 35px; gap: 16px; }
+        .topbar h2 { font-size: 26px; }
+        .nav-back { font-size: 17px; padding: 12px 20px; }
+        .resident-form-page { max-width: 1200px; padding: 26px 24px; }
+        .form-heading { margin-bottom: 18px; }
+        .page-label { font-size: 14px; margin-bottom: 5px; color: #806525; }
+        .form-heading h1 { font-size: 38px; line-height: 1.2; margin-bottom: 6px; }
+        .form-heading p { font-size: 17px; }
+        .message { font-size: 16px; }
+        .resident-form-card { border-radius: 12px; }
+        .form-card-header { padding: 20px 26px; }
+        .form-card-header h2 { font-size: 26px; margin-bottom: 4px; }
+        .form-card-header p { font-size: 15px; }
+        .resident-form-card form { padding: 0 26px 24px; }
+        .form-section { padding: 20px 0; }
+        .form-section h3 { font-size: 20px; margin-bottom: 16px; }
+        .form-grid { gap: 16px 20px; }
+        .form-group label { font-size: 17px; margin-bottom: 6px; }
+        .form-group input, .form-group select { font-size: 17px; min-height: 52px; padding: 12px 14px; border-radius: 8px; }
+        .form-group select { padding-right: 40px; background-size: 18px; }
+        .field-message { font-size: 14px; margin-top: 6px; }
+        .checkbox-card { padding: 16px; }
+        .checkbox-card input { width: 22px; height: 22px; }
+        .checkbox-card strong { font-size: 17px; margin-bottom: 4px; }
+        .checkbox-card small { font-size: 14px; }
+        .form-actions { padding-top: 20px; }
+        .btn-cancel, .btn-save { font-size: 17px; min-height: 48px; padding: 12px 24px; border-radius: 8px; }
+        a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #a1843e; outline-offset: 3px; }
+        @media (max-width: 768px) {
+            .topbar { padding: 16px 20px; }
+            .topbar h2 { font-size: 22px; }
+            .nav-back { font-size: 16px; }
+            .resident-form-page { padding: 20px 16px; }
+            .form-heading h1 { font-size: 30px; }
+            .form-card-header { padding: 18px; }
+            .resident-form-card form { padding: 0 18px 20px; }
+            .form-grid, .checkbox-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 420px) {
+            .resident-form-page { padding: 16px 12px; }
+            .form-heading h1 { font-size: 27px; }
+            .form-card-header h2 { font-size: 23px; }
+            .form-section h3 { font-size: 19px; }
+        }
+     .id-card {border:1px solid #dce3eb;border-radius:8px;overflow:hidden;}
+ .id-fields {padding:16px;}
+ .id-fields label {margin-top:12px;}
+ .id-preview {max-width:100%;max-height:220px;margin:12px 0;object-fit:contain;}
+ [hidden] {display:none !important;}
+ 
+        /* Barangay seal watermark */
+        .resident-form-card {
+            position: relative;
+            isolation: isolate;
+        }
+        .resident-form-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: url("{{ url_for('static', filename='images/logo.png') }}") center center / min(500px, 85%) auto no-repeat;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .resident-form-card .form-group input:not([type="checkbox"]),
+        .resident-form-card .form-group select {
+            background-color: rgba(255, 255, 255, 0.78);
+        }
+        .resident-form-card .checkbox-card {
+            background-color: rgba(248, 250, 252, 0.85);
+        }
+
     </style>
 </head>
 
@@ -534,13 +609,13 @@
 
         {% if resident %}
 
-            <form method="POST"
+            <form method="POST" enctype="multipart/form-data"
                   id="resident-form"
                   action="{{ url_for('main.edit_resident', id=resident.id) }}">
 
         {% else %}
 
-            <form method="POST"
+            <form method="POST" enctype="multipart/form-data"
                   id="resident-form"
                   action="{{ url_for('main.add_resident') }}">
 
@@ -780,59 +855,27 @@
                 <h3>03. Additional Information</h3>
 
                 <div class="checkbox-grid">
-
-                    <!-- PERSON WITH DISABILITY -->
-
-                    <label class="checkbox-card">
-
-                        <input type="checkbox"
-                               name="is_pwd"
-
-                               {% if resident and resident.is_pwd %}
-                                   checked
-                               {% endif %}>
-
-                        <span>
-
-                            <strong>
-                                Person with Disability (PWD)
-                            </strong>
-
-                            <small>
-                                Mark if the resident is a person with disability.
-                            </small>
-
-                        </span>
-
-                    </label>
-
-                    <!-- SOLO PARENT -->
-
-                    <label class="checkbox-card">
-
-                        <input type="checkbox"
-                               name="is_solo_parent"
-
-                               {% if resident and resident.is_solo_parent %}
-                                   checked
-                               {% endif %}>
-
-                        <span>
-
-                            <strong>
-                                Solo Parent
-                            </strong>
-
-                            <small>
-                                Mark if the resident is a solo parent.
-                            </small>
-
-                        </span>
-
-                    </label>
-
+                {% for key, label in [('pwd','Person with Disability (PWD)'), ('solo_parent','Solo Parent'), ('senior_citizen','Senior Citizen')] %}
+                    {% set doc = (resident.id_documents | selectattr('category','equalto',key) | first | default(none)) if resident else none %}
+                    <div class="id-card">
+                        <label class="checkbox-card">
+                            <input type="checkbox" id="flag_{{ key }}" {% if key != 'senior_citizen' %}name="is_{{ key }}"{% else %}disabled{% endif %}
+                            {% if resident and ((key == 'pwd' and resident.is_pwd) or (key == 'solo_parent' and resident.is_solo_parent) or (key == 'senior_citizen' and resident.age >= 60)) %}checked{% endif %}>
+                            <span><strong>{{ label }}</strong><small>{% if key == 'senior_citizen' %}Automatically detected at age 60.{% else %}Select if applicable.{% endif %}</small></span>
+                        </label>
+                        <div class="id-fields form-group" id="fields_{{ key }}" data-existing="{{ 'yes' if doc else 'no' }}" hidden>
+                            <label for="{{ key }}_id_file">Upload {{ label }} ID</label>
+                            <input type="file" name="{{ key }}_id_file" id="{{ key }}_id_file" accept="image/jpeg,image/png">
+                            <small class="field-message">JPG or PNG, maximum 5 MB. {% if doc %}Existing ID retained unless replaced.{% endif %}</small>
+                            <img id="preview_{{ key }}" class="id-preview" alt="Selected ID preview" hidden>
+                            <label for="{{ key }}_id_number">ID Number *</label>
+                            <input type="text" name="{{ key }}_id_number" id="{{ key }}_id_number" maxlength="80" value="{{ doc.number if doc else '' }}" placeholder="Automatically detected or enter manually">
+                            <small class="field-message" id="status_{{ key }}" aria-live="polite">Check the extracted number against the ID.</small>
+                            {% if doc %}<p>Review status: {{ doc.status }}</p><a href="{{ url_for('main.view_resident_id', document_id=doc.id) }}" target="_blank" rel="noopener">View existing ID</a>{% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
                 </div>
-
             </div>
 
             <!-- =========================
@@ -862,7 +905,17 @@
             </div>
 
         </form>
-
+        {% if resident and session.get('role') in ['Administrator','Barangay Secretary'] %}
+        <div class="form-card-header"><h2>Document Review</h2><p>Review the saved image and number before marking verified.</p>
+        {% for doc in resident.id_documents %}
+        <form method="POST" action="{{ url_for('main.review_resident_id', document_id=doc.id) }}">
+            <input type="hidden" name="review_token" value="{{ session.get('id_review_token') }}">
+            <p>{{ doc.category.replace('_',' ').title() }} — {{ doc.status }} {% if doc.verified_by %} by {{ doc.verified_by }}{% endif %}</p>
+            <a href="{{ url_for('main.view_resident_id', document_id=doc.id) }}" target="_blank" rel="noopener">View ID</a>
+            <select name="status" aria-label="Review status"><option>Verified</option><option>Rejected</option><option>Pending</option></select>
+            <button class="btn-save" type="submit">Save review</button>
+        </form>
+        {% endfor %}</div>{% endif %}
     </section>
 
 </main>
@@ -1157,5 +1210,7 @@
 
 </script>
 
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="{{ url_for('static', filename='js/resident-id.js') }}"></script>
 </body>
 </html>
