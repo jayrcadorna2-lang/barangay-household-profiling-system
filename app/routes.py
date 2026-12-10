@@ -1987,6 +1987,462 @@ def restore_database():
     )
 
 
+# ==========================================
+# REST API
+# ==========================================
+
+from flask import jsonify
+from sqlalchemy.orm import selectinload
+
+
+# Prevent caching of confidential API responses
+@main.after_request
+def protect_api_response(response):
+
+    if request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+
+    return response
+
+
+# ==========================================
+# API AUTHENTICATION AND AUTHORIZATION
+# ==========================================
+
+def api_role_required(*allowed_roles):
+
+    def decorator(function):
+
+        @wraps(function)
+        def wrapper(*args, **kwargs):
+
+            user_id = session.get("user_id")
+
+            if not user_id:
+                return jsonify({
+                    "status": "error",
+                    "message": "Authentication required"
+                }), 401
+
+            user = db.session.get(User, user_id)
+
+            if user is None or not user.is_active:
+
+                session.clear()
+
+                return jsonify({
+                    "status": "error",
+                    "message": "Account inactive or unavailable"
+                }), 401
+
+            if user.role not in allowed_roles:
+
+                return jsonify({
+                    "status": "error",
+                    "message": "Access denied"
+                }), 403
+
+            return function(*args, **kwargs)
+
+        return wrapper
+
+    return decorator
+
+
+# ==========================================
+# API HEALTH CHECK
+# ==========================================
+
+@main.route("/api/health", methods=["GET"])
+def api_health():
+
+    return jsonify({
+        "status": "success",
+        "message": "Barangay Profiling API is running"
+    }), 200
+
+
+# ==========================================
+# API LOGIN
+# ==========================================
+
+@main.route("/api/login", methods=["POST"])
+def api_login():
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "JSON body is required"
+        }), 400
+
+    username = data.get("username", "")
+    password = data.get("password", "")
+
+    if not isinstance(username, str) or not isinstance(password, str):
+        return jsonify({
+            "status": "error",
+            "message": "Invalid input"
+        }), 400
+
+    username = username.strip()
+
+    if not username or not password:
+
+        return jsonify({
+            "status": "error",
+            "message": "Username and password are required"
+        }), 400
+
+    user = User.query.filter(
+        func.lower(User.username) == username.lower()
+    ).first()
+
+    if (
+        not user
+        or not user.is_active
+        or not check_password_hash(
+            user.password_hash, password
+        )
+    ):
+
+        return jsonify({
+            "status": "error",
+            "message": "Invalid username or password"
+        }), 401
+
+    session.clear()
+
+    session["user_id"] = user.id
+    session["username"] = user.username
+    session["role"] = user.role
+
+    record_activity(
+        "API LOGIN",
+        f"{user.username} logged in through the API."
+    )
+
+    db.session.commit()
+
+    return jsonify({
+        "status": "success",
+        "message": "Login successful",
+        "user": {
+            "id": user.id,
+            "username": user.username,
+            "role": user.role
+        }
+    }), 200
+
+
+# ==========================================
+# HOUSEHOLD DATA SERIALIZER
+# ==========================================
+
+def serialize_household(household):
+
+    return {
+        "id": household.id,
+        "household_code": household.household_code,
+        "household_head_name": household.household_head_name,
+        "purok": household.purok,
+        "address": household.address,
+        "total_residents": len(household.residents)
+    }
+
+
+# ==========================================
+# RESIDENT DATA SERIALIZER
+# ==========================================
+
+def serialize_resident(resident):
+
+    return {
+        "id": resident.id,
+        "household_id": resident.household_id,
+
+        "household_code": (
+            resident.household.household_code
+            if resident.household else None
+        ),
+
+        "purok": (
+            resident.household.purok
+            if resident.household else None
+        ),
+
+        "first_name": resident.first_name,
+        "middle_name": resident.middle_name,
+        "last_name": resident.last_name,
+        "sex": resident.sex,
+
+        "birth_date": (
+            resident.birth_date.isoformat()
+            if resident.birth_date else None
+        ),
+
+        "age": resident.age if resident.birth_date else None,
+        "age_group": resident.age_group if resident.birth_date else None,
+        "relationship_to_head": resident.relationship_to_head,
+        "is_pwd": resident.is_pwd,
+        "is_solo_parent": resident.is_solo_parent
+    }
+
+
+# ==========================================
+# GET ALL HOUSEHOLDS
+# ==========================================
+
+@main.route("/api/households", methods=["GET"])
+@api_role_required(
+    "Administrator",
+    "Barangay Secretary"
+)
+def api_households():
+
+    households = Household.query.options(
+        selectinload(Household.residents)
+    ).order_by(
+        Household.household_code.asc()
+    ).all()
+
+    data = [
+        serialize_household(household)
+        for household in households
+    ]
+
+    record_activity(
+        "API READ",
+        "Retrieved all household records."
+    )
+
+    db.session.commit()
+
+    return jsonify({
+        "status": "success",
+        "total_households": len(data),
+        "data": data
+    }), 200
+
+
+# ==========================================
+# GET ALL RESIDENTS
+# ==========================================
+
+@main.route("/api/residents", methods=["GET"])
+@api_role_required(
+    "Administrator",
+    "Barangay Secretary"
+)
+def api_residents():
+
+    residents = Resident.query.options(
+        selectinload(Resident.household)
+    ).order_by(
+        Resident.last_name.asc(),
+        Resident.first_name.asc()
+    ).all()
+
+    data = [
+        serialize_resident(resident)
+        for resident in residents
+    ]
+
+    record_activity(
+        "API READ",
+        "Retrieved all resident records."
+    )
+
+    db.session.commit()
+
+    return jsonify({
+        "status": "success",
+        "total_residents": len(data),
+        "data": data
+    }), 200
+
+
+# ==========================================
+# GET ALL HOUSEHOLD AND RESIDENT RECORDS
+# ==========================================
+
+@main.route("/api/records", methods=["GET"])
+@api_role_required(
+    "Administrator",
+    "Barangay Secretary"
+)
+def api_all_records():
+
+    households = Household.query.options(
+        selectinload(Household.residents)
+    ).order_by(
+        Household.household_code.asc()
+    ).all()
+
+    residents = Resident.query.options(
+        selectinload(Resident.household)
+    ).order_by(
+        Resident.last_name.asc(),
+        Resident.first_name.asc()
+    ).all()
+
+    household_data = [
+        serialize_household(household)
+        for household in households
+    ]
+
+    resident_data = [
+        serialize_resident(resident)
+        for resident in residents
+    ]
+
+    record_activity(
+        "API READ",
+        "Retrieved all household and resident records."
+    )
+
+    db.session.commit()
+
+    return jsonify({
+        "status": "success",
+        "total_households": len(household_data),
+        "total_residents": len(resident_data),
+        "households": household_data,
+        "residents": resident_data
+    }), 200
+
+
+# ==========================================
+# GET DEMOGRAPHIC STATISTICS
+# ==========================================
+
+@main.route("/api/demographics", methods=["GET"])
+@api_role_required(
+    "Administrator",
+    "Barangay Secretary",
+    "Barangay Health Worker"
+)
+def api_demographics():
+
+    households = Household.query.all()
+    residents = Resident.query.options(
+        selectinload(Resident.household)
+    ).all()
+
+    age_groups = {
+        group: 0 for group in AGE_GROUPS
+    }
+
+    purok_summary = {}
+
+    for household in households:
+
+        purok = household.purok or "Unspecified"
+
+        if purok not in purok_summary:
+
+            purok_summary[purok] = {
+                "households": 0,
+                "residents": 0
+            }
+
+        purok_summary[purok]["households"] += 1
+
+    for resident in residents:
+
+        if resident.birth_date:
+            if resident.age_group in age_groups:
+                age_groups[resident.age_group] += 1
+
+        if resident.household:
+
+            purok = (
+                resident.household.purok
+                or "Unspecified"
+            )
+
+            if purok not in purok_summary:
+
+                purok_summary[purok] = {
+                    "households": 0,
+                    "residents": 0
+                }
+
+            purok_summary[purok]["residents"] += 1
+
+    return jsonify({
+        "status": "success",
+
+        "total_households": len(households),
+
+        "total_residents": len(residents),
+
+        "total_male": sum(
+            1 for r in residents
+            if (r.sex or "").lower() == "male"
+        ),
+
+        "total_female": sum(
+            1 for r in residents
+            if (r.sex or "").lower() == "female"
+        ),
+
+        "total_seniors": sum(
+            1 for r in residents
+            if r.birth_date and r.age >= 60
+        ),
+
+        "total_school_age": sum(
+            1 for r in residents
+            if r.birth_date and 6 <= r.age <= 12
+        ),
+
+        "total_pwd": sum(
+            1 for r in residents
+            if r.is_pwd
+        ),
+
+        "total_solo_parents": sum(
+            1 for r in residents
+            if r.is_solo_parent
+        ),
+
+        "age_groups": age_groups,
+
+        "purok_summary": purok_summary,
+
+        "generated_at": datetime.now().isoformat()
+
+    }), 200
+
+
+# ==========================================
+# API LOGOUT
+# ==========================================
+
+@main.route("/api/logout", methods=["POST"])
+@api_role_required(
+    "Administrator",
+    "Barangay Secretary",
+    "Barangay Health Worker"
+)
+def api_logout():
+
+    record_activity(
+        "API LOGOUT",
+        f"{session.get('username')} logged out through the API."
+    )
+
+    db.session.commit()
+
+    session.clear()
+
+    return jsonify({
+        "status": "success",
+        "message": "Logout successful"
+    }), 200
+
 
 # ==========================================
 # LOGOUT
