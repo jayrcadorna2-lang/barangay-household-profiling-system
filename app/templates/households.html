@@ -1265,6 +1265,10 @@
         .sidebar-brand, .sidebar-menu, .sidebar-footer {
             flex-shrink: 0;
         }
+    
+        @media (min-width: 1301px) {
+            .filter-form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto auto; }
+        }
     </style>
 </head>
 
@@ -1566,6 +1570,14 @@
                     </div>
 
 
+                    <div class="filter-group">
+                        <label for="sort-order">Sort by Last Name</label>
+                        <select id="sort-order">
+                            <option value="asc">A–Z (Ascending)</option>
+                            <option value="desc">Z–A (Descending)</option>
+                        </select>
+                    </div>
+
                     <!-- SEARCH BUTTON -->
 
                     <button type="submit"
@@ -1651,11 +1663,11 @@
                     </thead>
 
 
-                    <tbody>
+                    <tbody id="household-list">
 
                         {% for household in households %}
 
-                        <tr>
+                        <tr class="household-row" data-purok="{{ household.purok }}">
 
                             <!-- HOUSEHOLD NUMBER -->
 
@@ -1696,7 +1708,7 @@
 
                             <td>
 
-                                {{ household.household_head_name }}
+                                <span class="household-head-name">{{ household.household_head_name }}</span>
 
                             </td>
 
@@ -1829,5 +1841,49 @@
 
 </div>
 
+<script>
+(() => {
+    const tbody = document.getElementById('household-list');
+    const order = document.getElementById('sort-order');
+    const purok = document.getElementById('purok');
+    const form = purok.form;
+    const collator = new Intl.Collator('en', {numeric: true, sensitivity: 'base'});
+    const prefixes = ['de la', 'de los', 'de las', 'dela', 'delos', 'del', 'de', 'san', 'santa', 'van', 'von'];
+    function lastNameFirst(value) {
+        const name = value.trim().replace(/\s+/g, ' ');
+        if (name.includes(',')) return name;
+        const parts = name.split(' ');
+        if (parts.length < 2) return name;
+        let end = parts.length;
+        const suffix = /^(jr\.?|sr\.?|ii|iii|iv|v)$/i.test(parts[end - 1]) ? parts[--end] : '';
+        let start = end - 1;
+        for (const prefix of prefixes) {
+            const count = prefix.split(' ').length;
+            if (start - count > 0 && parts.slice(start - count, start).join(' ').toLowerCase() === prefix) {
+                start -= count;
+                break;
+            }
+        }
+        if (start < 1) return name;
+        return parts.slice(start, end).join(' ') + ', ' + parts.slice(0, start).join(' ') + (suffix ? ' ' + suffix : '');
+    }
+    const rows = Array.from(tbody.querySelectorAll('.household-row'));
+    rows.forEach(row => {
+        const cell = row.querySelector('.household-head-name');
+        cell.textContent = lastNameFirst(cell.textContent);
+    });
+    const params = new URLSearchParams(location.search);
+    order.value = params.get('sort') === 'desc' ? 'desc' : 'asc';
+    function sortRows() {
+        const direction = order.value === 'desc' ? -1 : 1;
+        rows.sort((a, b) => collator.compare(a.dataset.purok.trim(), b.dataset.purok.trim()) || direction * collator.compare(a.querySelector('.household-head-name').textContent, b.querySelector('.household-head-name').textContent));
+        rows.forEach(row => tbody.appendChild(row));
+    }
+    order.name = 'sort';
+    order.addEventListener('change', sortRows);
+    purok.addEventListener('change', () => form.requestSubmit());
+    sortRows();
+})();
+</script>
 </body>
 </html>
