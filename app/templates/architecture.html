@@ -1,0 +1,1519 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>System Architecture | Barangay Libsong East</title><style>
+
+        /* =========================
+           GLOBAL STYLES
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f5f8;
+            color: #263445;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            width: 290px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+            background: #102d46;
+            color: white;
+            padding: 28px 18px 22px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-brand {
+            text-align: center;
+            padding: 12px 8px 28px;
+            border-bottom: 1px solid rgba(255,255,255,0.18);
+        }
+
+        .brand-icon {
+            width: 85px;
+            height: 85px;
+            margin: 0 auto 18px;
+            border: 3px solid #d6b66a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            background: rgba(255,255,255,0.08);
+        }
+
+        .sidebar-brand h2 {
+            font-size: 23px;
+            line-height: 1.4;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .sidebar-brand p {
+            font-size: 12px;
+            color: #c3d0dc;
+            letter-spacing: 1px;
+            line-height: 1.6;
+        }
+
+        /* =========================
+           SIDEBAR NAVIGATION
+        ========================= */
+
+        .sidebar-menu {
+            margin-top: 20px;
+            flex: 1;
+        }
+
+        .menu-heading {
+            color: #b9c9d7;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            padding: 18px 14px 12px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 15px 14px;
+            margin-bottom: 7px;
+            color: #e3ebf2;
+            text-decoration: none;
+            border-radius: 9px;
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.5;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-menu a:hover {
+            background: rgba(255,255,255,0.12);
+            color: white;
+            transform: translateX(3px);
+        }
+
+        .sidebar-menu a.active {
+            background: #d6b66a;
+            color: #102d46;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+
+/* =========================
+           SIDEBAR FOOTER
+        ========================= */
+
+        .sidebar-footer {
+            border-top: 1px solid rgba(255,255,255,0.18);
+            padding-top: 22px;
+            margin-top: 24px;
+        }
+
+        .user-information {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 20px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #d6b66a;
+            color: #102d46;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-details {
+            min-width: 0;
+        }
+
+        .user-details strong {
+            display: block;
+            font-size: 17px;
+            color: white;
+            overflow-wrap: anywhere;
+        }
+
+        .user-details span {
+            display: block;
+            font-size: 13px;
+            color: #bdcbd7;
+            margin-top: 4px;
+        }
+
+        .logout-button {
+            width: 100%;
+            padding: 14px;
+            background: #a83d3d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.2s ease;
+        }
+
+        .logout-button:hover {
+            background: #872d2d;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 35px 40px;
+
+            background:
+                linear-gradient(
+                    rgba(245,248,251,0.91),
+                    rgba(245,248,251,0.95)
+                ),
+                url("{{ url_for('static', filename='images/lingayen.jpg') }}");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* =========================
+           PAGE HEADER
+        ========================= */
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+            margin-bottom: 30px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #dce4eb;
+        }
+
+        .content-header h1 {
+            color: #102d46;
+            font-size: clamp(28px, 3vw, 40px);
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 8px;
+        }
+
+        .content-header p {
+            color: #536477;
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .header-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #e5edf4;
+            color: #254b69;
+            border: 1px solid #ccdbe7;
+            border-radius: 30px;
+            padding: 12px 18px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background: #27935c;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* =========================
+           WELCOME PANEL
+        ========================= */
+
+        .welcome-panel {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                120deg,
+                #102d46,
+                #1d4b68
+            );
+            padding: 38px;
+            border-radius: 16px;
+            margin-bottom: 32px;
+            color: white;
+            border-left: 6px solid #d6b66a;
+            box-shadow: 0 8px 25px rgba(16,45,70,0.15);
+        }
+
+
+.welcome-panel h2 {
+            font-size: clamp(25px, 2.8vw, 36px);
+            line-height: 1.4;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .welcome-panel h2 span {
+            color: #e4c779;
+        }
+
+        .welcome-panel p {
+            max-width: 850px;
+            color: #e0e8ef;
+            line-height: 1.9;
+            font-size: 18px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-tag {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 10px 16px;
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.20);
+            border-radius: 7px;
+            color: #f0d991;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.7px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* =========================
+           BARANGAY MAP SECTION
+        ========================= */
+
+        .barangay-map-section {
+            background: #ffffff;
+            border: 1px solid #dce5ed;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(16,45,70,0.08);
+        }
+
+        .map-section-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 22px;
+            margin-bottom: 22px;
+            border-bottom: 1px solid #e3e9ef;
+        }
+
+
+.map-section-header h2 {
+            font-size: 27px;
+            color: #102d46;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .map-section-header p {
+            font-size: 16px;
+            color: #647487;
+        }
+
+        .map-wrapper {
+            width: 100%;
+            min-width: 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .map-wrapper #map,
+        .map-wrapper #barangayMap,
+        .map-wrapper #barangay-map,
+        .map-wrapper .leaflet-container {
+            width: 100%;
+            height: 550px;
+            min-height: 450px;
+            border-radius: 12px;
+        }
+
+        .map-wrapper .leaflet-control-layers {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .map-wrapper .leaflet-control-layers-expanded {
+            padding: 12px 16px;
+        }
+
+        .map-wrapper .leaflet-control-zoom a {
+            width: 36px;
+            height: 36px;
+            line-height: 36px;
+            font-size: 23px;
+        }
+
+        /* =========================
+           SYSTEM INFORMATION
+        ========================= */
+
+        .content-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-top: 28px;
+            background: #fff9e9;
+            border: 1px solid #ead9a8;
+            border-left: 5px solid #d6b66a;
+            padding: 22px 24px;
+            border-radius: 10px;
+            color: #65552d;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+
+.content-note strong {
+            display: block;
+            color: #4e411f;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        /* =========================
+           DASHBOARD FOOTER
+        ========================= */
+
+        .dashboard-footer {
+            margin-top: 35px;
+            padding: 24px 15px;
+            border-top: 1px solid #dce4eb;
+            color: #667586;
+            font-size: 14px;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .dashboard-footer strong {
+            display: block;
+            font-size: 16px;
+            color: #102d46;
+            margin-bottom: 5px;
+        }
+
+        .footer-authorized {
+            display: block;
+            margin-top: 8px;
+            font-weight: bold;
+            color: #536477;
+        }
+
+        /* =========================
+           KEYBOARD ACCESSIBILITY
+        ========================= */
+
+        a:focus-visible,
+        button:focus-visible {
+            outline: 3px solid #d6b66a;
+            outline-offset: 4px;
+        }
+
+        /* =========================
+           SCROLLBAR
+        ========================= */
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.25);
+            border-radius: 10px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        /* =========================
+           TABLET RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 1100px) {
+
+            .sidebar {
+                width: 265px;
+            }
+
+            .sidebar-menu a {
+                font-size: 15px;
+            }
+
+            .main-content {
+                padding: 28px;
+            }
+
+            .content-header {
+                flex-wrap: wrap;
+            }
+
+            .welcome-panel {
+                padding: 30px;
+            }
+
+            .welcome-panel p {
+                font-size: 17px;
+            }
+
+            .barangay-map-section {
+                padding: 22px;
+            }
+
+        }
+
+        /* =========================
+           MOBILE RESPONSIVE DESIGN
+        ========================= */
+
+        @media (max-width: 768px) {
+
+            .dashboard-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                padding: 22px;
+                overflow-y: visible;
+            }
+
+            .sidebar-brand {
+                padding-bottom: 20px;
+            }
+
+            .brand-icon {
+                width: 70px;
+                height: 70px;
+                font-size: 32px;
+            }
+
+            .sidebar-brand h2 {
+                font-size: 23px;
+            }
+
+            .sidebar-menu {
+                margin-top: 12px;
+            }
+
+            .sidebar-menu a {
+                padding: 14px;
+                font-size: 16px;
+            }
+
+            .sidebar-footer {
+                margin-top: 18px;
+            }
+
+            .main-content {
+                padding: 24px 18px;
+                background-attachment: scroll;
+            }
+
+            .content-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .content-header h1 {
+                font-size: 30px;
+            }
+
+            .content-header p {
+                font-size: 16px;
+            }
+
+            .welcome-panel {
+                padding: 26px 22px;
+            }
+
+            .welcome-panel h2 {
+                font-size: 27px;
+            }
+
+            .welcome-panel p {
+                font-size: 16px;
+                line-height: 1.8;
+            }
+
+
+.welcome-tag {
+                font-size: 11px;
+                line-height: 1.6;
+            }
+
+            .barangay-map-section {
+                padding: 18px;
+            }
+
+            .map-section-header {
+                gap: 12px;
+            }
+
+            .map-section-header h2 {
+                font-size: 23px;
+            }
+
+            .map-section-header p {
+                font-size: 14px;
+            }
+
+
+.map-wrapper #map,
+            .map-wrapper #barangayMap,
+            .map-wrapper #barangay-map,
+            .map-wrapper .leaflet-container {
+                height: 400px;
+                min-height: 350px;
+            }
+
+            .content-note {
+                padding: 18px;
+                font-size: 15px;
+            }
+
+        }
+
+        @media (max-width: 420px) {
+
+            .main-content {
+                padding: 18px 12px;
+            }
+
+
+.welcome-panel {
+                padding: 24px 18px;
+            }
+
+            .content-header h1 {
+                font-size: 27px;
+            }
+
+            .barangay-map-section {
+                padding: 14px;
+            }
+
+            .map-section-header h2 {
+                font-size: 20px;
+            }
+
+            .map-section-header p {
+                font-size: 14px;
+            }
+
+            .map-wrapper #map,
+            .map-wrapper #barangayMap,
+            .map-wrapper #barangay-map,
+            .map-wrapper .leaflet-container {
+                height: 350px;
+                min-height: 350px;
+            }
+
+            .content-note {
+                gap: 10px;
+                padding: 16px;
+            }
+
+        }
+
+        /* ==========================================
+   UNIFORM SIDEBAR DESIGN
+========================================== */
+
+.sidebar {
+    width: 320px;
+    min-height: 100vh;
+    padding: 24px 18px;
+    flex-shrink: 0;
+}
+
+/* BARANGAY BRANDING */
+
+.sidebar-brand {
+    padding: 8px 5px 20px;
+}
+
+.municipal-icon,
+.brand-icon {
+    width: 78px;
+    height: 78px;
+    font-size: 36px;
+    margin: 0 auto 12px;
+}
+
+.sidebar-brand h2 {
+    font-size: 24px;
+    line-height: 1.4;
+    margin-bottom: 5px;
+}
+
+.sidebar-brand p {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* NAVIGATION MENU */
+
+.sidebar-menu {
+    margin-top: 15px;
+}
+
+.menu-heading {
+    font-size: 13px;
+    padding: 14px 12px 8px;
+}
+
+.sidebar-menu a {
+    font-size: 17px;
+    line-height: 1.5;
+    padding: 14px 15px;
+    margin-bottom: 6px;
+    gap: 12px;
+    border-radius: 9px;
+}
+
+
+/* SIDEBAR FOOTER */
+
+.sidebar-footer {
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+.user-information {
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.user-avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+
+.user-details strong {
+    font-size: 17px;
+}
+
+.user-details span {
+    font-size: 15px;
+}
+
+.logout-button {
+    font-size: 17px;
+    padding: 14px;
+    border-radius: 8px;
+}
+
+/* ==========================================
+   COMPACT MAIN CONTENT
+========================================== */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 24px;
+}
+
+.page-header {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+}
+
+.page-label {
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.page-header h1 {
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.3;
+    margin-bottom: 4px;
+}
+
+.page-header p {
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1200px) {
+
+    .sidebar {
+        width: 290px;
+    }
+
+    .sidebar-menu a {
+        font-size: 16px;
+    }
+
+}
+
+@media (max-width: 900px) {
+
+    .sidebar {
+        width: 265px;
+        padding: 18px 14px;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 22px;
+    }
+
+    .main-content {
+        padding: 18px;
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .dashboard-layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+        padding: 18px;
+    }
+
+    .main-content {
+        padding: 16px;
+    }
+
+    .page-header h1 {
+        font-size: 30px;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .main-content {
+        padding: 12px;
+    }
+
+    .page-header h1 {
+        font-size: 27px;
+    }
+
+}
+    /* UNIFORM SIDEBAR BRANDING */
+
+.sidebar {
+    width: 320px;
+    padding: 18px 14px;
+    flex-shrink: 0;
+}
+
+.sidebar-brand {
+    text-align: center;
+    padding: 2px 0 20px;
+}
+
+.municipal-icon {
+    width: 78px;
+    height: 78px;
+    font-size: 36px;
+    margin: 0 auto 14px;
+}
+
+.sidebar-brand h2 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+    letter-spacing: -0.5px;
+    margin-bottom: 5px;
+    color: white;
+}
+
+.sidebar-brand p {
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.sidebar-menu {
+    margin-top: 15px;
+}
+
+.menu-heading {
+    font-size: 13px;
+    padding: 14px 12px 8px;
+}
+
+.sidebar-menu a {
+    font-size: 17px;
+    padding: 14px 15px;
+    margin-bottom: 6px;
+    gap: 12px;
+    border-radius: 9px;
+}
+
+
+/* RESPONSIVE SIDEBAR */
+
+@media (max-width: 1200px) {
+    .sidebar {
+        width: 290px;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 22px;
+    }
+
+    .sidebar-menu a {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 900px) {
+    .sidebar {
+        width: 265px;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 20px;
+    }
+
+    .sidebar-brand p {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 24px;
+        white-space: normal;
+    }
+
+    .sidebar-brand p {
+        white-space: normal;
+    }
+}
+
+    
+        /* BARANGAY OFFICIAL LOGO */
+        .sidebar-brand .brand-icon {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 12px;
+            border: none;
+            border-radius: 50%;
+            background: transparent;
+            overflow: hidden;
+        }
+        .sidebar-brand .brand-icon img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+    
+        /* ENLARGED LOGO AND COMPACT SIDEBAR */
+        .sidebar-brand .brand-icon {
+            width: 170px;
+            height: 170px;
+            margin: 0 auto 10px;
+            font-size: 12px;
+        }
+        .sidebar-brand { padding-bottom: 14px; }
+        .sidebar-menu { margin-top: 8px; }
+        .menu-heading { padding: 10px 12px 6px; }
+        .sidebar-menu a {
+            padding: 10px 15px;
+            margin-bottom: 4px;
+        }
+        .sidebar-footer { padding-top: 12px; margin-top: 10px; }
+        .user-information { margin-bottom: 10px; }
+        .logout-button { padding: 12px; }
+        @media (max-width: 768px) {
+            .sidebar-brand .brand-icon { width: 100px; height: 100px; }
+        }
+    
+.arch-panel {background:white;border:1px solid #dce5ed;border-radius:16px;padding:28px;margin-bottom:30px;box-shadow:0 5px 20px rgba(16,45,70,.08);scroll-margin-top:20px}
+.arch-panel h2 {color:#102d46;font-size:27px;border-bottom:1px solid #e3e9ef;padding-bottom:16px;margin-bottom:20px}
+.arch-panel h3 {color:#102d46;margin-bottom:8px}
+.arch-panel p {margin-bottom:12px}
+.summary-grid,.entity-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:28px}
+.summary-card,.entity {background:white;border:1px solid #dce5ed;border-radius:12px;padding:20px;border-left:5px solid #d6b66a;overflow-wrap:anywhere}
+.summary-card strong {display:block;font-size:32px;color:#102d46}
+.layer {text-align:center;padding:24px;border-radius:12px;background:#eaf0f6;border:1px solid #ccdbe7;max-width:900px;margin:auto}
+.layer h3 {font-size:23px}.layer.users {background:#102d46;color:white}.layer.users h3 {color:white}.layer.data {background:#fff9e9;border-color:#ead9a8}
+.arrow {text-align:center;font-size:30px;color:#102d46;padding:8px}.arrow small {display:block;font-size:14px}
+.chips {display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:12px}.chips span {background:white;color:#102d46;border:1px solid #dce5ed;border-radius:7px;padding:8px 14px}
+.table-wrap {overflow-x:auto}table {width:100%;border-collapse:collapse}th,td {text-align:left;padding:14px;border-bottom:1px solid #dce5ed}th {background:#102d46;color:white}tbody tr:nth-child(even){background:#f3f5f8}
+.entity h3 {font-size:19px}.entity ul {list-style:none}.entity li {padding:5px 0;border-bottom:1px solid #e3e9ef;font-family:Consolas,monospace;font-size:14px}
+.print-button,.quick-nav a {background:#102d46;color:white;border:0;border-radius:8px;padding:12px 18px;font-size:16px;cursor:pointer;text-decoration:none}.quick-nav {display:flex;flex-wrap:wrap;gap:10px;margin-bottom:25px}
+.pipeline-step {background:#f5f8fb;border-left:5px solid #d6b66a;padding:20px;border-radius:9px}.caption {text-align:center;color:#647487;font-style:italic;margin-top:18px}
+@media(max-width:1100px){.summary-grid,.entity-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:768px){.summary-grid,.entity-grid{grid-template-columns:1fr}.arch-panel{padding:18px}.arch-panel h2{font-size:23px}}
+@page{size:A4 portrait;margin:15mm}@media print{.sidebar,.print-button,.quick-nav{display:none!important}.dashboard-layout{display:block}.main-content{padding:0;background:white}.arch-panel,.welcome-panel{box-shadow:none}.layer,.entity,.pipeline-step,tr,.summary-card{break-inside:avoid}.arch-panel h2{break-after:avoid}.table-wrap{overflow:visible}body{font-size:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}.entity-grid,.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ==========================================
+   AI SLOP VS ENGINEERED SYSTEM
+========================================== */
+
+.ai-comparison-section {
+    background: #ffffff;
+    padding: 30px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    border: 1px solid #dce3eb;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    font-family: Arial, Helvetica, sans-serif;
+    scroll-margin-top: 20px;
+}
+
+.ai-section-title {
+    font-size: 25px;
+    font-weight: bold;
+    color: #102d46;
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    border-bottom: 3px solid #d6b66a;
+}
+
+.ai-description {
+    font-size: 17px;
+    line-height: 1.8;
+    color: #657487;
+    margin-bottom: 25px;
+}
+
+/* COMPARISON CARDS */
+
+.ai-comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.ai-comparison-card {
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #dce3eb;
+}
+
+.ai-slop-card {
+    background: #fff7f7;
+    border-color: #e5b7b7;
+}
+
+.ai-engineered-card {
+    background: #f4fbf6;
+    border-color: #b5d6c2;
+}
+
+.ai-card-header {
+    padding: 22px;
+    color: white;
+}
+
+.ai-card-header h3 {
+    font-size: 23px;
+    margin-bottom: 7px;
+}
+
+.ai-card-header p {
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.ai-slop-card .ai-card-header {
+    background: #a83232;
+}
+
+.ai-engineered-card .ai-card-header {
+    background: #176746;
+}
+
+.ai-card-content {
+    padding: 25px;
+}
+
+.ai-card-content ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.ai-card-content li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 16px;
+    line-height: 1.7;
+    padding: 13px 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.ai-card-content li:last-child {
+    border-bottom: none;
+}
+
+.ai-check {
+    color: #176746;
+    font-weight: bold;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.ai-cross {
+    color: #a83232;
+    font-weight: bold;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+/* SUBHEADINGS */
+
+.ai-subheading {
+    color: #102d46;
+    font-size: 22px;
+    margin-top: 30px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #d6b66a;
+}
+
+/* ENGINEERING EVIDENCE */
+
+.ai-evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.ai-evidence-card {
+    background: #f3f5f8;
+    padding: 22px 15px;
+    text-align: center;
+    border-radius: 10px;
+    border: 1px solid #dce3eb;
+    border-left: 5px solid #d6b66a;
+}
+
+
+.ai-evidence-card h3 {
+    font-size: 34px;
+    color: #102d46;
+    margin-bottom: 6px;
+}
+
+.ai-evidence-card p {
+    color: #657487;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+/* COMPARISON TABLE */
+
+.ai-table-container {
+    overflow-x: auto;
+    margin-bottom: 30px;
+    border: 1px solid #dce3eb;
+    border-radius: 8px;
+}
+
+.ai-comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 700px;
+}
+
+.ai-comparison-table th {
+    background: #102d46;
+    color: white;
+    font-size: 16px;
+    text-align: left;
+    padding: 18px;
+}
+
+.ai-comparison-table td {
+    padding: 18px;
+    font-size: 16px;
+    line-height: 1.7;
+    vertical-align: top;
+    border-bottom: 1px solid #dce3eb;
+}
+
+.ai-comparison-table tbody tr:nth-child(even) {
+    background: #f3f5f8;
+}
+
+.ai-comparison-table td:first-child {
+    font-weight: bold;
+    color: #102d46;
+}
+
+.ai-comparison-table td:nth-child(2) {
+    color: #a83232;
+}
+
+.ai-comparison-table td:nth-child(3) {
+    color: #176746;
+}
+
+/* DEVELOPMENT WORKFLOW */
+
+.ai-workflow {
+    max-width: 850px;
+    margin: 25px auto;
+}
+
+.ai-workflow-step {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: #f3f5f8;
+    padding: 23px;
+    border: 1px solid #dce3eb;
+    border-left: 5px solid #d6b66a;
+    border-radius: 9px;
+}
+
+.ai-step-number {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    background: #102d46;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.ai-workflow-step h3 {
+    color: #102d46;
+    font-size: 20px;
+    margin-bottom: 6px;
+}
+
+.ai-workflow-step p {
+    font-size: 16px;
+    color: #263445;
+    line-height: 1.7;
+}
+
+.ai-workflow-arrow {
+    text-align: center;
+    color: #102d46;
+    font-size: 28px;
+    padding: 8px;
+}
+
+/* CONCLUSION */
+
+.ai-conclusion {
+    background: #102d46;
+    color: white;
+    border-radius: 10px;
+    padding: 28px;
+    border-bottom: 5px solid #d6b66a;
+    margin-top: 30px;
+}
+
+.ai-conclusion h3 {
+    color: #d6b66a;
+    font-size: 23px;
+    margin-bottom: 12px;
+}
+
+.ai-conclusion p {
+    font-size: 17px;
+    line-height: 1.9;
+    color: #e3ebf2;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 1200px) {
+    .ai-evidence-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+    .ai-comparison-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-comparison-section {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 500px) {
+    .ai-evidence-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ai-workflow-step {
+        padding: 15px;
+        gap: 12px;
+    }
+}
+
+/* PRINT SETTINGS */
+
+@media print {
+    .ai-comparison-section {
+        box-shadow: none;
+        padding: 15px;
+    }
+
+    .ai-comparison-card,
+    .ai-evidence-card,
+    .ai-workflow-step,
+    .ai-conclusion,
+    .ai-comparison-table tr {
+        break-inside: avoid;
+    }
+
+    .ai-comparison-grid,
+    .ai-evidence-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ai-comparison-table {
+        min-width: 0;
+    }
+
+    .ai-comparison-table th,
+    .ai-comparison-table td {
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .ai-comparison-section {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+</style></head><body><div class="dashboard-layout"><aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <div class="brand-icon">
+                <img src="{{ url_for('static', filename='images/logo.png') }}"
+                     alt="Barangay Libsong East Official Seal">
+            </div>
+
+            <h2>Barangay Libsong East</h2>
+
+            <p>HOUSEHOLD PROFILING SYSTEM</p>
+
+        </div>
+
+        <!-- NAVIGATION MENU -->
+
+        <nav class="sidebar-menu" aria-label="Main navigation">
+
+            <div class="menu-heading">
+                Main Menu
+            </div>
+
+            <a href="{{ url_for('main.dashboard') }}"
+               >
+
+                
+
+                Dashboard
+
+            </a>
+
+            <a href="{{ url_for('main.households') }}">
+
+                
+
+                Household Management
+
+            </a>
+
+            <a href="{{ url_for('main.residents') }}">
+
+                
+
+                Resident Management
+
+            </a>
+
+            <a href="{{ url_for('main.reports') }}">
+
+                
+
+                Demographic Reports
+
+            </a>
+
+            {% if user.role == "Administrator" %}
+
+            <div class="menu-heading">
+                Administration
+            </div>
+
+            <a href="{{ url_for('main.users') }}">
+
+                
+
+                User Management
+
+            </a>
+
+            <a href="{{ url_for('main.activity_logs') }}">
+
+                
+
+                Activity Logs
+
+            </a>
+
+            <a href="{{ url_for('main.database_backup') }}">
+
+                
+
+                Database Backup & Restore
+
+            </a>
+
+
+            <a href="{{ url_for('main.architecture') }}"
+   class="active" aria-current="page">
+    System Architecture
+</a>
+
+            {% endif %}
+
+        </nav>
+
+        <!-- USER INFORMATION -->
+
+        <div class="sidebar-footer">
+
+            <div class="user-information">
+
+                <div class="user-avatar">
+
+                    {{ user.username[0]|upper }}
+
+                </div>
+
+                <div class="user-details">
+
+                    <strong>{{ user.username }}</strong>
+
+                    <span>{{ user.role }}</span>
+
+                </div>
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('main.logout') }}">
+
+                <button type="submit"
+                        class="logout-button">
+
+                    Logout
+
+                </button>
+
+            </form>
+
+        </div>
+
+        
+
+    </aside><main class="main-content"><header class="content-header"><div><h1>System Architecture</h1><p>Technical Documentation and System Design</p></div><button class="print-button" onclick="window.print()">Print Architecture</button></header><section class="welcome-panel"><h2>Barangay Household Profiling and Demographic Report System</h2><p>A web-based information management system for authorized barangay officials.</p><div class="welcome-tag">TECHNICAL DOCUMENTATION</div></section><nav class="quick-nav"><a href="#architecture">System Architectural Diagram</a><a href="#technology">Technology Stack</a><a href="#pipeline">Data Processing Pipeline</a><a href="#database">Database Architecture</a><a href="#demographics">Demographic Processing</a><a href="#api">REST API</a><a href="#security">Security Architecture</a><a href="#roles">User Roles</a><a href="#deployment">Deployment Architecture</a><a href="#external">External Services</a><a href="#ai-comparison">AI Slop vs. Engineered System</a></nav><section class="arch-panel" id="architecture"><h2>01. System Architectural Diagram</h2><p>The system follows a logical three-tier architecture.</p><div class="layer users"><h3>Authorized Barangay Officials</h3><p>System users</p><div class="chips"><span>Administrator</span><span>Barangay Secretary</span><span>Barangay Health Worker</span></div></div><div class="arrow">↕</div><div class="layer "><h3>Presentation Layer</h3><p>HTML5, CSS3, JavaScript and Jinja2</p><div class="chips"><span>Dashboard</span><span>Forms</span><span>Charts</span><span>Maps</span><span>Printable Reports</span></div></div><div class="arrow">↕</div><div class="layer "><h3>Application Layer</h3><p>Python and Flask</p><div class="chips"><span>Authentication</span><span>Role-based access</span><span>Validation</span><span>CRUD</span><span>Demographic processing</span><span>REST API</span><span>Logging</span><span>Backup and Restore</span></div></div><div class="arrow">↕</div><div class="layer data"><h3>Data Layer</h3><p>Flask-SQLAlchemy and SQLite</p><div class="chips"><span>users</span><span>households</span><span>residents</span><span>resident_ids</span><span>activity_logs</span><span>pipeline_logs</span></div></div></section><section class="arch-panel" id="technology"><h2>02. Technology Stack</h2><div class="table-wrap"><table><thead><tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr></thead><tbody><tr><td>Backend</td><td>Python / Flask</td><td>Application logic and routing</td></tr><tr><td>Frontend</td><td>HTML5 / CSS3 / JavaScript / Jinja2</td><td>User interface</td></tr><tr><td>Database</td><td>SQLite / Flask-SQLAlchemy</td><td>Relational storage and ORM</td></tr><tr><td>Security</td><td>Werkzeug</td><td>Password hashing</td></tr><tr><td>Visualization</td><td>Chart.js</td><td>Demographic charts</td></tr><tr><td>Mapping</td><td>Leaflet / OpenStreetMap</td><td>Map visualization</td></tr><tr><td>Testing</td><td>Pytest</td><td>Automated tests</td></tr><tr><td>Deployment</td><td>GitHub / Render / Gunicorn</td><td>Version control and hosting</td></tr></tbody></table></div></section><section class="arch-panel" id="pipeline"><h2>03. Data Processing Pipeline</h2><div class="pipeline-step"><h3>1. Data Collection</h3><p>Officials encode household and resident records.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>2. Validation</h3><p>Check required fields, dates, relationships and ID information.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>3. Storage</h3><p>Save records using SQLAlchemy and SQLite.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>4. Transformation</h3><p>Calculate age and age group.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>5. Aggregation</h3><p>Count households and residents by demographic category and Purok.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>6. Output</h3><p>Present charts, tables, reports and JSON responses.</p></div></section><section class="arch-panel" id="database"><h2>04. Database Architecture</h2><div class="layer"><h3>Households (1) → Residents (0..N)</h3><h3>Residents (1) → Resident IDs (0..N)</h3><h3>Users (0..1) ↔ Activity Logs (0..N)</h3><p>Pipeline Logs: independent table</p></div><p class="caption">Logical entity relationships</p><div class="entity-grid"><div class="entity"><h3>users</h3><ul><li>PK id</li><li>username UNIQUE</li><li>password_hash</li><li>role</li><li>is_active</li><li>created_at</li></ul></div><div class="entity"><h3>households</h3><ul><li>PK id</li><li>household_code UNIQUE</li><li>purok</li><li>address</li><li>household_head_name</li><li>created_at</li></ul></div><div class="entity"><h3>residents</h3><ul><li>PK id</li><li>FK household_id</li><li>first_name</li><li>middle_name</li><li>last_name</li><li>sex</li><li>birth_date</li><li>relationship_to_head</li><li>is_pwd</li><li>is_solo_parent</li><li>created_at</li></ul></div><div class="entity"><h3>resident_ids</h3><ul><li>PK id</li><li>FK resident_id</li><li>category</li><li>number</li><li>normalized_number</li><li>image_data</li><li>status</li><li>verified_by</li><li>verified_at</li></ul></div><div class="entity"><h3>activity_logs</h3><ul><li>PK id</li><li>FK user_id (nullable)</li><li>username</li><li>role</li><li>action</li><li>description</li><li>created_at</li></ul></div><div class="entity"><h3>pipeline_logs</h3><ul><li>PK id</li><li>process_name</li><li>records_in</li><li>records_out</li><li>status</li><li>run_time_seconds</li><li>created_at</li></ul></div></div><p>Resident IDs have unique constraints on (resident_id, category) and (category, normalized_number). Age and age group are computed properties, not stored columns.</p></section><section class="arch-panel" id="demographics"><h2>05. Demographic Processing</h2><div class="table-wrap"><table><thead><tr><th>Age Group</th><th>Age Range</th></tr></thead><tbody><tr><td>Early Childhood</td><td>0–5</td></tr><tr><td>School-age Children</td><td>6–12</td></tr><tr><td>Adolescents</td><td>13–17</td></tr><tr><td>Adults</td><td>18–59</td></tr><tr><td>Senior Citizens</td><td>60+</td></tr></tbody></table></div><p>Age is calculated from birth date, subtracting one year if the birthday has not occurred. Population totals count resident records; Purok grouping uses the associated household. PWD and solo parent categories use Boolean flags.</p></section><section class="arch-panel" id="api"><h2>06. REST API</h2><p>Flask provides JSON endpoints for structured data exchange. The following routes are documented for verification against the application.</p><div class="table-wrap"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead><tbody><tr><td>GET</td><td>/api/health</td><td>Health check</td></tr><tr><td>POST</td><td>/api/login</td><td>Authentication</td></tr><tr><td>GET</td><td>/api/households</td><td>Household records</td></tr><tr><td>GET</td><td>/api/residents</td><td>Resident records</td></tr><tr><td>GET</td><td>/api/records</td><td>Combined records</td></tr><tr><td>GET</td><td>/api/demographics</td><td>Statistics</td></tr><tr><td>POST</td><td>/api/logout</td><td>End session</td></tr></tbody></table></div><p>Endpoint inventory from the previous architecture draft; verify against routes.py.</p><p>Resident data endpoints must require appropriate authentication and authorization.</p></section><section class="arch-panel" id="security"><h2>07. Security Architecture</h2><div class="table-wrap"><table><thead><tr><th>Control</th><th>Purpose</th></tr></thead><tbody><tr><td>Password hashing</td><td>Avoid plaintext password storage</td></tr><tr><td>Session authentication</td><td>Identify signed-in users</td></tr><tr><td>Role-based access</td><td>Restrict protected operations</td></tr><tr><td>Validation and constraints</td><td>Protect record integrity</td></tr><tr><td>Activity logs</td><td>Record selected user actions</td></tr><tr><td>ID verification</td><td>Maintain document status and reviewer details</td></tr><tr><td>Backup and restore</td><td>Support database recovery</td></tr></tbody></table></div></section><section class="arch-panel" id="roles"><h2>08. User Roles</h2><div class="table-wrap"><table><thead><tr><th>Role</th><th>Responsibility</th></tr></thead><tbody><tr><td>Administrator</td><td>System administration and record management</td></tr><tr><td>Barangay Secretary</td><td>Household and resident record management</td></tr><tr><td>Barangay Health Worker</td><td>Authorized resident and demographic functions</td></tr></tbody></table></div><p>Actual permissions are enforced by backend route guards.</p></section><section class="arch-panel" id="deployment"><h2>09. Deployment Architecture</h2><div class="layer users"><h3>Local Development</h3><p>VS Code and Python</p><div class="chips"><span>Development</span><span>Testing</span></div></div><div class="arrow">↕</div><div class="layer "><h3>GitHub</h3><p>Version control</p><div class="chips"><span>Commit</span><span>Push</span></div></div><div class="arrow">↕</div><div class="layer "><h3>Render</h3><p>Gunicorn and Flask</p><div class="chips"><span>Environment variables</span><span>HTTPS</span></div></div><div class="arrow">↕</div><div class="layer data"><h3>SQLite</h3><p>Database storage</p><div class="chips"><span>Records</span><span>Backups</span></div></div><p>Persistent storage must be configured to preserve SQLite data across deployments. SECRET_KEY must be configured in the environment.</p></section><section class="arch-panel" id="external"><h2>10. External Services</h2><div class="table-wrap"><table><thead><tr><th>Service / Library</th><th>Purpose</th></tr></thead><tbody><tr><td>OpenStreetMap</td><td>Geographic map data</td></tr><tr><td>Leaflet</td><td>Interactive map display</td></tr><tr><td>Chart.js</td><td>Demographic visualizations</td></tr></tbody></table></div></section>
+<!-- 11. AI SLOP VS ENGINEERED SYSTEM -->
+<section class="ai-comparison-section" id="ai-comparison">
+<h2 class="ai-section-title">11. AI Slop vs. Engineered System</h2>
+<p class="ai-description">This comparison illustrates the difference between unreviewed AI-generated software and AI-assisted software refined through engineering practices. AI Slop examples are illustrative, not measured results from a separate application.</p>
+<div class="ai-comparison-grid">
+<div class="ai-comparison-card ai-slop-card"><div class="ai-card-header"><h3>AI Slop</h3><p>Unreviewed and insufficiently validated output.</p></div><div class="ai-card-content"><ul><li><span class="ai-cross" aria-hidden="true">✖</span>Unclear component responsibilities</li>
+<li><span class="ai-cross" aria-hidden="true">✖</span>Unreviewed or tangled code</li>
+<li><span class="ai-cross" aria-hidden="true">✖</span>Undefined relationships and duplicate records</li>
+<li><span class="ai-cross" aria-hidden="true">✖</span>Incomplete or invalid input accepted</li>
+<li><span class="ai-cross" aria-hidden="true">✖</span>Weak or plaintext password storage</li>
+<li><span class="ai-cross" aria-hidden="true">✖</span>Unrestricted protected operations</li>
+<li><span class="ai-cross" aria-hidden="true">✖</span>Hardcoded or unverified statistics</li>
+<li><span class="ai-cross" aria-hidden="true">✖</span>Undefined processing workflow</li>
+<li><span class="ai-cross" aria-hidden="true">✖</span>Charts disconnected from records</li>
+<li><span class="ai-cross" aria-hidden="true">✖</span>Undocumented or unverified endpoints</li>
+</ul></div></div>
+<div class="ai-comparison-card ai-engineered-card"><div class="ai-card-header"><h3>Our Engineered System</h3><p>AI-assisted software refined through engineering practices.</p></div><div class="ai-card-content"><ul><li><span class="ai-check" aria-hidden="true">✔</span>Logical three-tier architecture</li>
+<li><span class="ai-check" aria-hidden="true">✔</span>Separate Flask routes, models, templates and static resources</li>
+<li><span class="ai-check" aria-hidden="true">✔</span>Six models with primary keys, foreign keys and unique constraints</li>
+<li><span class="ai-check" aria-hidden="true">✔</span>Household, resident and identification validation rules</li>
+<li><span class="ai-check" aria-hidden="true">✔</span>Werkzeug password hashing and Flask sessions</li>
+<li><span class="ai-check" aria-hidden="true">✔</span>Three roles and backend route guards</li>
+<li><span class="ai-check" aria-hidden="true">✔</span>Age calculation and aggregation from database records</li>
+<li><span class="ai-check" aria-hidden="true">✔</span>Collection, validation, storage, transformation, aggregation and output</li>
+<li><span class="ai-check" aria-hidden="true">✔</span>Chart.js displays computed demographic statistics</li>
+<li><span class="ai-check" aria-hidden="true">✔</span>Documented Flask JSON endpoints; verify current routes and deployment</li>
+</ul></div></div>
+</div><h3 class="ai-subheading">Detailed System Comparison</h3><div class="ai-table-container"><table class="ai-comparison-table"><thead><tr><th>Evaluation Criteria</th><th>AI Slop</th><th>Our Engineered System</th></tr></thead><tbody><tr><td>Architecture</td><td>Unclear component responsibilities</td><td>Logical three-tier architecture</td></tr><tr><td>Code organization</td><td>Unreviewed or tangled code</td><td>Separate Flask routes, models, templates and static resources</td></tr><tr><td>Database</td><td>Undefined relationships and duplicate records</td><td>Six models with primary keys, foreign keys and unique constraints</td></tr><tr><td>Validation</td><td>Incomplete or invalid input accepted</td><td>Household, resident and identification validation rules</td></tr><tr><td>Authentication</td><td>Weak or plaintext password storage</td><td>Werkzeug password hashing and Flask sessions</td></tr><tr><td>Authorization</td><td>Unrestricted protected operations</td><td>Three roles and backend route guards</td></tr><tr><td>Demographics</td><td>Hardcoded or unverified statistics</td><td>Age calculation and aggregation from database records</td></tr><tr><td>Data pipeline</td><td>Undefined processing workflow</td><td>Collection, validation, storage, transformation, aggregation and output</td></tr><tr><td>Visualization</td><td>Charts disconnected from records</td><td>Chart.js displays computed demographic statistics</td></tr><tr><td>API</td><td>Undocumented or unverified endpoints</td><td>Documented Flask JSON endpoints; verify current routes and deployment</td></tr><tr><td>Resident IDs</td><td>Unstructured identification records</td><td>ID categories, normalized numbers, images and verification status</td></tr><tr><td>Search and filtering</td><td>Unorganized records</td><td>Purok filtering and alphabetical organization</td></tr><tr><td>Interface</td><td>Inconsistent layout and navigation</td><td>Government-themed CSS, official logo and consistent navigation</td></tr><tr><td>Activity logging</td><td>No accountability trail</td><td>Activity log model with user, action and timestamp</td></tr><tr><td>Recovery</td><td>No recovery mechanism</td><td>Administrator backup and restore functionality; retest recovery</td></tr><tr><td>Testing</td><td>No systematic functional testing</td><td>Pytest household and resident tests; rerun latest version</td></tr><tr><td>Version control</td><td>Changes not tracked</td><td>Git and GitHub commits and branches</td></tr><tr><td>Deployment</td><td>No hosting configuration</td><td>Render and Gunicorn deployment architecture</td></tr><tr><td>Documentation</td><td>No technical explanation</td><td>System Architecture module and technical documentation</td></tr><tr><td>Requirements</td><td>Generic features</td><td>Designed for authorized Barangay Libsong East officials</td></tr></tbody></table></div><div class="ai-conclusion"><h3>Responsible AI-Assisted Software Engineering</h3><p>Artificial intelligence serves as a development assistance tool. Developers remain responsible for correctness, security, maintainability and suitability. Architecture, validation, testing, debugging and documented improvements provide evidence of the engineering process. Current test results, GitHub commits and before-and-after screenshots should be used to substantiate these claims.</p></div>
+</section>
+<footer class="dashboard-footer"><strong>Barangay Libsong East</strong>Household Profiling and Demographic Report System<span class="footer-authorized">Authorized Personnel Only</span></footer></main></div></body></html>

@@ -2470,3 +2470,25 @@ def review_resident_id(document_id):
     record_activity('ID REVIEW', f'Reviewed {doc.category} document for resident {doc.resident_id}: {status}')
     db.session.commit()
     return redirect(url_for('main.edit_resident', id=doc.resident_id))
+
+# ==========================================
+# SYSTEM ARCHITECTURE
+# ==========================================
+
+@main.route("/architecture")
+@role_required(
+    "Administrator",
+    "Barangay Secretary",
+    "Barangay Health Worker"
+)
+def architecture():
+
+    user = db.session.get(
+        User,
+        session["user_id"]
+    )
+
+    return render_template(
+        "architecture.html",
+        user=user
+    )

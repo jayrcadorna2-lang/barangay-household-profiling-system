@@ -122,11 +122,6 @@
             font-weight: bold;
         }
 
-        .menu-icon {
-            width: 22px;
-            text-align: center;
-            font-size: 17px;
-        }
 
         /* =========================
            SIDEBAR FOOTER
@@ -447,7 +442,6 @@ body { font-size:16px; line-height:1.5; }
 .sidebar-menu { margin-top:15px; }
 .menu-heading { font-size:13px; padding:14px 12px 8px; }
 .sidebar-menu a { font-size:17px; padding:14px 15px; margin-bottom:6px; gap:12px; border-radius:9px; }
-.menu-icon { width:28px; font-size:23px; flex-shrink:0; }
 .sidebar-footer { margin-top:15px; padding-top:15px; }
 .user-information { margin-bottom:12px; }
 .user-avatar { width:50px; height:50px; font-size:22px; }
@@ -568,22 +562,18 @@ a:focus-visible,button:focus-visible { outline:3px solid #d6b66a; outline-offset
             <div class="menu-heading">Main Menu</div>
 
             <a href="{{ url_for('main.dashboard') }}">
-                <span class="menu-icon">🏠</span>
                 Dashboard
             </a>
 
             <a href="{{ url_for('main.households') }}">
-                <span class="menu-icon">🏘️</span>
                 Household Management
             </a>
 
             <a href="{{ url_for('main.residents') }}">
-                <span class="menu-icon">👥</span>
                 Resident Management
             </a>
 
             <a href="{{ url_for('main.reports') }}">
-                <span class="menu-icon">📊</span>
                 Demographic Reports
             </a>
 
@@ -592,18 +582,19 @@ a:focus-visible,button:focus-visible { outline:3px solid #d6b66a; outline-offset
             <div class="menu-heading">Administration</div>
 
             <a href="{{ url_for('main.users') }}">
-                <span class="menu-icon">🔐</span>
                 User Management
             </a>
 
             <a href="{{ url_for('main.activity_logs') }}" class="active">
-                <span class="menu-icon">📋</span>
                 Activity Logs
             </a>
 
             <a href="{{ url_for('main.database_backup') }}">
-                <span class="menu-icon">💾</span>
                 Database Backup & Restore
+            </a>
+
+            <a href="{{ url_for('main.architecture') }}">
+                System Architecture
             </a>
 
             {% endif %}
@@ -629,7 +620,7 @@ a:focus-visible,button:focus-visible { outline:3px solid #d6b66a; outline-offset
             <form method="POST" action="{{ url_for('main.logout') }}">
 
                 <button type="submit" class="logout-button">
-                    ↪ Logout
+                    Logout
                 </button>
 
             </form>

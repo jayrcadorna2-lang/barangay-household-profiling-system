@@ -879,55 +879,55 @@ database backup files.
 ### Household Management
 
 <!--
-![Household Management](screenshots/households.png)
+![Household Management](screenshots/household_management.png)
 -->
 
 ### Household Registration Form
 
 <!--
-![Household Registration](screenshots/household-form.png)
+![Household Registration](screenshots/register_household.png)
 -->
 
 ### Resident Management
 
 <!--
-![Resident Management](screenshots/residents.png)
+![Resident Management](screenshots/resident_management.png)
 -->
 
 ### Resident Registration Form
 
 <!--
-![Resident Registration](screenshots/resident-form.png)
+![Resident Registration](screenshots/register_risedents.png)
 -->
 
 ### User Management
 
 <!--
-![User Management](screenshots/users.png)
+![User Management](screenshots/user_management.png)
 -->
 
 ### Activity Logs
 
 <!--
-![Activity Logs](screenshots/activity-logs.png)
+![Activity Logs](screenshots/activity_logs.png)
 -->
 
 ### Demographic Reports
 
 <!--
-![Demographic Reports](screenshots/reports.png)
+![Demographic Reports](screenshots/demographic_reports.png)
 -->
 
 ### Printable Demographic Report
 
 <!--
-![Printable Report](screenshots/print-report.png)
+![Printable Report](screenshots/print_report.png)
 -->
 
 ### Database Backup and Restore
 
 <!--
-![Database Backup and Restore](screenshots/backup-restore.png)
+![Database Backup and Restore](screenshots/database_backup.png)
 -->
 
 ---
