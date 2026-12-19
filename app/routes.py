@@ -334,28 +334,40 @@ def login():
 # ==========================================
 
 @main.route("/landing")
-@role_required(
-    "Administrator",
-    "Barangay Secretary",
-    "Barangay Health Worker"
-)
 def landing():
 
-    user = db.session.get(
-        User,
-        session["user_id"]
+    user = None
+
+    if session.get("user_id"):
+        user = db.session.get(
+            User,
+            session["user_id"]
+        )
+
+    can_access_dashboard = bool(
+        user
+        and user.is_active
+        and user.role in (
+            "Administrator",
+            "Barangay Secretary",
+            "Barangay Health Worker"
+        )
     )
 
-    latest_announcements = Announcement.query.filter_by(
-        is_published=True
-    ).order_by(
-        Announcement.published_at.desc(),
-        Announcement.id.desc()
-    ).limit(5).all()
+    latest_announcements = []
+
+    if can_access_dashboard:
+        latest_announcements = Announcement.query.filter_by(
+            is_published=True
+        ).order_by(
+            Announcement.published_at.desc(),
+            Announcement.id.desc()
+        ).limit(5).all()
 
     return render_template(
         "landing.html",
-        user=user,
+        user=user if can_access_dashboard else None,
+        can_access_dashboard=can_access_dashboard,
         announcements=latest_announcements
     )
 

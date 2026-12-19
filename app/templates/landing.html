@@ -1033,12 +1033,18 @@
 
             </div>
 
-            <a href="{{ url_for('main.logout') }}"
-               class="logout-button">
+           {% if can_access_dashboard %}
 
-                Logout
+    <form method="POST"
+          action="{{ url_for('main.logout') }}">
 
-            </a>
+        <button type="submit" class="btn btn-logout">
+            Logout
+        </button>
+
+    </form>
+
+{% endif %}
 
         </div>
 
@@ -1077,12 +1083,7 @@
 
             </div>
 
-            <a href="{{ url_for('main.dashboard') }}"
-               class="navigation-dashboard">
 
-                Dashboard
-
-            </a>
 
         </div>
 
@@ -1158,12 +1159,14 @@
 
                 <div class="hero-buttons">
 
-                    <a href="{{ url_for('main.dashboard') }}"
-                       class="primary-button">
+                   {% if can_access_dashboard %}
 
-                        Proceed to Dashboard
+    <a href="{{ url_for('main.dashboard') }}"
+       class="btn btn-primary">
+        Proceed to Dashboard
+    </a>
 
-                    </a>
+{% endif %}
 
                     <a href="#about"
                        class="secondary-button">
