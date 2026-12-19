@@ -505,7 +505,7 @@
         @media print {
 
             @page {
-                size: A4 portrait;
+                size: A4 landscape;
                 margin: 15mm;
             }
 
@@ -549,9 +549,32 @@
             .print-header {
                 display: block;
                 text-align: center;
-                margin-bottom: 20px;
-                padding-bottom: 12px;
-                border-bottom: 2px solid #102d46;
+                margin-bottom: 8px;
+                padding-bottom: 4px;
+                border-bottom: 1px solid #333;
+            }
+
+            .print-header .government-heading {
+                position: relative;
+                width: max-content;
+                margin: 0 auto;
+                min-height: 23mm;
+                font-family: "Times New Roman", serif;
+            }
+
+            .print-header .print-logo {
+                position: absolute;
+                width: 23mm;
+                height: 23mm;
+                object-fit: contain;
+                right: calc(100% + 4mm);
+                top: 50%;
+                transform: translateY(-50%);
+            }
+
+            .print-header .municipal-logo {
+                right: auto;
+                left: calc(100% + 4mm);
             }
 
             .print-header h2 {
@@ -1172,10 +1195,23 @@
 
         <!-- PRINT HEADER -->
         <div class="print-header">
+            <div class="government-heading">
+            {% if report_logo %}
+                <img id="reportPrintLogo" class="print-logo"
+                     src="{{ url_for('static', filename=report_logo) }}"
+                     alt="Barangay Libsong East Official Seal">
+            {% endif %}
+            {% if municipal_report_logo %}
+                <img id="municipalPrintLogo" class="print-logo municipal-logo"
+                     src="{{ url_for('static', filename=municipal_report_logo) }}"
+                     alt="Municipality of Lingayen Seal">
+            {% endif %}
             <h2>Republic of the Philippines</h2>
+            <p>Region I</p>
             <p>Province of Pangasinan</p>
             <p>Municipality of Lingayen</p>
             <p><strong>BARANGAY LIBSONG EAST</strong></p>
+            </div>
 
             <h3>Demographic Population Report</h3>
 
@@ -1202,10 +1238,10 @@
             </div>
 
             <div class="print-controls">
-                <select id="printMode" class="print-select" aria-label="Print report type">
-                    <option value="all">Print All Puroks</option>
-                    <option value="purok">Print by Purok</option>
-                    <option value="graphs">Print Graphs Only</option>
+                <select id="printMode" class="print-select" aria-label="Report scope">
+                    <option value="all">All Puroks</option>
+                    <option value="purok">By Purok</option>
+                    <option value="graphs">Graphs Only</option>
                 </select>
 
                 <select id="selectedPurok" class="print-select" aria-label="Select Purok" disabled>
@@ -1217,6 +1253,11 @@
                 <button type="button" onclick="printDemographicReport()" class="btn-print">
                     <i class="fa-solid fa-print"></i> Print / Save as PDF
                 </button>
+                {% if session.get('role') in ['Administrator', 'Barangay Secretary'] %}
+                    <button type="button" onclick="exportDemographicExcel()" class="btn-print" style="background: #23633b;">
+                        Export to Excel
+                    </button>
+                {% endif %}
             </div>
 
         </div>
@@ -1546,6 +1587,20 @@ document.addEventListener("DOMContentLoaded", function () {
     updatePurokSelection();
 });
 
+{% if session.get('role') in ['Administrator', 'Barangay Secretary'] %}
+function exportDemographicExcel() {
+    const scope = document.getElementById("printMode").value;
+    const purok = document.getElementById("selectedPurok").value;
+    if (scope === "purok" && !purok) {
+        alert("Please select a Purok.");
+        return;
+    }
+    const params = new URLSearchParams({ scope: scope });
+    if (scope === "purok") params.set("purok", purok);
+    window.location.href = {{ url_for('main.export_excel') | tojson }} + "?" + params.toString();
+}
+{% endif %}
+
 function escapeHTML(value) {
     const element = document.createElement("div");
     element.textContent = value ?? "";
@@ -1555,6 +1610,12 @@ function escapeHTML(value) {
 function printDemographicReport() {
     const printMode = document.getElementById("printMode").value;
     const selectedPurok = document.getElementById("selectedPurok").value;
+
+    // The browser resolves this static asset to an absolute URL for the print window.
+    const logo = document.getElementById("reportPrintLogo");
+    const printLogoURL = logo ? logo.src : "";
+    const municipalLogo = document.getElementById("municipalPrintLogo");
+    const municipalLogoURL = municipalLogo ? municipalLogo.src : "";
 
     // Data is rendered from the existing Flask template variables.
     const households = [
@@ -1572,16 +1633,9 @@ function printDemographicReport() {
     const residents = [
         {% for resident in residents %}
         {
-            full_name:
-                {% if resident.full_name is defined and resident.full_name %}
-                    {{ resident.full_name | tojson }}
-                {% else %}
-                    {{ (
-                        resident.first_name | default('', true) ~ ' ' ~
-                        (resident.middle_name ~ ' ' if resident.middle_name else '') ~
-                        resident.last_name | default('', true)
-                    ) | trim | tojson }}
-                {% endif %},
+            last_name: {{ resident.last_name | default('', true) | tojson }},
+            first_name: {{ resident.first_name | default('', true) | tojson }},
+            middle_name: {{ resident.middle_name | default('', true) | tojson }},
             household_code: {{ (resident.household.household_code if resident.household else 'N/A') | tojson }},
             purok: {{ (resident.household.purok if resident.household else 'N/A') | default('N/A', true) | tojson }},
             sex: {{ resident.sex | default('N/A', true) | tojson }},
@@ -1594,7 +1648,7 @@ function printDemographicReport() {
     ];
 
     const generatedDate = new Date().toLocaleDateString("en-PH", {
-        year: "numeric", month: "long", day: "numeric"
+        year: "numeric", month: "long", day: "numeric", timeZone: "Asia/Manila"
     });
 
     // Graph images are captured from the two charts already displayed on the report page.
@@ -1659,7 +1713,9 @@ function printDemographicReport() {
         const rows = records.map((item, index) => `
             <tr>
                 <td>${index + 1}</td>
-                <td>${escapeHTML(item.full_name)}</td>
+                <td>${escapeHTML(item.last_name)}</td>
+                <td>${escapeHTML(item.first_name)}</td>
+                <td>${escapeHTML(item.middle_name)}</td>
                 <td>${escapeHTML(item.household_code)}</td>
                 <td>${escapeHTML(item.sex)}</td>
                 <td>${escapeHTML(item.age)}</td>
@@ -1671,17 +1727,25 @@ function printDemographicReport() {
 
         return `
             <table>
-                <thead><tr>
-                    <th class="number-column">No.</th>
-                    <th>Full Name</th>
-                    <th>Household Code</th>
-                    <th>Sex</th>
-                    <th>Age</th>
-                    <th>Relationship</th>
-                    <th>PWD</th>
-                    <th>Solo Parent</th>
-                </tr></thead>
-                <tbody>${rows || '<tr><td colspan="8" class="empty">No resident records available.</td></tr>'}</tbody>
+                <colgroup>
+                    <col style="width:4%"><col style="width:14%"><col style="width:15%">
+                    <col style="width:14%"><col style="width:17%"><col style="width:7%">
+                    <col style="width:5%"><col style="width:12%"><col style="width:5%"><col style="width:7%">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th class="number-column" rowspan="2">NO.</th>
+                        <th colspan="3">NAME</th>
+                        <th rowspan="2">HOUSEHOLD CODE</th>
+                        <th rowspan="2">SEX</th>
+                        <th rowspan="2">AGE</th>
+                        <th rowspan="2">RELATIONSHIP</th>
+                        <th rowspan="2">PWD</th>
+                        <th rowspan="2">SOLO PARENT</th>
+                    </tr>
+                    <tr><th>LAST NAME</th><th>FIRST NAME</th><th>MIDDLE NAME</th></tr>
+                </thead>
+                <tbody>${rows || '<tr><td colspan="10" class="empty">No resident records available.</td></tr>'}</tbody>
             </table>
         `;
     }
@@ -1753,8 +1817,9 @@ function printDemographicReport() {
 
     const signatureContent = `
         <div class="signature-section">
-            <div class="signature-box"><strong>Barangay Secretary</strong><span>Prepared by</span></div>
-            <div class="signature-box"><strong>Barangay Captain</strong><span>Noted by</span></div>
+            <div class="signature-box"><b>PREPARED BY:</b><strong>Barangay Secretary</strong><span>Name, signature and date</span></div>
+            <div class="signature-box"><b>REVIEWED BY:</b><strong>Authorized Reviewing Officer</strong><span>Name, signature and date</span></div>
+            <div class="signature-box"><b>APPROVED BY:</b><strong>Punong Barangay</strong><span>Name, signature and date</span></div>
         </div>
     `;
 
@@ -1768,62 +1833,88 @@ function printDemographicReport() {
             <title>Barangay Libsong East - ${reportTitle}</title>
             <style>
                 * { box-sizing: border-box; }
-                body { font-family: Arial, Helvetica, sans-serif; color: #000; font-size: 11px; margin: 20px; }
-                .document-header { text-align: center; line-height: 1.5; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid #102d46; }
-                .document-header h2 { font-size: 16px; margin-bottom: 5px; }
-                .document-header h3 { font-size: 14px; margin: 5px 0; }
-                .document-header p { margin: 2px 0; }
-                .document-title { margin-top: 15px; font-size: 16px; font-weight: bold; }
-                .section-title { font-size: 13px; margin: 20px 0 10px; text-transform: uppercase; color: #102d46; }
-                table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-                th, td { border: 1px solid #777; padding: 7px; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
-                th { background: #e5e5e5; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                body { font-family: Arial, Helvetica, sans-serif; color: #000; font-size: 9pt; margin: 10mm; }
+                .document-header { text-align: center; margin: 0 0 4mm; break-inside: avoid; }
+                .government-heading { position: relative; width: max-content; max-width: 100%; margin: 0 auto; min-height: 23mm; display: flex; flex-direction: column; justify-content: center; font-family: "Times New Roman", serif; font-weight: bold; line-height: 1.18; }
+                .document-logo { position: absolute; width: 23mm; height: 23mm; object-fit: contain; right: calc(100% + 4mm); top: 50%; transform: translateY(-50%); }
+                .document-logo.municipal-logo { right: auto; left: calc(100% + 4mm); }
+                .government-heading p { font-size: 10pt; margin: 0; }
+                .government-heading h3 { font-size: 12pt; margin: 1mm 0 0; }
+                .document-title { margin: 2mm 0 1mm; font: bold 12pt "Times New Roman", serif; }
+                .document-header > p { margin: 0; font-size: 8pt; }
+                .section-title { font-size: 10pt; margin: 3mm 0 1mm; text-transform: uppercase; break-after: avoid; }
+                table { width: 100%; border-collapse: collapse; margin: 0 0 3mm; table-layout: fixed; }
+                th, td { border: .6pt solid #333; padding: 1.1mm 1.3mm; text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
+                th { background: #f2f2f2; font-size: 8.5pt; font-weight: bold; text-align: center; }
                 .summary-table th:last-child, .summary-table td:last-child { text-align: center; width: 25%; }
                 .summary-table td:first-child, .summary-table td:last-child { font-weight: bold; }
-                .number-column { width: 35px; text-align: center; }
-                .purok-section { margin: 28px 0 35px; }
-                .purok-heading { background: #102d46; color: #fff; padding: 11px; font-size: 15px; margin: 0 0 12px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-                .purok-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 18px; }
-                .purok-summary div { border: 1px solid #aaa; padding: 9px; text-align: center; }
-                .purok-summary strong, .purok-summary span { display: block; }
-                .purok-summary span { font-size: 15px; font-weight: bold; margin-top: 4px; }
+                .number-column { width: 8mm; text-align: center; }
+                .purok-section { margin: 4mm 0 5mm; }
+                .purok-heading { color: #000; font: bold 11pt "Times New Roman", serif; margin: 0 0 1.5mm; break-after: avoid; text-transform: uppercase; }
+                .purok-summary { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 2mm; border: .6pt solid #333; break-inside: avoid; break-after: avoid; }
+                .purok-summary div { border-right: .6pt solid #333; padding: 1.2mm; text-align: center; }
+                .purok-summary div:last-child { border-right: 0; }
+                .purok-summary strong, .purok-summary span { display: inline; }
+                .purok-summary span { font-weight: bold; margin-left: 2mm; }
                 .empty { text-align: center; }
-                .graph-section { margin: 25px 0 35px; page-break-inside: avoid; break-inside: avoid; }
-                .graph-image { display: block; width: 100%; max-width: 850px; height: auto; max-height: 480px; object-fit: contain; margin: 10px auto 25px; }
-                .signature-section { display: flex; justify-content: space-between; gap: 40px; margin-top: 65px; page-break-inside: avoid; break-inside: avoid; }
-                .signature-box { width: 42%; text-align: center; padding-top: 35px; }
-                .signature-box strong { display: block; border-top: 1px solid #000; padding-top: 7px; font-size: 11px; }
-                .signature-box span { display: block; margin-top: 3px; font-size: 10px; }
-                @page { size: A4 landscape; margin: 12mm; }
+                .graph-section { margin: 4mm 0; break-inside: avoid; }
+                .graph-image { display: block; width: 100%; max-width: 220mm; height: auto; max-height: 135mm; object-fit: contain; margin: 2mm auto; }
+                .signature-section { display: flex; justify-content: space-between; gap: 12mm; margin-top: 5mm; break-inside: avoid; }
+                .signature-box { flex: 1; text-align: center; }
+                .signature-box b { display: block; text-align: left; font-size: 8pt; }
+                .signature-box strong { display: block; margin-top: 8mm; border-top: .6pt solid #000; padding-top: 1mm; font-size: 9pt; }
+                .signature-box span { display: block; font-size: 8pt; }
+                @page { size: A4 landscape; margin: 9mm; }
                 @media print {
                     body { margin: 0; }
                     thead { display: table-header-group; }
-                    tr { page-break-inside: avoid; break-inside: avoid; }
-                    .purok-heading { break-after: avoid; }
-                    .graph-image { max-height: 160mm; }
+                    tr { break-inside: avoid; page-break-inside: avoid; }
+                    h2, h3 { break-after: avoid; }
+                    .graph-image { max-height: 135mm; }
                 }
             </style>
         </head>
         <body>
             <div class="document-header">
-                <h2>REPUBLIC OF THE PHILIPPINES</h2>
-                <p>Province of Pangasinan</p>
-                <p>Municipality of Lingayen</p>
-                <h3>BARANGAY LIBSONG EAST</h3>
+                <div class="government-heading">
+                    ${printLogoURL ? '<img id="documentLogo" class="document-logo" alt="Barangay Libsong East Official Seal">' : ''}
+                    ${municipalLogoURL ? '<img id="documentMunicipalLogo" class="document-logo municipal-logo" alt="Municipality of Lingayen Seal">' : ''}
+                    <p>REPUBLIC OF THE PHILIPPINES</p>
+                    <p>REGION I</p>
+                    <p>PROVINCE OF PANGASINAN</p>
+                    <p>MUNICIPALITY OF LINGAYEN</p>
+                    <h3>BARANGAY LIBSONG EAST</h3>
+                </div>
                 <div class="document-title">${reportTitle}</div>
                 <p>Date Generated: ${generatedDate}</p>
             </div>
             ${isGraphsOnly ? graphContent : `${summaryContent}${purokSections}${signatureContent}`}
-            <script>
-                window.onload = function () {
-                    window.focus();
-                    window.print();
-                };
-            <\/script>
+
         </body>
         </html>
     `);
+    const printLogo = printWindow.document.getElementById("documentLogo");
+    if (printLogo) printLogo.src = printLogoURL;
+    const printMunicipalLogo = printWindow.document.getElementById("documentMunicipalLogo");
+    if (printMunicipalLogo) printMunicipalLogo.src = municipalLogoURL;
+
+    // Wait until the logo and captured charts have loaded before printing.
+    const images = Array.from(printWindow.document.images);
+    const ready = images.map(image => new Promise(resolve => {
+        if (image.complete) { resolve(); return; }
+        image.addEventListener("load", resolve, { once: true });
+        image.addEventListener("error", resolve, { once: true });
+    }));
     printWindow.document.close();
+    Promise.all(ready).then(async () => {
+        if (printWindow.document.fonts) await printWindow.document.fonts.ready;
+        if (printWindow.closed) return;
+        if ((printLogo && !printLogo.naturalWidth) || (printMunicipalLogo && !printMunicipalLogo.naturalWidth)) {
+            printWindow.alert("A report logo could not be loaded. Check the logo files before saving the PDF.");
+        }
+        printWindow.focus();
+        printWindow.print();
+    });
 }
 </script>
 

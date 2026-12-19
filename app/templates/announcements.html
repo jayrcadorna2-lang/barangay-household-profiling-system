@@ -1,0 +1,588 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Announcements | Barangay Libsong East</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/announcements.css') }}">
+
+    <style>
+
+        .page-header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .announcement-content {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .email-distribution {
+            background: #f3f5f8;
+            border: 1px solid #dce5ed;
+            border-left: 4px solid #d6b66a;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 22px;
+            margin-bottom: 20px;
+        }
+
+        .email-distribution h3 {
+            color: #102d46;
+            font-size: 19px;
+            margin-bottom: 6px;
+        }
+
+        .email-distribution p {
+            color: #647487;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .email-recipient-form {
+            display: flex;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .recipient-field {
+            flex: 1;
+            min-width: 230px;
+        }
+
+        .recipient-field label {
+            display: block;
+            color: #102d46;
+            font-size: 15px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .recipient-field select {
+            width: 100%;
+            min-height: 45px;
+            padding: 12px 14px;
+            border: 1px solid #cbd6df;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #263445;
+            font-family: inherit;
+            font-size: 15px;
+        }
+
+        .recipient-field select:focus {
+            outline: 2px solid #d6b66a;
+            border-color: #d6b66a;
+        }
+
+        .email-recipient-form .btn {
+            min-height: 45px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+
+            .page-header-actions {
+                width: 100%;
+            }
+
+            .email-recipient-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .recipient-field {
+                min-width: 0;
+                width: 100%;
+            }
+
+            .email-recipient-form .btn {
+                width: 100%;
+            }
+
+            .email-distribution {
+                padding: 16px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- GOVERNMENT HEADER -->
+
+    <header class="topbar">
+
+        <div class="brand">
+
+            <img
+                src="{{ url_for('static', filename='images/logo.png') }}"
+                alt="Barangay Seal">
+
+            <div>
+
+                <h2>Barangay Libsong East</h2>
+
+                <p>ANNOUNCEMENT MANAGEMENT SYSTEM</p>
+
+            </div>
+
+        </div>
+
+        <nav class="navigation">
+
+            <a href="{{ url_for('main.landing') }}"
+               class="btn btn-secondary">
+
+                Home
+
+            </a>
+
+            <a href="{{ url_for('main.dashboard') }}"
+               class="btn btn-gold">
+
+                Dashboard
+
+            </a>
+
+        </nav>
+
+    </header>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="container">
+
+        <!-- PAGE HEADER -->
+
+        <header class="page-header">
+
+            <div>
+
+                <h1>Barangay Announcements</h1>
+
+                <p>
+                    Manage community notices, activities,
+                    and important barangay updates.
+                </p>
+
+            </div>
+
+            {% if can_manage %}
+
+                <div class="page-header-actions">
+
+                    <a href="{{ url_for('main.email_history') }}"
+                       class="btn btn-secondary">
+
+                        Email History
+
+                    </a>
+
+                    <a href="{{ url_for('main.add_announcement') }}"
+                       class="btn btn-primary">
+
+                        Create Announcement
+
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </header>
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="message {{ category }}"
+                     role="status">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <!-- SEARCH AND FILTER -->
+
+        <section class="card">
+
+            <form method="GET"
+                  action="{{ url_for('main.announcements') }}"
+                  class="filter-form">
+
+                <input type="search"
+                       name="search"
+                       aria-label="Search announcements"
+                       placeholder="Search announcements..."
+                       value="{{ search }}">
+
+                {% if can_manage %}
+
+                    <select name="status"
+                            aria-label="Announcement status">
+
+                        <option value="">
+                            All Status
+                        </option>
+
+                        <option value="published"
+                            {% if status == 'published' %}
+                                selected
+                            {% endif %}>
+
+                            Published
+
+                        </option>
+
+                        <option value="draft"
+                            {% if status == 'draft' %}
+                                selected
+                            {% endif %}>
+
+                            Draft
+
+                        </option>
+
+                    </select>
+
+                {% endif %}
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    Search
+
+                </button>
+
+                <a href="{{ url_for('main.announcements') }}"
+                   class="btn btn-secondary">
+
+                    Reset
+
+                </a>
+
+            </form>
+
+        </section>
+
+        <!-- ANNOUNCEMENT RECORDS -->
+
+        {% for announcement in announcements %}
+
+            <article class="card">
+
+                <!-- CATEGORY AND STATUS -->
+
+                <div class="announcement-top">
+
+                    <span class="category">
+
+                        {{ announcement.category }}
+
+                    </span>
+
+                    {% if announcement.is_published %}
+
+                        <span class="status status-published">
+
+                            Published
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="status status-draft">
+
+                            Draft
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+                <!-- ANNOUNCEMENT TITLE -->
+
+                <h2 class="announcement-title">
+
+                    {{ announcement.title }}
+
+                </h2>
+
+                <!-- ANNOUNCEMENT CONTENT -->
+
+                <div class="announcement-content">{{ announcement.content }}</div>
+
+                <!-- ANNOUNCEMENT METADATA -->
+
+                <div class="metadata">
+
+                    Created:
+                    {{ announcement.created_at.strftime('%B %d, %Y') }}
+
+                    {% if announcement.author %}
+
+                        | By: {{ announcement.author.username }}
+
+                    {% endif %}
+
+                    {% if announcement.published_at %}
+
+                        | Published:
+                        {{ announcement.published_at.strftime('%B %d, %Y') }}
+
+                    {% endif %}
+
+                </div>
+
+                <!-- EMAIL DISTRIBUTION SECTION -->
+
+                {% if can_manage and announcement.is_published %}
+
+                    <section class="email-distribution">
+
+                        <h3>Email Distribution</h3>
+
+                        <p>
+                            Select the intended recipients of this
+                            barangay announcement.
+                        </p>
+
+                        <form method="GET"
+                              action="{{ url_for(
+                                  'main.send_announcement',
+                                  id=announcement.id
+                              ) }}"
+                              class="email-recipient-form">
+
+                            <div class="recipient-field">
+
+                                <label for="recipient_{{ announcement.id }}">
+
+                                    Send Announcement To
+
+                                </label>
+
+                                <select
+                                    name="recipient_type"
+                                    id="recipient_{{ announcement.id }}"
+                                    required>
+
+                                    <option value="">
+
+                                        Select Recipients
+
+                                    </option>
+
+                                    <option value="test">
+
+                                        Send Test Email
+
+                                    </option>
+
+                                    {% if not config.get('EMAIL_TEST_MODE', true) %}
+
+                                        <option value="all_everyone">
+
+                                            All Households and Residents
+
+                                        </option>
+
+                                        <option value="all_households">
+
+                                            All Registered Households
+
+                                        </option>
+
+                                        <option value="all_residents">
+
+                                            All Registered Residents
+
+                                        </option>
+
+                                        <option value="by_purok">
+
+                                            Specific Purok
+
+                                        </option>
+
+                                        <option value="selected_households">
+
+                                            Selected Households
+
+                                        </option>
+
+                                        <option value="selected_residents">
+
+                                            Selected Residents
+
+                                        </option>
+
+                                    {% endif %}
+
+                                </select>
+
+                            </div>
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                Send Email
+
+                            </button>
+
+                        </form>
+
+                        {% if config.get('EMAIL_TEST_MODE', true) %}
+
+                            <p style="margin-top: 12px; margin-bottom: 0;">
+
+                                Test mode is enabled. Only the
+                                configured test email is available.
+
+                            </p>
+
+                        {% endif %}
+
+                    </section>
+
+                {% endif %}
+
+                <!-- MANAGEMENT ACTIONS -->
+
+                {% if can_manage %}
+
+                    <div class="actions">
+
+                        <!-- EDIT -->
+
+                        <a href="{{ url_for(
+                            'main.edit_announcement',
+                            id=announcement.id
+                        ) }}"
+                           class="btn btn-secondary">
+
+                            Edit
+
+                        </a>
+
+                        <!-- PUBLISH / UNPUBLISH -->
+
+                        <form method="POST"
+                              action="{{ url_for(
+                                  'main.publish_announcement',
+                                  id=announcement.id
+                              ) }}">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token }}">
+
+                            <button type="submit"
+                                    class="btn btn-gold">
+
+                                {% if announcement.is_published %}
+
+                                    Unpublish
+
+                                {% else %}
+
+                                    Publish
+
+                                {% endif %}
+
+                            </button>
+
+                        </form>
+
+                        <!-- DELETE -->
+
+                        <form method="POST"
+                              action="{{ url_for(
+                                  'main.delete_announcement',
+                                  id=announcement.id
+                              ) }}"
+                              onsubmit="return confirm('Delete this announcement permanently?');">
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token }}">
+
+                            <button type="submit"
+                                    class="btn btn-danger">
+
+                                Delete
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endif %}
+
+            </article>
+
+        {% else %}
+
+            <!-- EMPTY STATE -->
+
+            <section class="card empty-state">
+
+                <h2>No Announcements Found</h2>
+
+                <p>
+                    There are no announcements matching
+                    your current selection.
+                </p>
+
+            </section>
+
+        {% endfor %}
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        Barangay Libsong East |
+        Municipality of Lingayen, Pangasinan
+
+        <br>
+
+        For Authorized Personnel Only
+
+    </footer>
+
+</body>
+
+</html>

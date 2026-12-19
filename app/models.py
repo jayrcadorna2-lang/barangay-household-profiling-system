@@ -78,6 +78,16 @@ class Household(db.Model):
         nullable=False
     )
 
+    email = db.Column(
+        db.String(254),
+        nullable=True
+    )
+
+    contact_number = db.Column(
+        db.String(20),
+        nullable=True
+    )
+
     created_at = db.Column(
         db.DateTime,
         default=datetime.utcnow
@@ -138,6 +148,16 @@ class Resident(db.Model):
         db.String(50)
     )
 
+    email = db.Column(
+        db.String(254),
+        nullable=True
+    )
+
+    contact_number = db.Column(
+        db.String(20),
+        nullable=True
+    )
+
     is_pwd = db.Column(
         db.Boolean,
         default=False,
@@ -154,6 +174,7 @@ class Resident(db.Model):
         db.DateTime,
         default=datetime.utcnow
     )
+
 
     # CALCULATE AGE
 
@@ -300,3 +321,148 @@ class ResidentID(db.Model):
     verified_by = db.Column(db.String(50))
     verified_at = db.Column(db.DateTime)
     resident = db.relationship('Resident', backref=db.backref('id_documents', cascade='all, delete-orphan'))
+
+# ==========================================
+# ANNOUNCEMENT MODEL
+# ==========================================
+
+class Announcement(db.Model):
+
+    __tablename__ = "announcements"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    title = db.Column(
+        db.String(200),
+        nullable=False
+    )
+
+    content = db.Column(
+        db.Text,
+        nullable=False
+    )
+
+    category = db.Column(
+        db.String(50),
+        nullable=False,
+        default="General Announcement"
+    )
+
+    is_published = db.Column(
+        db.Boolean,
+        default=False,
+        nullable=False
+    )
+
+    created_by = db.Column(
+        db.Integer,
+        db.ForeignKey("users.id"),
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        nullable=False
+    )
+
+    published_at = db.Column(
+        db.DateTime,
+        nullable=True
+    )
+
+    author = db.relationship(
+        "User",
+        backref="announcements"
+    )
+
+    # ==========================================
+# EMAIL DELIVERY LOG MODEL
+# ==========================================
+
+class EmailDeliveryLog(db.Model):
+
+    __tablename__ = "email_delivery_logs"
+
+    id = db.Column(
+        db.Integer,
+        primary_key=True
+    )
+
+    announcement_id = db.Column(
+        db.Integer,
+        nullable=False,
+        index=True
+    )
+
+    announcement_title = db.Column(
+        db.String(200),
+        nullable=False
+    )
+
+    recipient_email = db.Column(
+        db.String(254),
+        nullable=False
+    )
+
+    recipient_type = db.Column(
+        db.String(50),
+        nullable=False
+    )
+
+    status = db.Column(
+        db.String(30),
+        nullable=False,
+        default="Pending",
+        index=True
+    )
+
+    provider_message_id = db.Column(
+        db.String(255),
+        nullable=True
+    )
+
+    error_message = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    sent_by = db.Column(
+        db.String(100),
+        nullable=False
+    )
+
+    operation_key = db.Column(
+        db.String(100),
+        unique=True,
+        nullable=False
+    )
+
+    is_test = db.Column(
+        db.Boolean,
+        default=False,
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        nullable=False
+    )
+
+    updated_at = db.Column(
+        db.DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        nullable=False
+    )

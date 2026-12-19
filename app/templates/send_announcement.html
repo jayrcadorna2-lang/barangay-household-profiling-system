@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Send Announcement | Barangay Libsong East</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/announcements.css') }}">
+    <style>
+        .send-form { display: grid; gap: 16px; max-width: 850px; }
+        .send-form select { width: 100%; padding: 11px; font: inherit; }
+        .send-form label { font-weight: 600; }
+        .recipient-list { max-height: 280px; overflow-y: auto; border: 1px solid #cbd5e1; padding: 12px; }
+        .recipient-list label { display: block; padding: 6px; font-weight: 400; overflow-wrap: anywhere; }
+        .hint { color: #536273; font-size: .95rem; }
+        [hidden] { display: none !important; }
+        .send-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    </style>
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Barangay Seal">
+        <div><h2>Barangay Libsong East</h2><p>ANNOUNCEMENT MANAGEMENT SYSTEM</p></div>
+    </div>
+    <nav class="navigation">
+        <a href="{{ url_for('main.announcements') }}" class="btn btn-secondary">Announcements</a>
+        <a href="{{ url_for('main.email_history') }}" class="btn btn-gold">Email History</a>
+    </nav>
+</header>
+<main class="container">
+    <header class="page-header"><div><h1>Send Announcement</h1><p>{{ announcement.title }}</p></div></header>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}" role="status">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+    <section class="card send-form">
+        <div class="message {{ 'warning' if test_mode else 'success' }}">
+            {% if test_mode %}
+                Test mode is enabled. Only your configured test email accounts will receive announcements.
+            {% else %}
+                Live mode is enabled. Selected registered email addresses will receive announcements.
+            {% endif %}
+        </div>
+        <form method="POST" class="send-form" id="sendForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="send_token" value="{{ send_token }}">
+            <div>
+                <label for="recipientType">Recipients</label>
+                <select name="recipient_type" id="recipientType" required>
+                    <option value="test" {% if not test_mode %}selected{% endif %}>Configured test email accounts</option>
+                    {% if not test_mode %}
+                        <option value="all_everyone">All households and residents</option>
+                        <option value="all_households">All households</option>
+                        <option value="all_residents">All residents</option>
+                        <option value="by_purok">Selected Purok</option>
+                        <option value="selected_households">Selected households</option>
+                        <option value="selected_residents">Selected residents</option>
+                    {% endif %}
+                </select>
+            </div>
+            {% if not test_mode %}
+            <div id="purokSection" hidden>
+                <label for="purok">Purok</label>
+                <select name="purok" id="purok" disabled>
+                    {% for purok in puroks %}<option value="{{ purok }}">{{ purok }}</option>{% endfor %}
+                </select>
+            </div>
+            <fieldset id="householdSection" hidden disabled>
+                <legend>Select households with an email address</legend>
+                <div class="recipient-list">
+                    {% for h in households if h.email %}
+                        <label><input type="checkbox" name="household_ids" value="{{ h.id }}"> {{ h.household_head_name }} — {{ h.purok }} — {{ h.email }}</label>
+                    {% else %}<p>No household email addresses registered.</p>{% endfor %}
+                </div>
+            </fieldset>
+            <fieldset id="residentSection" hidden disabled>
+                <legend>Select residents with an email address</legend>
+                <div class="recipient-list">
+                    {% for r in residents if r.email %}
+                        <label><input type="checkbox" name="resident_ids" value="{{ r.id }}"> {{ r.last_name }}, {{ r.first_name }} — {{ r.email }}</label>
+                    {% else %}<p>No resident email addresses registered.</p>{% endfor %}
+                </div>
+            </fieldset>
+            {% endif %}
+            <p class="hint">Invalid and duplicate addresses are skipped. Emails are queued individually and sent by the Brevo email worker. Review delivery status in Email History.</p>
+            <label><input type="checkbox" name="confirm_send" value="yes" required> I confirm sending this announcement to the selected recipients.</label>
+            <div class="send-actions">
+                <button type="submit" class="btn btn-primary">Queue and Send Email</button>
+                <a href="{{ url_for('main.announcements') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </section>
+</main>
+<script>
+    const type = document.getElementById('recipientType');
+    function updateRecipientFields() {
+        const value = type.value;
+        const purok = document.getElementById('purokSection');
+        const households = document.getElementById('householdSection');
+        const residents = document.getElementById('residentSection');
+        if (purok) {
+            purok.hidden = value !== 'by_purok';
+            document.getElementById('purok').disabled = purok.hidden;
+        }
+        if (households) {
+            households.hidden = value !== 'selected_households';
+            households.disabled = households.hidden;
+        }
+        if (residents) {
+            residents.hidden = value !== 'selected_residents';
+            residents.disabled = residents.hidden;
+        }
+    }
+    type.addEventListener('change', updateRecipientFields);
+    updateRecipientFields();
+</script>
+</body>
+</html>

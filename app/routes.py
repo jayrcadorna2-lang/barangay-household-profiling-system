@@ -1,9 +1,31 @@
 
 import re
+from email_validator import validate_email, EmailNotValidError
 from functools import wraps
 from datetime import date, datetime
 
+from app.models import Announcement
+from secrets import token_urlsafe, compare_digest
+
 from sqlalchemy import func, or_
+
+from flask import current_app
+from uuid import uuid4
+
+from app.models import EmailDeliveryLog
+
+from app.services.email_service import (
+    get_email_delivery_status
+)
+
+from app.services.brevo_service import (
+    QUEUE_PREFIX,
+    config_ready,
+    fingerprint,
+    get_brevo_delivery_status,
+    prepare_recipients,
+    test_recipients,
+)
 
 
 import os
@@ -55,6 +77,25 @@ main = Blueprint("main", __name__)
 
 def clean_text(value):
     return " ".join((value or "").split())
+
+
+def read_contact_information(existing=None):
+    # Preserve existing values if an older form omits the fields.
+    email = request.form.get("email", (existing.email or "") if existing else "").strip()
+    contact_number = request.form.get("contact_number", (existing.contact_number or "") if existing else "").strip()
+
+    if email:
+        try:
+            email = validate_email(email, check_deliverability=False).normalized
+        except EmailNotValidError:
+            raise ValueError("Please enter a valid email address.") from None
+        if len(email) > 254:
+            raise ValueError("Email address must not exceed 254 characters.")
+
+    if contact_number and not re.fullmatch(r"09[0-9]{9}", contact_number):
+        raise ValueError("Please enter a valid 11-digit mobile number starting with 09.")
+
+    return email or None, contact_number or None
 
 
 def valid_name(value, max_length=80):
@@ -243,7 +284,7 @@ def role_required(*allowed_roles):
 def login():
 
     if "user_id" in session:
-        return redirect(url_for("main.dashboard"))
+        return redirect(url_for("main.landing"))
 
     if request.method == "POST":
 
@@ -278,11 +319,45 @@ def login():
 
             flash("Login successful!", "success")
 
-            return redirect(url_for("main.dashboard"))
+            return redirect(url_for("main.landing"))
 
         flash("Invalid username or password.", "danger")
 
     return render_template("login.html")
+
+    # ==========================================
+# LANDING PAGE
+# ==========================================
+
+# ==========================================
+# LANDING PAGE
+# ==========================================
+
+@main.route("/landing")
+@role_required(
+    "Administrator",
+    "Barangay Secretary",
+    "Barangay Health Worker"
+)
+def landing():
+
+    user = db.session.get(
+        User,
+        session["user_id"]
+    )
+
+    latest_announcements = Announcement.query.filter_by(
+        is_published=True
+    ).order_by(
+        Announcement.published_at.desc(),
+        Announcement.id.desc()
+    ).limit(5).all()
+
+    return render_template(
+        "landing.html",
+        user=user,
+        announcements=latest_announcements
+    )
 
 
 # ==========================================
@@ -387,6 +462,11 @@ def households():
 def add_household():
 
     if request.method == "POST":
+        try:
+            email, contact_number = read_contact_information(None)
+        except ValueError as exc:
+            flash(str(exc), "danger")
+            return redirect(url_for("main.add_household"))
 
         household_code = clean_text(
             request.form.get("household_code")
@@ -458,6 +538,8 @@ def add_household():
             return redirect(url_for("main.add_household"))
 
         new_household = Household(
+            email=email,
+            contact_number=contact_number,
             household_code=household_code,
             purok=purok,
             address=address,
@@ -498,6 +580,11 @@ def edit_household(id):
     )
 
     if request.method == "POST":
+        try:
+            email, contact_number = read_contact_information(household)
+        except ValueError as exc:
+            flash(str(exc), "danger")
+            return redirect(url_for("main.edit_household", id=id))
 
         household_code = clean_text(
             request.form.get("household_code")
@@ -568,6 +655,8 @@ def edit_household(id):
 
             return redirect(url_for("main.edit_household", id=id))
 
+        household.email = email
+        household.contact_number = contact_number
         household.household_code = household_code
         household.purok = purok
         household.address = address
@@ -755,6 +844,11 @@ def add_resident():
     ).all()
 
     if request.method == "POST":
+        try:
+            email, contact_number = read_contact_information(None)
+        except ValueError as exc:
+            flash(str(exc), "danger")
+            return redirect(url_for("main.add_resident"))
 
         household_id_text = request.form.get(
             "household_id", ""
@@ -861,6 +955,8 @@ def add_resident():
             return redirect(url_for("main.add_resident"))
 
         new_resident = Resident(
+            email=email,
+            contact_number=contact_number,
             household_id=household_id,
             first_name=first_name,
             middle_name=middle_name or None,
@@ -921,6 +1017,11 @@ def edit_resident(id):
     ).all()
 
     if request.method == "POST":
+        try:
+            email, contact_number = read_contact_information(resident)
+        except ValueError as exc:
+            flash(str(exc), "danger")
+            return redirect(url_for("main.edit_resident", id=id))
 
         household_id_text = request.form.get(
             "household_id", ""
@@ -1027,6 +1128,8 @@ def edit_resident(id):
             flash(str(exc), "danger")
             return redirect(url_for("main.edit_resident", id=id))
         apply_documents(resident, documents)
+        resident.email = email
+        resident.contact_number = contact_number
         resident.household_id = household_id
         resident.first_name = first_name
         resident.middle_name = middle_name or None
@@ -1280,8 +1383,15 @@ def reports():
         households=households,
         residents=residents,
 
-        # Report date
-        generated_at=generated_at
+        # Report date and official logo for print/PDF
+        generated_at=generated_at,
+        report_logo=next(
+            (name for name in ("images/logo.png", "images/logo.jpg", "images/logo.jpeg")
+             if os.path.isfile(os.path.join(current_app.static_folder, name))),
+            None
+        ),
+        municipal_report_logo="images/lingayen_logo.png"
+        if os.path.isfile(os.path.join(current_app.static_folder, "images/lingayen_logo.png")) else None
     )
 
 
@@ -2492,3 +2602,1204 @@ def architecture():
         "architecture.html",
         user=user
     )
+
+
+# ==========================================
+# ANNOUNCEMENT MANAGEMENT
+# ==========================================
+
+ANNOUNCEMENT_CATEGORIES = [
+    "General Announcement",
+    "Community Event",
+    "Health Advisory",
+    "Emergency Notice",
+    "Barangay Assembly",
+    "Public Service",
+    "Community Program"
+]
+
+
+# CSRF PROTECTION
+
+def announcement_csrf_token():
+
+    if "announcement_csrf" not in session:
+        session["announcement_csrf"] = token_urlsafe(32)
+
+    return session["announcement_csrf"]
+
+
+def verify_announcement_csrf():
+
+    expected = session.get("announcement_csrf", "")
+    received = request.form.get("csrf_token", "")
+
+    if not expected or not compare_digest(
+        expected.encode("utf-8"),
+        received.encode("utf-8")
+    ):
+        abort(400)
+
+
+# ANNOUNCEMENT VALIDATION
+
+def validate_announcement(title, content, category):
+
+    if not title or not content:
+        return "Please complete all required fields."
+
+    if len(title) > 200:
+        return "Title must not exceed 200 characters."
+
+    if len(content) > 10000:
+        return "Content must not exceed 10,000 characters."
+
+    if category not in ANNOUNCEMENT_CATEGORIES:
+        return "Please select a valid category."
+
+    return None
+
+
+# VIEW ANNOUNCEMENTS
+
+@main.route("/announcements")
+@role_required(
+    "Administrator",
+    "Barangay Secretary",
+    "Barangay Health Worker"
+)
+def announcements():
+
+    search = request.args.get("search", "").strip()
+    status = request.args.get("status", "").strip()
+
+    can_manage = session.get("role") in (
+        "Administrator",
+        "Barangay Secretary"
+    )
+
+    query = Announcement.query
+
+    if not can_manage:
+        query = query.filter_by(is_published=True)
+
+    if search:
+
+        search_term = f"%{search}%"
+
+        query = query.filter(
+            or_(
+                Announcement.title.ilike(search_term),
+                Announcement.content.ilike(search_term),
+                Announcement.category.ilike(search_term)
+            )
+        )
+
+    if can_manage:
+
+        if status == "published":
+            query = query.filter_by(is_published=True)
+
+        elif status == "draft":
+            query = query.filter_by(is_published=False)
+
+    records = query.order_by(
+        Announcement.created_at.desc()
+    ).all()
+
+    return render_template(
+        "announcements.html",
+        announcements=records,
+        search=search,
+        status=status,
+        can_manage=can_manage,
+        csrf_token=announcement_csrf_token()
+    )
+
+
+# ADD ANNOUNCEMENT
+
+@main.route(
+    "/announcements/add",
+    methods=["GET", "POST"]
+)
+@role_required(
+    "Administrator",
+    "Barangay Secretary"
+)
+def add_announcement():
+
+    if request.method == "POST":
+
+        verify_announcement_csrf()
+
+        title = request.form.get("title", "").strip()
+
+        content = request.form.get("content", "").strip()
+
+        category = request.form.get("category", "").strip()
+
+        publish = request.form.get("publish") == "yes"
+
+        error = validate_announcement(
+            title,
+            content,
+            category
+        )
+
+        if error:
+
+            flash(error, "danger")
+
+            return render_template(
+                "announcement_form.html",
+                announcement=None,
+                categories=ANNOUNCEMENT_CATEGORIES,
+                csrf_token=announcement_csrf_token()
+            ), 400
+
+        announcement = Announcement(
+            title=title,
+            content=content,
+            category=category,
+            is_published=publish,
+            created_by=session["user_id"],
+            published_at=datetime.utcnow() if publish else None
+        )
+
+        db.session.add(announcement)
+
+        record_activity(
+            "ADD ANNOUNCEMENT",
+            f"Created announcement: {title}"
+        )
+
+        if publish:
+
+            record_activity(
+                "PUBLISH ANNOUNCEMENT",
+                f"Published announcement: {title}"
+            )
+
+        db.session.commit()
+
+        flash(
+            "Announcement created successfully.",
+            "success"
+        )
+
+        return redirect(url_for("main.announcements"))
+
+    return render_template(
+        "announcement_form.html",
+        announcement=None,
+        categories=ANNOUNCEMENT_CATEGORIES,
+        csrf_token=announcement_csrf_token()
+    )
+
+
+# EDIT ANNOUNCEMENT
+
+@main.route(
+    "/announcements/edit/<int:id>",
+    methods=["GET", "POST"]
+)
+@role_required(
+    "Administrator",
+    "Barangay Secretary"
+)
+def edit_announcement(id):
+
+    announcement = db.get_or_404(
+        Announcement,
+        id
+    )
+
+    if request.method == "POST":
+
+        verify_announcement_csrf()
+
+        title = request.form.get("title", "").strip()
+
+        content = request.form.get("content", "").strip()
+
+        category = request.form.get("category", "").strip()
+
+        error = validate_announcement(
+            title,
+            content,
+            category
+        )
+
+        if error:
+
+            flash(error, "danger")
+
+            return render_template(
+                "announcement_form.html",
+                announcement=announcement,
+                categories=ANNOUNCEMENT_CATEGORIES,
+                csrf_token=announcement_csrf_token()
+            ), 400
+
+        announcement.title = title
+        announcement.content = content
+        announcement.category = category
+
+        record_activity(
+            "EDIT ANNOUNCEMENT",
+            f"Updated announcement: {title}"
+        )
+
+        db.session.commit()
+
+        flash(
+            "Announcement updated successfully.",
+            "success"
+        )
+
+        return redirect(url_for("main.announcements"))
+
+    return render_template(
+        "announcement_form.html",
+        announcement=announcement,
+        categories=ANNOUNCEMENT_CATEGORIES,
+        csrf_token=announcement_csrf_token()
+    )
+
+
+# PUBLISH / UNPUBLISH ANNOUNCEMENT
+
+@main.route(
+    "/announcements/publish/<int:id>",
+    methods=["POST"]
+)
+@role_required(
+    "Administrator",
+    "Barangay Secretary"
+)
+def publish_announcement(id):
+
+    verify_announcement_csrf()
+
+    announcement = db.get_or_404(
+        Announcement,
+        id
+    )
+
+    announcement.is_published = not announcement.is_published
+
+    if announcement.is_published:
+
+        announcement.published_at = datetime.utcnow()
+
+        action = "PUBLISH ANNOUNCEMENT"
+
+        message = "Announcement published successfully."
+
+    else:
+
+        announcement.published_at = None
+
+        action = "UNPUBLISH ANNOUNCEMENT"
+
+        message = "Announcement moved to drafts."
+
+    record_activity(
+        action,
+        announcement.title
+    )
+
+    db.session.commit()
+
+    flash(message, "success")
+
+    return redirect(url_for("main.announcements"))
+
+
+# DELETE ANNOUNCEMENT
+
+@main.route(
+    "/announcements/delete/<int:id>",
+    methods=["POST"]
+)
+@role_required(
+    "Administrator",
+    "Barangay Secretary"
+)
+def delete_announcement(id):
+
+    verify_announcement_csrf()
+
+    announcement = db.get_or_404(
+        Announcement,
+        id
+    )
+
+    record_activity(
+        "DELETE ANNOUNCEMENT",
+        f"Deleted announcement: {announcement.title}"
+    )
+
+    db.session.delete(announcement)
+
+    db.session.commit()
+
+    flash(
+        "Announcement deleted successfully.",
+        "success"
+    )
+
+    return redirect(url_for("main.announcements"))
+
+
+# ==========================================
+# SEND ANNOUNCEMENT EMAIL
+# ==========================================
+
+@main.route(
+    "/announcements/send-email/<int:id>",
+    methods=["GET", "POST"]
+)
+@role_required(
+    "Administrator",
+    "Barangay Secretary"
+)
+def send_announcement(id):
+
+    announcement = db.get_or_404(
+        Announcement,
+        id
+    )
+
+    if not announcement.is_published:
+
+        flash(
+            "Publish the announcement before sending emails.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("main.announcements")
+        )
+
+    households = Household.query.order_by(
+        Household.household_head_name.asc()
+    ).all()
+
+    residents = Resident.query.order_by(
+        Resident.last_name.asc(),
+        Resident.first_name.asc()
+    ).all()
+
+    puroks = [
+        "Purok 1",
+        "Purok 2",
+        "Purok 3",
+        "Purok 4",
+        "Purok 5",
+        "Purok 6",
+        "Purok 7"
+    ]
+
+    test_mode = current_app.config.get(
+        "EMAIL_TEST_MODE", True
+    )
+
+    if request.method == "POST":
+
+        verify_announcement_csrf()
+
+        recipient_type = request.form.get(
+            "recipient_type", ""
+        )
+
+        purok = request.form.get(
+            "purok", ""
+        )
+
+        emails = []
+
+        # ==============================
+        # TEST EMAIL
+        # ==============================
+
+        if recipient_type == "test":
+
+            emails = test_recipients(current_app.config)
+
+        elif test_mode:
+
+            flash(
+                "Only test emails are allowed in test mode.",
+                "warning"
+            )
+
+            return redirect(
+                url_for(
+                    "main.send_announcement",
+                    id=id
+                )
+            )
+
+        # ==============================
+        # ALL HOUSEHOLDS AND RESIDENTS
+        # ==============================
+
+        elif recipient_type == "all_everyone":
+
+            emails = [
+                household.email
+                for household in households
+                if household.email
+            ]
+
+            emails.extend([
+                resident.email
+                for resident in residents
+                if resident.email
+            ])
+
+        # ==============================
+        # ALL HOUSEHOLDS
+        # ==============================
+
+        elif recipient_type == "all_households":
+
+            emails = [
+                household.email
+                for household in households
+            ]
+
+        # ==============================
+        # ALL RESIDENTS
+        # ==============================
+
+        elif recipient_type == "all_residents":
+
+            emails = [
+                resident.email
+                for resident in residents
+            ]
+
+        # ==============================
+        # SEND BY PUROK
+        # ==============================
+
+        elif recipient_type == "by_purok":
+
+            if purok not in puroks:
+
+                flash(
+                    "Please select a valid Purok.",
+                    "warning"
+                )
+
+                return redirect(
+                    url_for(
+                        "main.send_announcement",
+                        id=id
+                    )
+                )
+
+            emails = [
+                household.email
+                for household in households
+                if household.purok == purok
+            ]
+
+            emails.extend([
+                resident.email
+                for resident in residents
+                if resident.household
+                and resident.household.purok == purok
+            ])
+
+        # ==============================
+        # SELECTED HOUSEHOLDS
+        # ==============================
+
+        elif recipient_type == "selected_households":
+
+            selected_ids = set(
+                request.form.getlist("household_ids")
+            )
+
+            emails = [
+                household.email
+                for household in households
+                if str(household.id) in selected_ids
+            ]
+
+        # ==============================
+        # SELECTED RESIDENTS
+        # ==============================
+
+        elif recipient_type == "selected_residents":
+
+            selected_ids = set(
+                request.form.getlist("resident_ids")
+            )
+
+            emails = [
+                resident.email
+                for resident in residents
+                if str(resident.id) in selected_ids
+            ]
+
+        else:
+
+            flash(
+                "Please select a recipient type.",
+                "warning"
+            )
+
+            return redirect(
+                url_for(
+                    "main.send_announcement",
+                    id=id
+                )
+            )
+
+        # ==============================
+        # VALIDATE RECIPIENTS
+        # ==============================
+
+        recipients = prepare_recipients(emails)
+
+        if not recipients:
+
+            flash(
+                "No valid recipient email addresses found.",
+                "warning"
+            )
+
+            return redirect(
+                url_for(
+                    "main.send_announcement",
+                    id=id
+                )
+            )
+
+        if not config_ready():
+            flash("Configure BREVO_API_KEY and BREVO_SENDER_EMAIL in .env first.", "warning")
+            return redirect(url_for("main.send_announcement", id=id))
+
+        if request.form.get("confirm_send") != "yes":
+
+            flash(
+                "Please confirm the email sending operation.",
+                "warning"
+            )
+
+            return redirect(
+                url_for(
+                    "main.send_announcement",
+                    id=id
+                )
+            )
+
+        # ==============================
+        # PREVENT FORM REPLAY
+        # ==============================
+
+        submitted_token = request.form.get(
+            "send_token", ""
+        )
+
+        expected_token = session.pop(
+            "announcement_send_token", ""
+        )
+
+        if not expected_token or not compare_digest(
+            expected_token,
+            submitted_token
+        ):
+
+            flash(
+                "This sending form has expired. Please try again.",
+                "warning"
+            )
+
+            return redirect(
+                url_for(
+                    "main.send_announcement",
+                    id=id
+                )
+            )
+        # ==============================
+        # QUEUE EMAILS AND SAVE HISTORY
+        # ==============================
+        operation_id = uuid4().hex
+        version = fingerprint(announcement)
+        for index, recipient in enumerate(recipients):
+            db.session.add(EmailDeliveryLog(
+                announcement_id=announcement.id,
+                announcement_title=announcement.title,
+                recipient_email=recipient,
+                recipient_type=recipient_type,
+                status="Pending",
+                sent_by=session.get("username", "Unknown"),
+                operation_key=f"{QUEUE_PREFIX}{operation_id}-{index}-{version}",
+                is_test=(test_mode or recipient_type == "test"),
+            ))
+        record_activity("QUEUE ANNOUNCEMENT EMAIL",
+                        f"Announcement ID: {announcement.id}; Queued: {len(recipients)}; Recipient type: {recipient_type}")
+        db.session.commit()
+        flash(f"{len(recipients)} email(s) queued for Brevo. Start or keep email_worker.py running; check Email History.", "success")
+        return redirect(url_for("main.email_history"))
+
+    send_token = uuid4().hex
+
+    session["announcement_send_token"] = send_token
+
+    return render_template(
+        "send_announcement.html",
+        announcement=announcement,
+        households=households,
+        residents=residents,
+        puroks=puroks,
+        test_mode=test_mode,
+        csrf_token=announcement_csrf_token(),
+        send_token=send_token
+    )
+
+
+# ==========================================
+# EMAIL DELIVERY HISTORY
+# ==========================================
+
+@main.route("/email-history")
+@role_required(
+    "Administrator",
+    "Barangay Secretary"
+)
+def email_history():
+
+    search = request.args.get(
+        "search", ""
+    ).strip()
+
+    status = request.args.get(
+        "status", ""
+    ).strip()
+
+    page = request.args.get(
+        "page", 1, type=int
+    )
+
+    query = EmailDeliveryLog.query
+
+    if search:
+
+        query = query.filter(
+
+            or_(
+
+                EmailDeliveryLog.recipient_email.ilike(
+                    f"%{search}%"
+                ),
+
+                EmailDeliveryLog.announcement_title.ilike(
+                    f"%{search}%"
+                ),
+
+                EmailDeliveryLog.sent_by.ilike(
+                    f"%{search}%"
+                )
+
+            )
+
+        )
+
+    if status:
+
+        query = query.filter_by(
+            status=status
+        )
+
+    pagination = query.order_by(
+
+        EmailDeliveryLog.created_at.desc(),
+
+        EmailDeliveryLog.id.desc()
+
+    ).paginate(
+
+        page=page,
+
+        per_page=20,
+
+        error_out=False
+
+    )
+
+    total_emails = EmailDeliveryLog.query.count()
+
+    delivered_emails = EmailDeliveryLog.query.filter(
+
+        EmailDeliveryLog.status.in_([
+            "Delivered",
+            "Opened",
+            "Clicked"
+        ])
+
+    ).count()
+
+    pending_emails = EmailDeliveryLog.query.filter(
+
+        EmailDeliveryLog.status.in_([
+            "Pending",
+            "Accepted",
+            "Sent",
+            "Delayed",
+            "Unconfirmed"
+        ])
+
+    ).count()
+
+    failed_emails = EmailDeliveryLog.query.filter(
+
+        EmailDeliveryLog.status.in_([
+            "Failed",
+            "Bounced",
+            "Complained",
+            "Canceled",
+            "Suppressed"
+        ])
+
+    ).count()
+
+    return render_template(
+
+        "email_history.html",
+
+        logs=pagination.items,
+
+        pagination=pagination,
+
+        total_emails=total_emails,
+
+        delivered_emails=delivered_emails,
+
+        pending_emails=pending_emails,
+
+        failed_emails=failed_emails,
+
+        search=search,
+
+        status=status,
+
+        csrf_token=announcement_csrf_token()
+
+    )
+
+
+# ==========================================
+# REFRESH EMAIL DELIVERY STATUS
+# ==========================================
+
+@main.route(
+    "/email-history/refresh/<int:id>",
+    methods=["POST"]
+)
+@role_required(
+    "Administrator",
+    "Barangay Secretary"
+)
+def refresh_email_status(id):
+
+    verify_announcement_csrf()
+
+    email_log = db.get_or_404(
+        EmailDeliveryLog,
+        id
+    )
+
+    if not email_log.provider_message_id:
+
+        flash(
+            "No provider message ID available.",
+            "warning"
+        )
+
+        return redirect(
+            url_for("main.email_history")
+        )
+
+    if (email_log.operation_key or "").startswith(QUEUE_PREFIX):
+        result = get_brevo_delivery_status(email_log.provider_message_id)
+    else:
+        # Preserve status refresh for old Resend records.
+        result = get_email_delivery_status(email_log.provider_message_id)
+
+    if result["success"]:
+
+        email_log.status = result["status"]
+
+        email_log.updated_at = datetime.utcnow()
+
+        record_activity(
+
+            "REFRESH EMAIL STATUS",
+
+            f"Email log ID: {email_log.id}; "
+            f"Status: {email_log.status}"
+
+        )
+
+        db.session.commit()
+
+        flash(
+
+            f"Email status updated: "
+            f"{email_log.status}",
+
+            "success"
+
+        )
+
+    else:
+
+        flash(
+
+            result.get(
+                "error",
+                "Unable to refresh status."
+            ),
+
+            "warning"
+
+        )
+
+    return redirect(
+        url_for("main.email_history")
+    )
+
+
+
+
+# ==========================================
+# EXCEL REPORT FORMATTER
+# ==========================================
+
+def build_demographic_workbook(households, residents, scope="all", selected_purok=None, logo_path=None, municipal_logo_path=None):
+    from collections import Counter
+    from datetime import timezone, timedelta
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill, Border, Side, Alignment
+    from openpyxl.chart import BarChart, Reference
+    from openpyxl.drawing.image import Image as ExcelImage
+    from openpyxl.utils import get_column_letter
+    from openpyxl.drawing.spreadsheet_drawing import OneCellAnchor, AnchorMarker
+    from openpyxl.drawing.xdr import XDRPositiveSize2D
+    from openpyxl.utils.units import pixels_to_EMU
+    from math import ceil
+
+    navy, gold, muted = "102D46", "D6B66A", "647487"
+    thin = Side(style="thin", color="404040")
+    grid = Border(left=thin, right=thin, top=thin, bottom=thin)
+    wb = Workbook()
+    wb.remove(wb.active)
+    stamp = datetime.now(timezone(timedelta(hours=8))).strftime("%B %d, %Y %I:%M %p PHT")
+
+    def purok_of(household):
+        return (household.purok or "Unspecified") if household else "Unspecified"
+
+    groups = [selected_purok] if scope == "purok" else sorted(
+        set(f"Purok {n}" for n in range(1, 8)) | {purok_of(h) for h in households}
+    )
+    if scope == "purok":
+        households = [h for h in households if purok_of(h) == selected_purok]
+        residents = [r for r in residents if purok_of(r.household) == selected_purok]
+    hcounts = Counter(purok_of(h) for h in households)
+    rcounts = Counter(purok_of(r.household) for r in residents)
+    groups = sorted(set(groups) | set(rcounts))
+    scope_label = selected_purok if scope == "purok" else "All Puroks"
+
+    def put(ws, row, col, value):
+        cell = ws.cell(row, col, value)
+        # Store database text as literal text, never as an Excel formula.
+        if isinstance(value, str):
+            cell.data_type = "s"
+        return cell
+
+    def sheet(name, title, widths, landscape=True):
+        ws = wb.create_sheet(name)
+        n = len(widths)
+        for index, width in enumerate(widths, 1):
+            ws.column_dimensions[get_column_letter(index)].width = width
+        ws.sheet_view.showGridLines = False
+        ws.sheet_properties.pageSetUpPr.fitToPage = True
+        ws.page_setup.paperSize = ws.PAPERSIZE_A4
+        ws.page_setup.orientation = "landscape"
+        ws.page_setup.fitToWidth = 1
+        ws.page_setup.fitToHeight = 0
+        ws.print_options.horizontalCentered = True
+        ws.page_margins.left = ws.page_margins.right = 0.25
+        ws.page_margins.top = ws.page_margins.bottom = 0.35
+        ws.page_margins.header = ws.page_margins.footer = 0.15
+        ws.oddFooter.center.text = "For authorized personnel only"
+        ws.oddFooter.right.text = "Page &P of &N"
+        ws.freeze_panes = "A9"
+        ws.print_title_rows = "1:8"
+        ws.sheet_properties.outlinePr.summaryBelow = True
+        for row, label in enumerate(("REPUBLIC OF THE PHILIPPINES", "REGION I – PROVINCE OF PANGASINAN",
+                                      "MUNICIPALITY OF LINGAYEN", "BARANGAY LIBSONG EAST"), 1):
+            ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=n)
+            c = put(ws, row, 1, label)
+            c.font = Font(name="Times New Roman", size=12 if row == 4 else 10, bold=True, color="000000")
+            c.alignment = Alignment(horizontal="center", vertical="center")
+            ws.row_dimensions[row].height = 17
+        # Keep both seals equally sized and symmetrically placed around the heading.
+        pixels = [round(w * 7 + 5) for w in widths]
+        center = sum(pixels) / 2
+        logo_size = 82
+        separation = 177
+        for path, side in ((logo_path, -1), (municipal_logo_path, 1)):
+            if not path or not os.path.isfile(path):
+                continue
+            img = ExcelImage(path)
+            ratio = min(logo_size / img.width, logo_size / img.height)
+            img.width = max(1, round(img.width * ratio))
+            img.height = max(1, round(img.height * ratio))
+            offset = round(center + side * separation - img.width / 2)
+            offset = max(0, min(offset, sum(pixels) - img.width))
+            col = 0
+            while col < n - 1 and offset >= pixels[col]:
+                offset -= pixels[col]
+                col += 1
+            img.anchor = OneCellAnchor(
+                _from=AnchorMarker(col=col, colOff=pixels_to_EMU(offset), row=0,
+                                   rowOff=pixels_to_EMU(max(0, (91 - img.height) // 2))),
+                ext=XDRPositiveSize2D(cx=pixels_to_EMU(img.width), cy=pixels_to_EMU(img.height))
+            )
+            ws.add_image(img)
+        for row, label in [(5, title), (6, f"{scope_label} | Generated: {stamp}")]:
+            ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=n)
+            c = put(ws, row, 1, label)
+            c.font = Font(name="Times New Roman" if row == 5 else "Arial",
+                          size=12 if row == 5 else 9, bold=row == 5, color="000000")
+            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            ws.row_dimensions[row].height = 19 if row == 5 else 14
+        ws.row_dimensions[7].height = 5
+        return ws
+
+    def table(ws, row, headers, records, grouped_names=False):
+        if grouped_names:
+            ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=3)
+            for col in range(1, len(headers) + 1):
+                c = ws.cell(row, col)
+                c.border = grid
+                c.fill = PatternFill("solid", fgColor="F2F2F2")
+            c = put(ws, row, 1, "NAME")
+            c.font = Font(name="Arial", size=9, bold=True)
+            c.alignment = Alignment(horizontal="center", vertical="center")
+            ws.merge_cells(start_row=row, start_column=4, end_row=row, end_column=len(headers))
+            c = put(ws, row, 4, "HOUSEHOLD AND DEMOGRAPHIC INFORMATION")
+            c.font = Font(name="Arial", size=9, bold=True)
+            c.alignment = Alignment(horizontal="center", vertical="center")
+            ws.row_dimensions[row].height = 15
+            row += 1
+        for col, label in enumerate(headers, 1):
+            c = put(ws, row, col, label.upper())
+            c.font = Font(name="Arial", bold=True, color="000000", size=9)
+            c.fill = PatternFill("solid", fgColor="F2F2F2")
+            c.border = grid
+            c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+        ws.row_dimensions[row].height = 23
+        for record in records:
+            row += 1
+            height = 15
+            for col, value in enumerate(record, 1):
+                c = put(ws, row, col, value)
+                c.font = Font(name="Arial", size=9, color="000000")
+                c.border = grid
+                c.alignment = Alignment(vertical="center", wrap_text=True,
+                                        horizontal="center" if isinstance(value, int) or headers[col-1] in ("Purok", "Sex") else "left")
+                if isinstance(value, int):
+                    c.number_format = "#,##0"
+                if isinstance(value, str):
+                    width = ws.column_dimensions[get_column_letter(col)].width
+                    lines = sum(max(1, ceil(len(line) / max(1, width - 2))) for line in value.splitlines()) or 1
+                    height = max(height, 12 * lines + 3)
+            ws.row_dimensions[row].height = min(height, 180)
+        return row
+
+    def finish(ws, end, signatures=False):
+        if signatures:
+            end += 2
+            n = ws.max_column
+            for i, (label, role) in enumerate((("PREPARED BY:", "Barangay Secretary"),
+                                                ("REVIEWED BY:", "Authorized Reviewing Officer"),
+                                                ("APPROVED BY:", "Punong Barangay"))):
+                start_col = i * n // 3 + 1
+                last_col = (i + 1) * n // 3
+                for row, value in ((end, label), (end+2, "____________________"), (end+3, role), (end+4, "Name, signature and date")):
+                    if start_col < last_col:
+                        ws.merge_cells(start_row=row, start_column=start_col, end_row=row, end_column=last_col)
+                    c = put(ws, row, start_col, value)
+                    c.font = Font(name="Arial", size=8, bold=row in (end, end+3))
+                    c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
+            for row in (end, end+2, end+3, end+4):
+                ws.row_dimensions[row].height = 15
+            ws.row_dimensions[end+1].height = 14
+            end += 4
+        ws.print_area = f"A1:{get_column_letter(ws.max_column)}{end}"
+
+    def metrics(hh, rr):
+        ages = Counter(r.age_group for r in rr)
+        return [
+            ("Total Households", len(hh)), ("Total Residents", len(rr)),
+            ("Male Residents", sum((r.sex or "").lower() == "male" for r in rr)),
+            ("Female Residents", sum((r.sex or "").lower() == "female" for r in rr)),
+            ("Senior Citizens", sum(r.age >= 60 for r in rr)),
+            ("School-age Children", sum(6 <= r.age <= 12 for r in rr)),
+            ("Residents with Disabilities", sum(bool(r.is_pwd) for r in rr)),
+            ("Solo Parents", sum(bool(r.is_solo_parent) for r in rr)),
+        ], [(g, ages[g]) for g in AGE_GROUPS]
+
+    household_headers = ["Household Code", "Household Head", "Purok", "Residents"]
+    resident_headers = ["Last Name", "First Name", "Middle Name", "Household Code", "Purok", "Sex", "Age", "Relationship"]
+
+    def household_rows(records):
+        return [(h.household_code, h.household_head_name, purok_of(h), len(h.residents))
+                for h in records]
+
+    def resident_rows(records):
+        return [(r.last_name, r.first_name, r.middle_name or "",
+                 r.household.household_code if r.household else "", purok_of(r.household),
+                 r.sex, r.age, r.relationship_to_head or "") for r in records]
+
+    def section_title(ws, row, label, columns):
+        ws.merge_cells(start_row=row, start_column=1, end_row=row, end_column=columns)
+        cell = put(ws, row, 1, label)
+        cell.fill = PatternFill("solid", fgColor="F2F2F2")
+        cell.font = Font(name="Arial", bold=True, size=10, color="000000")
+        cell.alignment = Alignment(vertical="center")
+        ws.row_dimensions[row].height = 18
+
+    def detail_table(ws, row, headers, records):
+        end = table(ws, row, headers, records, grouped_names=headers == resident_headers)
+        if not records:
+            ws.merge_cells(start_row=end+1, start_column=1,
+                           end_row=end+1, end_column=len(headers))
+            cell = put(ws, end+1, 1, "No registered records.")
+            cell.font = Font(italic=True, color=muted)
+            end += 1
+        return end
+
+    totals, ages = metrics(households, residents)
+    if scope != "graphs":
+        ws = sheet("Summary", "DEMOGRAPHIC SUMMARY REPORT", [34, 19, 22])
+        end = table(ws, 8, ["Description", "Total"], totals)
+        start = end + 3
+        end = table(ws, start, ["Purok", "Households", "Residents"],
+                    [(g, hcounts[g], rcounts[g]) for g in groups])
+        row = end + 1
+        put(ws, row, 1, "TOTAL")
+        for col in (2, 3):
+            letter = get_column_letter(col)
+            ws.cell(row, col, f"=SUM({letter}{start+1}:{letter}{end})")
+        for cell in ws[row][:3]:
+            cell.fill = PatternFill("solid", fgColor="F2F2F2")
+            cell.font = Font(bold=True, color="000000")
+            cell.border = grid
+        finish(ws, row, True)
+
+        ws = sheet("Households", "HOUSEHOLD RECORDS", [26, 40, 20, 22])
+        end = detail_table(ws, 8, household_headers, household_rows(households))
+        ws.auto_filter.ref = f"A8:D{8 + len(households)}"
+        finish(ws, end, True)
+
+        ws = sheet("Residents", "RESIDENT RECORDS", [20, 20, 20, 24, 12, 10, 8, 17])
+        end = detail_table(ws, 8, resident_headers, resident_rows(residents))
+        ws.auto_filter.ref = f"A9:H{9 + len(residents)}"
+        ws.freeze_panes = "A10"
+        ws.print_title_rows = "1:9"
+        finish(ws, end, True)
+
+        for index, group in enumerate(groups, 1):
+            name = group if group in {f"Purok {n}" for n in range(1, 8)} else f"Area {index}"
+            local_households = [h for h in households if purok_of(h) == group]
+            local_residents = [r for r in residents if purok_of(r.household) == group]
+            ws = sheet(name, f"DEMOGRAPHIC REPORT - {group}", [25, 24, 20, 24, 12, 10, 8, 17])
+            local_totals, local_ages = metrics(local_households, local_residents)
+            end = table(ws, 8, ["Description", "Total"], local_totals)
+            end = table(ws, end + 3, ["Age Group", "Residents"], local_ages)
+            section_title(ws, end + 3, "HOUSEHOLD RECORDS", 8)
+            end = detail_table(ws, end + 4, household_headers, household_rows(local_households))
+            section_title(ws, end + 3, "RESIDENT RECORDS", 8)
+            end = detail_table(ws, end + 4, resident_headers, resident_rows(local_residents))
+            # Repeating only the official header avoids repeating summary column labels.
+            ws.print_title_rows = "1:6"
+            finish(ws, end, True)
+
+    ws = sheet("Charts", "DEMOGRAPHIC CHARTS", [32, 18, 17, 17, 17, 17, 17, 17], True)
+    first_end = table(ws, 8, ["Age Group", "Residents"], ages)
+    second_start = first_end + 3
+    second_end = table(ws, second_start, ["Purok", "Residents"], [(g, rcounts[g]) for g in groups])
+    for chart_title, start, end, anchor in [
+        ("Population by Age Group", 8, first_end, "D8"),
+        ("Residents by Purok", second_start, second_end, "D24")
+    ]:
+        chart = BarChart()
+        chart.type = "bar"
+        chart.title = chart_title
+        chart.x_axis.title = "Residents"
+        chart.y_axis.title = None
+        chart.legend = None
+        chart.add_data(Reference(ws, min_col=2, min_row=start, max_row=end), titles_from_data=True)
+        chart.set_categories(Reference(ws, min_col=1, min_row=start+1, max_row=end))
+        chart.width = 18
+        chart.height = 8
+        chart.series[0].graphicalProperties.solidFill = navy
+        ws.add_chart(chart, anchor)
+    finish(ws, 42)
+
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+    return output
+
+
+@main.route("/reports/export-excel")
+@role_required("Administrator", "Barangay Secretary")
+def export_excel():
+    scope = request.args.get("scope", "all")
+    selected_purok = request.args.get("purok", "")
+    if scope not in ("all", "purok", "graphs"):
+        abort(400)
+
+    households = Household.query.order_by(Household.household_code.asc()).all()
+    residents = Resident.query.join(Household).order_by(
+        Resident.last_name.asc(), Resident.first_name.asc()
+    ).all()
+    available = {h.purok or "Unspecified" for h in households}
+    if scope == "purok" and selected_purok not in available:
+        flash("Please select a valid Purok.", "warning")
+        return redirect(url_for("main.reports"))
+
+    logo_path = next(
+        (os.path.join(current_app.static_folder, name)
+         for name in ("images/logo.png", "images/logo.jpg", "images/logo.jpeg")
+         if os.path.isfile(os.path.join(current_app.static_folder, name))),
+        None
+    )
+    try:
+        output = build_demographic_workbook(
+            households, residents, scope, selected_purok, logo_path,
+            os.path.join(current_app.static_folder, "images/lingayen_logo.png")
+        )
+    except ImportError:
+        flash("Install openpyxl and pillow to enable Excel export.", "danger")
+        return redirect(url_for("main.reports"))
+
+    record_activity("EXPORT EXCEL REPORT", f"Scope: {selected_purok if scope == 'purok' else scope}")
+    db.session.commit()
+    response = send_file(output, as_attachment=True,
+                         download_name=f"barangay_demographic_{scope}_{date.today():%Y%m%d}.xlsx",
+                         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                         max_age=0)
+    response.headers["Cache-Control"] = "no-store"
+    return response

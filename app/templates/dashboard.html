@@ -991,6 +991,12 @@
 
             </a>
 
+            <a href="{{ url_for('main.announcements') }}">Announcements</a>
+
+            {% if user.role in ['Administrator', 'Barangay Secretary'] %}
+                <a href="{{ url_for('main.email_history') }}">Email History</a>
+            {% endif %}
+
             <a href="{{ url_for('main.households') }}">
 
                 Household Management

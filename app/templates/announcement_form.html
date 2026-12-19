@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% if announcement %}
+            Edit Announcement
+        {% else %}
+            Create Announcement
+        {% endif %}
+        | Barangay Libsong East
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/announcements.css') }}">
+
+</head>
+
+<body>
+
+    <header class="topbar">
+
+        <div class="brand">
+
+            <img src="{{ url_for('static', filename='images/logo.png') }}"
+                 alt="Barangay Seal">
+
+            <div>
+
+                <h2>Barangay Libsong East</h2>
+
+                <p>ANNOUNCEMENT MANAGEMENT SYSTEM</p>
+
+            </div>
+
+        </div>
+
+        <a href="{{ url_for('main.announcements') }}"
+           class="btn btn-gold">
+
+            Back to Announcements
+
+        </a>
+
+    </header>
+
+    <main class="container">
+
+        <div class="form-container">
+
+            <header class="page-header">
+
+                <div>
+
+                    <h1>
+
+                        {% if announcement %}
+                            Edit Announcement
+                        {% else %}
+                            Create Announcement
+                        {% endif %}
+
+                    </h1>
+
+                    <p>
+
+                        Prepare official barangay notices
+                        and community updates.
+
+                    </p>
+
+                </div>
+
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% for category, message in messages %}
+
+                    <div class="message {{ category }}"
+                         role="status">
+
+                        {{ message }}
+
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+            <section class="card">
+
+                <form method="POST">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token }}">
+
+                    <div class="form-group">
+
+                        <label for="title">
+                            Announcement Title *
+                        </label>
+
+                        <input type="text"
+                               id="title"
+                               name="title"
+                               maxlength="200"
+                               placeholder="Enter announcement title"
+                               value="{{ request.form.get('title', announcement.title if announcement else '') }}"
+                               required>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="category">
+                            Announcement Category *
+                        </label>
+
+                        {% set selected_category = request.form.get(
+                            'category',
+                            announcement.category if announcement else ''
+                        ) %}
+
+                        <select id="category"
+                                name="category"
+                                required>
+
+                            <option value="">
+                                Select Category
+                            </option>
+
+                            {% for category in categories %}
+
+                                <option value="{{ category }}"
+                                    {% if selected_category == category %}selected{% endif %}>
+
+                                    {{ category }}
+
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="content">
+                            Announcement Content *
+                        </label>
+
+                        <textarea id="content"
+                                  name="content"
+                                  maxlength="10000"
+                                  placeholder="Write the complete announcement here..."
+                                  required>{{ request.form.get('content', announcement.content if announcement else '') }}</textarea>
+
+                        <span class="field-description"
+                              id="characterCount">
+
+                            0 / 10,000 characters
+
+                        </span>
+
+                    </div>
+
+                    <div class="form-actions">
+
+                        <a href="{{ url_for('main.announcements') }}"
+                           class="btn btn-secondary">
+
+                            Cancel
+
+                        </a>
+
+                        {% if announcement %}
+
+                            <button type="submit"
+                                    class="btn btn-primary">
+
+                                Save Changes
+
+                            </button>
+
+                        {% else %}
+
+                            <button type="submit"
+                                    name="publish"
+                                    value="no"
+                                    class="btn btn-secondary">
+
+                                Save as Draft
+
+                            </button>
+
+                            <button type="submit"
+                                    name="publish"
+                                    value="yes"
+                                    class="btn btn-primary">
+
+                                Publish Announcement
+
+                            </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer>
+
+        Barangay Libsong East |
+        Municipality of Lingayen, Pangasinan
+
+        <br>
+
+        For Authorized Personnel Only
+
+    </footer>
+
+    <script>
+
+        const content = document.getElementById("content");
+
+        const counter = document.getElementById("characterCount");
+
+        function updateCounter() {
+
+            counter.textContent =
+                content.value.length.toLocaleString()
+                + " / 10,000 characters";
+
+        }
+
+        content.addEventListener("input", updateCounter);
+
+        updateCounter();
+
+    </script>
+
+</body>
+
+</html>
