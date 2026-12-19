@@ -664,3 +664,58 @@
     }
 
 }
+
+
+.public-access {
+    margin-top: 25px;
+    text-align: center;
+}
+
+.public-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.public-divider::before,
+.public-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #d5dce3;
+}
+
+.public-divider span {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #64748b;
+}
+
+.public-access-btn {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px 20px;
+    border: 2px solid #d4b366;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #102d42;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.public-access-btn:hover {
+    background: #102d42;
+    border-color: #102d42;
+    color: #ffffff;
+}
+
+.public-access p {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #64748b;
+}
