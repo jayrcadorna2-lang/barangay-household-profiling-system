@@ -120,7 +120,11 @@
         .logout-button {
             display: inline-block;
             padding: 12px 25px;
+            background: transparent;
             color: white;
+            font-family: inherit;
+            line-height: 1.7;
+            cursor: pointer;
             border: 1px solid var(--gold);
             border-radius: 6px;
             font-size: 15px;
@@ -131,6 +135,13 @@
         .logout-button:hover {
             background: var(--gold);
             color: var(--primary);
+        }
+
+        .logout-button:focus-visible,
+        .primary-button:focus-visible,
+        .secondary-button:focus-visible {
+            outline: 2px solid var(--gold);
+            outline-offset: 4px;
         }
 
         /* ==========================================
@@ -1129,7 +1140,7 @@
     <form method="POST"
           action="{{ url_for('main.logout') }}">
 
-        <button type="submit" class="btn btn-logout">
+        <button type="submit" class="logout-button">
             Logout
         </button>
 
@@ -1257,7 +1268,7 @@
                    {% if can_access_dashboard %}
 
     <a href="{{ url_for('main.dashboard') }}"
-       class="btn btn-primary">
+       class="primary-button">
         Proceed to Dashboard
     </a>
 
