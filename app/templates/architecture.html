@@ -120,8 +120,14 @@
             box-shadow: 0 4px 12px rgba(0,0,0,0.12);
         }
 
+        .menu-icon {
+            width: 28px;
+            flex-shrink: 0;
+            text-align: center;
+            font-size: 23px;
+        }
 
-/* =========================
+        /* =========================
            SIDEBAR FOOTER
         ========================= */
 
@@ -279,8 +285,18 @@
             box-shadow: 0 8px 25px rgba(16,45,70,0.15);
         }
 
+        .welcome-panel::after {
+            content: "🏛️";
+            position: absolute;
+            right: 35px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 145px;
+            opacity: 0.10;
+            pointer-events: none;
+        }
 
-.welcome-panel h2 {
+        .welcome-panel h2 {
             font-size: clamp(25px, 2.8vw, 36px);
             line-height: 1.4;
             margin-bottom: 15px;
@@ -339,8 +355,19 @@
             border-bottom: 1px solid #e3e9ef;
         }
 
+        .map-header-icon {
+            width: 60px;
+            height: 60px;
+            background: #eaf0f6;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
 
-.map-section-header h2 {
+        .map-section-header h2 {
             font-size: 27px;
             color: #102d46;
             margin-bottom: 4px;
@@ -404,8 +431,12 @@
             line-height: 1.8;
         }
 
+        .note-icon {
+            font-size: 28px;
+            flex-shrink: 0;
+        }
 
-.content-note strong {
+        .content-note strong {
             display: block;
             color: #4e411f;
             font-size: 18px;
@@ -580,8 +611,12 @@
                 line-height: 1.8;
             }
 
+            .welcome-panel::after {
+                right: 15px;
+                font-size: 85px;
+            }
 
-.welcome-tag {
+            .welcome-tag {
                 font-size: 11px;
                 line-height: 1.6;
             }
@@ -602,8 +637,13 @@
                 font-size: 14px;
             }
 
+            .map-header-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 25px;
+            }
 
-.map-wrapper #map,
+            .map-wrapper #map,
             .map-wrapper #barangayMap,
             .map-wrapper #barangay-map,
             .map-wrapper .leaflet-container {
@@ -624,8 +664,11 @@
                 padding: 18px 12px;
             }
 
+            .welcome-panel::after {
+                display: none;
+            }
 
-.welcome-panel {
+            .welcome-panel {
                 padding: 24px 18px;
             }
 
@@ -716,6 +759,12 @@
     border-radius: 9px;
 }
 
+.menu-icon {
+    width: 28px;
+    font-size: 23px;
+    flex-shrink: 0;
+    text-align: center;
+}
 
 /* SIDEBAR FOOTER */
 
@@ -900,6 +949,11 @@
     border-radius: 9px;
 }
 
+.menu-icon {
+    width: 28px;
+    font-size: 23px;
+    flex-shrink: 0;
+}
 
 /* RESPONSIVE SIDEBAR */
 
@@ -1151,6 +1205,10 @@
     border-left: 5px solid #d6b66a;
 }
 
+.ai-evidence-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
 
 .ai-evidence-card h3 {
     font-size: 34px;
@@ -1352,6 +1410,14 @@
     }
 }
 
+
+.architecture-branches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; align-items:start; margin:14px 0; }
+.architecture-branches > .layer {height:100%; width:100%; margin:0; box-sizing:border-box;}
+.architecture-branches > div {min-width:0;}
+.architecture-branches .layer p {overflow-wrap:anywhere;}
+.arch-panel code {overflow-wrap:anywhere;}
+@media(max-width:760px) {.architecture-branches{grid-template-columns:1fr;}}
+@media print {.architecture-branches{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .layer,.entity,.pipeline-step,tr{break-inside:avoid;} .arch-panel{break-inside:auto;} }
 </style></head><body><div class="dashboard-layout"><aside class="sidebar">
 
         <div class="sidebar-brand">
@@ -1408,6 +1474,10 @@
 
             </a>
 
+            <a href="{{ url_for('main.announcements') }}">Announcements</a>
+            {% if user.role in ("Administrator", "Barangay Secretary") %}
+            <a href="{{ url_for('main.email_history') }}">Email History</a>
+            {% endif %}
             {% if user.role == "Administrator" %}
 
             <div class="menu-heading">
@@ -1439,12 +1509,11 @@
             </a>
 
 
+            {% endif %}
             <a href="{{ url_for('main.architecture') }}"
    class="active" aria-current="page">
-    System Architecture
+     System Architecture
 </a>
-
-            {% endif %}
 
         </nav>
 
@@ -1476,7 +1545,7 @@
                 <button type="submit"
                         class="logout-button">
 
-                    Logout
+                    ↪ Logout
 
                 </button>
 
@@ -1486,10 +1555,104 @@
 
         
 
-    </aside><main class="main-content"><header class="content-header"><div><h1>System Architecture</h1><p>Technical Documentation and System Design</p></div><button class="print-button" onclick="window.print()">Print Architecture</button></header><section class="welcome-panel"><h2>Barangay Household Profiling and Demographic Report System</h2><p>A web-based information management system for authorized barangay officials.</p><div class="welcome-tag">TECHNICAL DOCUMENTATION</div></section><nav class="quick-nav"><a href="#architecture">System Architectural Diagram</a><a href="#technology">Technology Stack</a><a href="#pipeline">Data Processing Pipeline</a><a href="#database">Database Architecture</a><a href="#demographics">Demographic Processing</a><a href="#api">REST API</a><a href="#security">Security Architecture</a><a href="#roles">User Roles</a><a href="#deployment">Deployment Architecture</a><a href="#external">External Services</a><a href="#ai-comparison">AI Slop vs. Engineered System</a></nav><section class="arch-panel" id="architecture"><h2>01. System Architectural Diagram</h2><p>The system follows a logical three-tier architecture.</p><div class="layer users"><h3>Authorized Barangay Officials</h3><p>System users</p><div class="chips"><span>Administrator</span><span>Barangay Secretary</span><span>Barangay Health Worker</span></div></div><div class="arrow">↕</div><div class="layer "><h3>Presentation Layer</h3><p>HTML5, CSS3, JavaScript and Jinja2</p><div class="chips"><span>Dashboard</span><span>Forms</span><span>Charts</span><span>Maps</span><span>Printable Reports</span></div></div><div class="arrow">↕</div><div class="layer "><h3>Application Layer</h3><p>Python and Flask</p><div class="chips"><span>Authentication</span><span>Role-based access</span><span>Validation</span><span>CRUD</span><span>Demographic processing</span><span>REST API</span><span>Logging</span><span>Backup and Restore</span></div></div><div class="arrow">↕</div><div class="layer data"><h3>Data Layer</h3><p>Flask-SQLAlchemy and SQLite</p><div class="chips"><span>users</span><span>households</span><span>residents</span><span>resident_ids</span><span>activity_logs</span><span>pipeline_logs</span></div></div></section><section class="arch-panel" id="technology"><h2>02. Technology Stack</h2><div class="table-wrap"><table><thead><tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr></thead><tbody><tr><td>Backend</td><td>Python / Flask</td><td>Application logic and routing</td></tr><tr><td>Frontend</td><td>HTML5 / CSS3 / JavaScript / Jinja2</td><td>User interface</td></tr><tr><td>Database</td><td>SQLite / Flask-SQLAlchemy</td><td>Relational storage and ORM</td></tr><tr><td>Security</td><td>Werkzeug</td><td>Password hashing</td></tr><tr><td>Visualization</td><td>Chart.js</td><td>Demographic charts</td></tr><tr><td>Mapping</td><td>Leaflet / OpenStreetMap</td><td>Map visualization</td></tr><tr><td>Testing</td><td>Pytest</td><td>Automated tests</td></tr><tr><td>Deployment</td><td>GitHub / Render / Gunicorn</td><td>Version control and hosting</td></tr></tbody></table></div></section><section class="arch-panel" id="pipeline"><h2>03. Data Processing Pipeline</h2><div class="pipeline-step"><h3>1. Data Collection</h3><p>Officials encode household and resident records.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>2. Validation</h3><p>Check required fields, dates, relationships and ID information.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>3. Storage</h3><p>Save records using SQLAlchemy and SQLite.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>4. Transformation</h3><p>Calculate age and age group.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>5. Aggregation</h3><p>Count households and residents by demographic category and Purok.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>6. Output</h3><p>Present charts, tables, reports and JSON responses.</p></div></section><section class="arch-panel" id="database"><h2>04. Database Architecture</h2><div class="layer"><h3>Households (1) → Residents (0..N)</h3><h3>Residents (1) → Resident IDs (0..N)</h3><h3>Users (0..1) ↔ Activity Logs (0..N)</h3><p>Pipeline Logs: independent table</p></div><p class="caption">Logical entity relationships</p><div class="entity-grid"><div class="entity"><h3>users</h3><ul><li>PK id</li><li>username UNIQUE</li><li>password_hash</li><li>role</li><li>is_active</li><li>created_at</li></ul></div><div class="entity"><h3>households</h3><ul><li>PK id</li><li>household_code UNIQUE</li><li>purok</li><li>address</li><li>household_head_name</li><li>created_at</li></ul></div><div class="entity"><h3>residents</h3><ul><li>PK id</li><li>FK household_id</li><li>first_name</li><li>middle_name</li><li>last_name</li><li>sex</li><li>birth_date</li><li>relationship_to_head</li><li>is_pwd</li><li>is_solo_parent</li><li>created_at</li></ul></div><div class="entity"><h3>resident_ids</h3><ul><li>PK id</li><li>FK resident_id</li><li>category</li><li>number</li><li>normalized_number</li><li>image_data</li><li>status</li><li>verified_by</li><li>verified_at</li></ul></div><div class="entity"><h3>activity_logs</h3><ul><li>PK id</li><li>FK user_id (nullable)</li><li>username</li><li>role</li><li>action</li><li>description</li><li>created_at</li></ul></div><div class="entity"><h3>pipeline_logs</h3><ul><li>PK id</li><li>process_name</li><li>records_in</li><li>records_out</li><li>status</li><li>run_time_seconds</li><li>created_at</li></ul></div></div><p>Resident IDs have unique constraints on (resident_id, category) and (category, normalized_number). Age and age group are computed properties, not stored columns.</p></section><section class="arch-panel" id="demographics"><h2>05. Demographic Processing</h2><div class="table-wrap"><table><thead><tr><th>Age Group</th><th>Age Range</th></tr></thead><tbody><tr><td>Early Childhood</td><td>0–5</td></tr><tr><td>School-age Children</td><td>6–12</td></tr><tr><td>Adolescents</td><td>13–17</td></tr><tr><td>Adults</td><td>18–59</td></tr><tr><td>Senior Citizens</td><td>60+</td></tr></tbody></table></div><p>Age is calculated from birth date, subtracting one year if the birthday has not occurred. Population totals count resident records; Purok grouping uses the associated household. PWD and solo parent categories use Boolean flags.</p></section><section class="arch-panel" id="api"><h2>06. REST API</h2><p>Flask provides JSON endpoints for structured data exchange. The following routes are documented for verification against the application.</p><div class="table-wrap"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead><tbody><tr><td>GET</td><td>/api/health</td><td>Health check</td></tr><tr><td>POST</td><td>/api/login</td><td>Authentication</td></tr><tr><td>GET</td><td>/api/households</td><td>Household records</td></tr><tr><td>GET</td><td>/api/residents</td><td>Resident records</td></tr><tr><td>GET</td><td>/api/records</td><td>Combined records</td></tr><tr><td>GET</td><td>/api/demographics</td><td>Statistics</td></tr><tr><td>POST</td><td>/api/logout</td><td>End session</td></tr></tbody></table></div><p>Endpoint inventory from the previous architecture draft; verify against routes.py.</p><p>Resident data endpoints must require appropriate authentication and authorization.</p></section><section class="arch-panel" id="security"><h2>07. Security Architecture</h2><div class="table-wrap"><table><thead><tr><th>Control</th><th>Purpose</th></tr></thead><tbody><tr><td>Password hashing</td><td>Avoid plaintext password storage</td></tr><tr><td>Session authentication</td><td>Identify signed-in users</td></tr><tr><td>Role-based access</td><td>Restrict protected operations</td></tr><tr><td>Validation and constraints</td><td>Protect record integrity</td></tr><tr><td>Activity logs</td><td>Record selected user actions</td></tr><tr><td>ID verification</td><td>Maintain document status and reviewer details</td></tr><tr><td>Backup and restore</td><td>Support database recovery</td></tr></tbody></table></div></section><section class="arch-panel" id="roles"><h2>08. User Roles</h2><div class="table-wrap"><table><thead><tr><th>Role</th><th>Responsibility</th></tr></thead><tbody><tr><td>Administrator</td><td>System administration and record management</td></tr><tr><td>Barangay Secretary</td><td>Household and resident record management</td></tr><tr><td>Barangay Health Worker</td><td>Authorized resident and demographic functions</td></tr></tbody></table></div><p>Actual permissions are enforced by backend route guards.</p></section><section class="arch-panel" id="deployment"><h2>09. Deployment Architecture</h2><div class="layer users"><h3>Local Development</h3><p>VS Code and Python</p><div class="chips"><span>Development</span><span>Testing</span></div></div><div class="arrow">↕</div><div class="layer "><h3>GitHub</h3><p>Version control</p><div class="chips"><span>Commit</span><span>Push</span></div></div><div class="arrow">↕</div><div class="layer "><h3>Render</h3><p>Gunicorn and Flask</p><div class="chips"><span>Environment variables</span><span>HTTPS</span></div></div><div class="arrow">↕</div><div class="layer data"><h3>SQLite</h3><p>Database storage</p><div class="chips"><span>Records</span><span>Backups</span></div></div><p>Persistent storage must be configured to preserve SQLite data across deployments. SECRET_KEY must be configured in the environment.</p></section><section class="arch-panel" id="external"><h2>10. External Services</h2><div class="table-wrap"><table><thead><tr><th>Service / Library</th><th>Purpose</th></tr></thead><tbody><tr><td>OpenStreetMap</td><td>Geographic map data</td></tr><tr><td>Leaflet</td><td>Interactive map display</td></tr><tr><td>Chart.js</td><td>Demographic visualizations</td></tr></tbody></table></div></section>
-<!-- 11. AI SLOP VS ENGINEERED SYSTEM -->
+    </aside><main class="main-content"><header class="content-header"><div><h1>System Architecture</h1><p>Technical Documentation and System Design</p></div><button class="print-button" onclick="window.print()">Print Architecture</button></header><section class="welcome-panel"><h2>Barangay Household Profiling and Demographic Report System</h2><p>A web-based profiling and reporting system with public community information, protected barangay records and email announcement distribution.</p></section>
+<nav class="quick-nav"><a href="#architecture">System Architectural Diagram</a><a href="#access">Public &amp; Staff Access</a><a href="#technology">Technology Stack</a><a href="#pipeline">Data Processing Pipeline</a><a href="#database">Database Architecture</a><a href="#demographics">Demographic Processing</a><a href="#reports-flow">Report Generation</a><a href="#email-flow">Email Notification</a><a href="#api">REST API</a><a href="#security">Security Architecture</a><a href="#roles">User Roles</a><a href="#deployment">Deployment Architecture</a><a href="#external">External Services</a><a href="#ai-comparison">AI Slop vs. Engineered System</a></nav><section class="arch-panel" id="architecture"><h2>01. System Architectural Diagram</h2><p>The Flask application uses a three-tier design with separate public and authorized staff access. The email worker runs alongside the web application and uses the same database.</p><div class="architecture-branches"><div class="layer users"><h3>Public visitors</h3><p>Residents and households can visit the public website without an account.</p><div class="chips"><span>Landing page</span><span>Aggregate demographics</span></div></div>
+<div class="layer users"><h3>Authorized officials</h3><p>Administrator, Barangay Secretary and Barangay Health Worker.</p><div class="chips"><span>Login</span><span>Staff landing page</span><span>Dashboard</span></div></div></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Presentation Layer</h3><p>HTML5, CSS3, JavaScript and Jinja2</p><div class="chips"><span>Public landing</span><span>Dashboard</span><span>Household &amp; resident forms</span><span>Announcements</span><span>Email history</span><span>Reports</span><span>Maps</span></div></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Application Layer</h3><p>Python / Flask routes and application services</p><div class="chips"><span>Authentication</span><span>Role guards</span><span>CRUD &amp; validation</span><span>Demographic processing</span><span>Announcement queue</span><span>Excel formatter</span><span>REST API</span><span>Backup &amp; restore</span></div></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer data"><h3>Data Layer</h3><p>Flask-SQLAlchemy / SQLite</p><div class="chips"><span>Users</span><span>Households</span><span>Residents</span><span>Resident IDs</span><span>Activity logs</span><span>Pipeline logs</span><span>Announcements</span><span>Email delivery logs</span></div></div><div class="arrow" aria-hidden="true">↓</div><div class="architecture-branches"><div class="layer "><h3>Email delivery</h3><p>Email worker → Brevo HTTPS API → recipient mailbox</p></div>
+<div class="layer "><h3>Output &amp; presentation</h3><p>Charts, JSON, landscape print/PDF and Excel workbook</p></div></div></section>
+<section class="arch-panel" id="access"><h2>02. Public and Staff Access</h2><div class="architecture-branches"><div><div class="layer "><h3>Public visitor</h3><p>Open system login page</p></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Visit Barangay Website</h3><p>Public /landing; no login required</p></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Public information</h3><p>Barangay information and aggregate demographic charts. No dashboard button, private records or internal announcement list.</p></div></div><div><div class="layer "><h3>Authorized official</h3><p>Submit username and password</p></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Authentication</h3><p>Check active user, password hash and session</p></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Staff landing → Dashboard</h3><p>Proceed to Dashboard appears only for authorized staff. Protected endpoints independently verify permissions.</p></div></div></div><p>Public demographic output contains aggregate age-group and Purok counts only. A breakdown is withheld when empty or when a nonzero group contains fewer than five residents. Staff access must be checked on the server, not merely hidden by CSS.</p></section>
+<section class="arch-panel" id="technology"><h2>03. Technology Stack</h2><div class="table-wrap"><table><thead><tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+</thead><tbody><tr><td>Backend</td><td>Python / Flask</td><td>Routing, business rules and validation</td></tr>
+<tr><td>Frontend</td><td>HTML5 / CSS3 / JavaScript / Jinja2</td><td>Public and administrative interfaces</td></tr>
+<tr><td>Database</td><td>SQLite / Flask-SQLAlchemy</td><td>Relational storage and ORM</td></tr>
+<tr><td>Security</td><td>Werkzeug / Flask sessions</td><td>Password hashing, authentication and role checks</td></tr>
+<tr><td>Visualization</td><td>Chart.js / CSS charts</td><td>Private charts and aggregate public charts</td></tr>
+<tr><td>Mapping</td><td>Leaflet / OpenStreetMap</td><td>Dashboard map</td></tr>
+<tr><td>Email</td><td>Brevo Transactional Email API / requests</td><td>Outbound announcement delivery and event lookup</td></tr>
+<tr><td>Email processing</td><td>email_worker.py / database queue</td><td>Process queued messages outside the request</td></tr>
+<tr><td>Excel</td><td>openpyxl / Pillow</td><td>Formatted workbooks, charts and seal images</td></tr>
+<tr><td>PDF / Print</td><td>Browser print / CSS</td><td>A4 landscape reports with both seals</td></tr>
+<tr><td>Testing</td><td>Pytest</td><td>Automated functional tests</td></tr>
+<tr><td>Deployment</td><td>Git / GitHub / Render / Gunicorn</td><td>Version control and hosted web service</td></tr>
+</tbody></table></div></section>
+<section class="arch-panel" id="pipeline"><h2>04. Data Processing Pipeline</h2><div class="pipeline-step"><h3>1. Data Collection</h3><p>Officials encode household and resident records.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>2. Validation</h3><p>Check required fields, dates, relationships and ID information.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>3. Storage</h3><p>Save records using SQLAlchemy and SQLite.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>4. Transformation</h3><p>Calculate age and age group.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>5. Aggregation</h3><p>Count households and residents by demographic category and Purok.</p></div><div class="arrow">↓</div><div class="pipeline-step"><h3>6. Output</h3><p>Present private charts, tables, printable PDF reports, Excel workbooks and protected JSON responses. Publish only permitted aggregate charts on the public landing page.</p></div></section>
+<section class="arch-panel" id="database"><h2>05. Database Architecture</h2><div class="layer"><h3>Households (1) → Residents (0..N)</h3><h3>Residents (1) → Resident IDs (0..N)</h3><h3>Users (0..1) ↔ Activity Logs (0..N)</h3><h3>Users → Announcements (author)</h3><h3>Announcements → Email Delivery Logs</h3><p>Pipeline Logs: independent table. Recipient selection uses the email fields in household and resident records.</p></div><p class="caption">Logical entity relationships</p><div class="entity-grid"><div class="entity"><h3>users</h3><ul><li>PK id</li><li>username UNIQUE</li><li>password_hash</li><li>role</li><li>is_active</li><li>created_at</li></ul></div><div class="entity"><h3>households</h3><ul><li>PK id</li><li>household_code UNIQUE</li><li>purok</li><li>address</li><li>household_head_name</li><li>email (optional)</li><li>contact_number (optional)</li><li>created_at</li></ul></div><div class="entity"><h3>residents</h3><ul><li>PK id</li><li>FK household_id</li><li>first_name</li><li>middle_name</li><li>last_name</li><li>sex</li><li>birth_date</li><li>relationship_to_head</li><li>email (optional)</li><li>contact_number (optional)</li><li>is_pwd</li><li>is_solo_parent</li><li>created_at</li></ul></div><div class="entity"><h3>resident_ids</h3><ul><li>PK id</li><li>FK resident_id</li><li>category</li><li>number</li><li>normalized_number</li><li>image_data</li><li>status</li><li>verified_by</li><li>verified_at</li></ul></div><div class="entity"><h3>activity_logs</h3><ul><li>PK id</li><li>FK user_id (nullable)</li><li>username</li><li>role</li><li>action</li><li>description</li><li>created_at</li></ul></div><div class="entity"><h3>pipeline_logs</h3><ul><li>PK id</li><li>process_name</li><li>records_in</li><li>records_out</li><li>status</li><li>run_time_seconds</li><li>created_at</li></ul></div><div class="entity"><h3>announcements</h3><ul><li>id</li><li>title, content, category</li><li>author relationship</li><li>is_published</li><li>created_at, published_at</li></ul></div><div class="entity"><h3>EmailDeliveryLog</h3><ul><li>announcement_id</li><li>announcement_title</li><li>recipient_email, recipient_type</li><li>status, provider_message_id</li><li>operation_key, is_test</li><li>sent_by, updated_at</li><li>error_message</li></ul></div></div><p>Resident IDs have unique constraints on (resident_id, category) and (category, normalized_number). Age and age group are computed properties, not stored columns.</p></section>
+<section class="arch-panel" id="demographics"><h2>06. Demographic Processing</h2><div class="table-wrap"><table><thead><tr><th>Age Group</th><th>Age Range</th></tr>
+</thead><tbody><tr><td>Early Childhood</td><td>0–5</td></tr>
+<tr><td>School-age Children</td><td>6–12</td></tr>
+<tr><td>Adolescents</td><td>13–17</td></tr>
+<tr><td>Adults</td><td>18–59</td></tr>
+<tr><td>Senior Citizens</td><td>60+</td></tr>
+</tbody></table></div><p>Age is calculated from birth date, subtracting one year if the birthday has not occurred. Population totals count resident records; Purok grouping uses the associated household. PWD and solo parent categories use Boolean flags.</p></section>
+<section class="arch-panel" id="reports-flow"><h2>07. Report Generation</h2><div class="layer "><h3>Household and resident records</h3><p>SQLAlchemy queries the stored data.</p></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Filter and aggregate</h3><p>Select all Puroks, one Purok or charts-only; calculate population, sex, age group and relevant demographic categories.</p></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Demographic reports</h3><p>Chart.js and Jinja2 present charts and record tables.</p></div><div class="architecture-branches"><div class="layer "><h3>Print / PDF</h3><p>Browser print or Save as PDF. A4 landscape layout, government heading, barangay and municipal seals, and report tables.</p></div>
+<div class="layer "><h3>Excel formatter</h3><p>openpyxl generates an .xlsx workbook with summary, household and resident lists, Purok data and charts as applicable to the chosen scope. Landscape print setup and seals.</p></div></div><p>Excel export: <code>GET /reports/export-excel</code>. Administrator and Barangay Secretary may export. Charts-only scope excludes individual record lists.</p></section>
+<section class="arch-panel" id="email-flow"><h2>08. Announcement and Email Notification Architecture</h2><div class="layer "><h3>Create and publish announcement</h3><p>Administrator or Barangay Secretary prepares a published notice.</p></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Select recipients</h3><p>Read optional registered email addresses from households and residents.</p><div class="chips"><span>All households</span><span>All residents</span><span>Both</span><span>By Purok</span><span>Selected records</span><span>Test email</span></div></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Validate and queue</h3><p>Normalize and deduplicate email addresses; confirm the operation and verify CSRF and send token. Save one Pending log per recipient.</p></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Background email worker</h3><p>email_worker.py claims Pending records, checks announcement state and submits each recipient separately.</p></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Brevo Transactional Email API</h3><p>HTTPS POST /v3/smtp/email using a configured API key and sender. HTML notification includes announcement details and references to both public seal images.</p></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Recipient inbox</h3><p>Brevo handles delivery to Gmail or other supported mailboxes. No Gmail API is required.</p></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer data"><h3>Email Delivery History</h3><p>Store message ID and status; Refresh Status retrieves available Brevo delivery events.</p></div><div class="table-wrap"><table><thead><tr><th>Status</th><th>Meaning</th></tr>
+</thead><tbody><tr><td>Pending</td><td>Queued locally; not yet confirmed by Brevo.</td></tr>
+<tr><td>Accepted</td><td>Brevo accepted the request; not proof of delivery.</td></tr>
+<tr><td>Delivered</td><td>Provider reports successful delivery.</td></tr>
+<tr><td>Unconfirmed</td><td>Dispatch outcome is uncertain; check provider logs before retrying.</td></tr>
+<tr><td>Failed / Bounced / Canceled</td><td>Request failed, message bounced or queue entry was canceled.</td></tr>
+</tbody></table></div><p>Test mode restricts sending to configured test recipients. In normal mode, recipients come from authorized database selections. Keep Brevo credentials in environment variables, never in source code.</p></section>
+<section class="arch-panel" id="api"><h2>09. REST API</h2><p>Flask provides JSON endpoints for structured data exchange. The following routes are present in the supplied routes.py.</p><div class="table-wrap"><table><thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr>
+</thead><tbody><tr><td>GET</td><td>/api/health</td><td>Health check</td></tr>
+<tr><td>POST</td><td>/api/login</td><td>Authentication</td></tr>
+<tr><td>GET</td><td>/api/households</td><td>Household records</td></tr>
+<tr><td>GET</td><td>/api/residents</td><td>Resident records</td></tr>
+<tr><td>GET</td><td>/api/records</td><td>Combined records</td></tr>
+<tr><td>GET</td><td>/api/demographics</td><td>Statistics</td></tr>
+<tr><td>POST</td><td>/api/logout</td><td>End session</td></tr>
+</tbody></table></div><p>API authentication uses Flask sessions (session cookies); record and demographic endpoints apply backend authorization. The health endpoint is a service health check.</p><p>Resident data endpoints must require appropriate authentication and authorization.</p></section>
+<section class="arch-panel" id="security"><h2>10. Security Architecture</h2><div class="table-wrap"><table><thead><tr><th>Control</th><th>Purpose</th></tr>
+</thead><tbody><tr><td>Password hashing</td><td>Avoid plaintext password storage</td></tr>
+<tr><td>Session authentication</td><td>Identify signed-in users</td></tr>
+<tr><td>Role-based access</td><td>Restrict protected operations</td></tr>
+<tr><td>Validation and constraints</td><td>Protect record integrity</td></tr>
+<tr><td>Activity logs</td><td>Record selected user actions</td></tr>
+<tr><td>ID verification</td><td>Maintain document status and reviewer details</td></tr>
+<tr><td>Public data minimization</td><td>Aggregate-only public charts; no personal information or protected exports</td></tr>
+<tr><td>Email protections</td><td>Recipient validation, deduplication, CSRF, confirmation, send token, test mode and queue status</td></tr>
+<tr><td>Environment secrets</td><td>Secret key and Brevo credentials configured outside source code</td></tr>
+<tr><td>Backup and restore</td><td>Support database recovery</td></tr>
+</tbody></table></div></section>
+<section class="arch-panel" id="roles"><h2>11. User Roles</h2><div class="table-wrap"><table><thead><tr><th>Role</th><th>Responsibility</th></tr>
+</thead><tbody><tr><td>Administrator</td><td>System administration, record management, announcements, email delivery and backup/restore</td></tr>
+<tr><td>Barangay Secretary</td><td>Household and resident record management, announcements, email delivery and Excel exports</td></tr>
+<tr><td>Barangay Health Worker</td><td>Authorized resident and demographic functions</td></tr>
+<tr><td>Public visitor (no account)</td><td>Public landing page and aggregate demographic charts only</td></tr>
+</tbody></table></div><p>Actual permissions are enforced by backend route guards.</p></section>
+<section class="arch-panel" id="deployment"><h2>12. Deployment Architecture</h2><div class="layer users"><h3>Local Development</h3><p>VS Code, Python virtual environment and Git.</p><div class="chips"><span>Develop</span><span>Test</span><span>Commit</span></div></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>GitHub</h3><p>Push committed source code to the configured branch.</p></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>Render Web Service</h3><p>HTTPS hosting with Gunicorn serving the Flask application. Start command should retain admin initialization and launch the email worker.</p></div><div class="architecture-branches"><div class="layer "><h3>Gunicorn / Flask</h3><p>Handles web requests, public landing, private application and queue creation.</p></div>
+<div class="layer "><h3>Email Worker</h3><p>Runs concurrently on the same service and reads queued email records.</p></div></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer data"><h3>Shared SQLite database</h3><p>Both processes use the same database file; use persistent storage and backups to preserve data across redeploys.</p><div class="chips"><span>instance/barangay.db (default)</span><span>Persistent storage required</span></div></div><div class="arrow" aria-hidden="true">↓</div>
+<div class="layer "><h3>External Brevo API</h3><p>Outbound HTTPS requests; delivery event lookup.</p></div><p>Environment variables configure SECRET_KEY, Brevo credentials, sender, test mode and public seal URLs where required. Do not commit .env, API keys or real resident databases. A separate Render worker must not use a separate local SQLite file; shared database access is required. Free Render services may sleep and local filesystem data may be lost during redeployment.</p></section>
+<section class="arch-panel" id="external"><h2>13. External Services</h2><div class="table-wrap"><table><thead><tr><th>Service / Library</th><th>Purpose</th></tr>
+</thead><tbody><tr><td>Brevo</td><td>Transactional email delivery and event status</td></tr>
+<tr><td>OpenStreetMap</td><td>Geographic map data</td></tr>
+<tr><td>Leaflet</td><td>Interactive map display</td></tr>
+<tr><td>Chart.js</td><td>Private demographic visualizations</td></tr>
+<tr><td>openpyxl / Pillow</td><td>Excel report generation and seal images</td></tr>
+<tr><td>Browser print</td><td>Landscape PDF / hard copy</td></tr>
+<tr><td>GitHub / Render</td><td>Source control and hosting</td></tr>
+</tbody></table></div></section>
+
+<!-- AI SLOP VS ENGINEERED SYSTEM -->
 <section class="ai-comparison-section" id="ai-comparison">
-<h2 class="ai-section-title">11. AI Slop vs. Engineered System</h2>
+<h2 class="ai-section-title">14. AI Slop vs. Engineered System</h2>
 <p class="ai-description">This comparison illustrates the difference between unreviewed AI-generated software and AI-assisted software refined through engineering practices. AI Slop examples are illustrative, not measured results from a separate application.</p>
 <div class="ai-comparison-grid">
 <div class="ai-comparison-card ai-slop-card"><div class="ai-card-header"><h3>AI Slop</h3><p>Unreviewed and insufficiently validated output.</p></div><div class="ai-card-content"><ul><li><span class="ai-cross" aria-hidden="true">✖</span>Unclear component responsibilities</li>
@@ -1505,7 +1668,7 @@
 </ul></div></div>
 <div class="ai-comparison-card ai-engineered-card"><div class="ai-card-header"><h3>Our Engineered System</h3><p>AI-assisted software refined through engineering practices.</p></div><div class="ai-card-content"><ul><li><span class="ai-check" aria-hidden="true">✔</span>Logical three-tier architecture</li>
 <li><span class="ai-check" aria-hidden="true">✔</span>Separate Flask routes, models, templates and static resources</li>
-<li><span class="ai-check" aria-hidden="true">✔</span>Six models with primary keys, foreign keys and unique constraints</li>
+<li><span class="ai-check" aria-hidden="true">✔</span>Relational models with primary keys, foreign keys and unique constraints</li>
 <li><span class="ai-check" aria-hidden="true">✔</span>Household, resident and identification validation rules</li>
 <li><span class="ai-check" aria-hidden="true">✔</span>Werkzeug password hashing and Flask sessions</li>
 <li><span class="ai-check" aria-hidden="true">✔</span>Three roles and backend route guards</li>
@@ -1514,6 +1677,31 @@
 <li><span class="ai-check" aria-hidden="true">✔</span>Chart.js displays computed demographic statistics</li>
 <li><span class="ai-check" aria-hidden="true">✔</span>Documented Flask JSON endpoints; verify current routes and deployment</li>
 </ul></div></div>
-</div><h3 class="ai-subheading">Detailed System Comparison</h3><div class="ai-table-container"><table class="ai-comparison-table"><thead><tr><th>Evaluation Criteria</th><th>AI Slop</th><th>Our Engineered System</th></tr></thead><tbody><tr><td>Architecture</td><td>Unclear component responsibilities</td><td>Logical three-tier architecture</td></tr><tr><td>Code organization</td><td>Unreviewed or tangled code</td><td>Separate Flask routes, models, templates and static resources</td></tr><tr><td>Database</td><td>Undefined relationships and duplicate records</td><td>Six models with primary keys, foreign keys and unique constraints</td></tr><tr><td>Validation</td><td>Incomplete or invalid input accepted</td><td>Household, resident and identification validation rules</td></tr><tr><td>Authentication</td><td>Weak or plaintext password storage</td><td>Werkzeug password hashing and Flask sessions</td></tr><tr><td>Authorization</td><td>Unrestricted protected operations</td><td>Three roles and backend route guards</td></tr><tr><td>Demographics</td><td>Hardcoded or unverified statistics</td><td>Age calculation and aggregation from database records</td></tr><tr><td>Data pipeline</td><td>Undefined processing workflow</td><td>Collection, validation, storage, transformation, aggregation and output</td></tr><tr><td>Visualization</td><td>Charts disconnected from records</td><td>Chart.js displays computed demographic statistics</td></tr><tr><td>API</td><td>Undocumented or unverified endpoints</td><td>Documented Flask JSON endpoints; verify current routes and deployment</td></tr><tr><td>Resident IDs</td><td>Unstructured identification records</td><td>ID categories, normalized numbers, images and verification status</td></tr><tr><td>Search and filtering</td><td>Unorganized records</td><td>Purok filtering and alphabetical organization</td></tr><tr><td>Interface</td><td>Inconsistent layout and navigation</td><td>Government-themed CSS, official logo and consistent navigation</td></tr><tr><td>Activity logging</td><td>No accountability trail</td><td>Activity log model with user, action and timestamp</td></tr><tr><td>Recovery</td><td>No recovery mechanism</td><td>Administrator backup and restore functionality; retest recovery</td></tr><tr><td>Testing</td><td>No systematic functional testing</td><td>Pytest household and resident tests; rerun latest version</td></tr><tr><td>Version control</td><td>Changes not tracked</td><td>Git and GitHub commits and branches</td></tr><tr><td>Deployment</td><td>No hosting configuration</td><td>Render and Gunicorn deployment architecture</td></tr><tr><td>Documentation</td><td>No technical explanation</td><td>System Architecture module and technical documentation</td></tr><tr><td>Requirements</td><td>Generic features</td><td>Designed for authorized Barangay Libsong East officials</td></tr></tbody></table></div><div class="ai-conclusion"><h3>Responsible AI-Assisted Software Engineering</h3><p>Artificial intelligence serves as a development assistance tool. Developers remain responsible for correctness, security, maintainability and suitability. Architecture, validation, testing, debugging and documented improvements provide evidence of the engineering process. Current test results, GitHub commits and before-and-after screenshots should be used to substantiate these claims.</p></div>
+</div><h3 class="ai-subheading">Detailed System Comparison</h3><div class="ai-table-container"><table class="ai-comparison-table"><thead><tr><th>Evaluation Criteria</th><th>AI Slop</th><th>Our Engineered System</th></tr>
+</thead><tbody><tr><td>Architecture</td><td>Unclear component responsibilities</td><td>Logical three-tier architecture</td></tr>
+<tr><td>Code organization</td><td>Unreviewed or tangled code</td><td>Separate Flask routes, models, templates and static resources</td></tr>
+<tr><td>Database</td><td>Undefined relationships and duplicate records</td><td>Relational models with primary keys, foreign keys and unique constraints</td></tr>
+<tr><td>Validation</td><td>Incomplete or invalid input accepted</td><td>Household, resident and identification validation rules</td></tr>
+<tr><td>Authentication</td><td>Weak or plaintext password storage</td><td>Werkzeug password hashing and Flask sessions</td></tr>
+<tr><td>Authorization</td><td>Unrestricted protected operations</td><td>Three roles and backend route guards</td></tr>
+<tr><td>Demographics</td><td>Hardcoded or unverified statistics</td><td>Age calculation and aggregation from database records</td></tr>
+<tr><td>Data pipeline</td><td>Undefined processing workflow</td><td>Collection, validation, storage, transformation, aggregation and output</td></tr>
+<tr><td>Visualization</td><td>Charts disconnected from records</td><td>Chart.js displays computed demographic statistics</td></tr>
+<tr><td>API</td><td>Undocumented or unverified endpoints</td><td>Documented Flask JSON endpoints; verify current routes and deployment</td></tr>
+<tr><td>Resident IDs</td><td>Unstructured identification records</td><td>ID categories, normalized numbers, images and verification status</td></tr>
+<tr><td>Search and filtering</td><td>Unorganized records</td><td>Purok filtering and alphabetical organization</td></tr>
+<tr><td>Interface</td><td>Inconsistent layout and navigation</td><td>Government-themed CSS, logo and navigation icons</td></tr>
+<tr><td>Activity logging</td><td>No accountability trail</td><td>Activity log model with user, action and timestamp</td></tr>
+<tr><td>Public access</td><td>Public exposure of private records</td><td>Aggregate-only charts and backend protected routes</td></tr>
+<tr><td>Email delivery</td><td>Untracked sends and duplicate addresses</td><td>Validated recipients, database-backed queue with persistent storage, provider message ID and delivery history</td></tr>
+<tr><td>Report output</td><td>Screen-only or inconsistent output</td><td>Formatted Excel and landscape print/PDF reports</td></tr>
+<tr><td>Recovery</td><td>No recovery mechanism</td><td>Administrator backup and restore functionality; retest recovery</td></tr>
+<tr><td>Testing</td><td>No systematic functional testing</td><td>Pytest household and resident tests; rerun latest version</td></tr>
+<tr><td>Version control</td><td>Changes not tracked</td><td>Git and GitHub commits and branches</td></tr>
+<tr><td>Deployment</td><td>No hosting configuration</td><td>Render and Gunicorn deployment architecture</td></tr>
+<tr><td>Documentation</td><td>No technical explanation</td><td>System Architecture module and technical documentation</td></tr>
+<tr><td>Requirements</td><td>Generic features</td><td>Public information for visitors and protected functions for authorized Barangay Libsong East officials</td></tr>
+</tbody></table></div><div class="ai-conclusion"><h3>Responsible AI-Assisted Software Engineering</h3><p>Artificial intelligence serves as a development assistance tool. Developers remain responsible for correctness, security, maintainability and suitability. Architecture, validation, testing, debugging and documented improvements provide evidence of the engineering process. Current test results, GitHub commits and before-and-after screenshots should be used to substantiate these claims.</p></div>
 </section>
+
 <footer class="dashboard-footer"><strong>Barangay Libsong East</strong>Household Profiling and Demographic Report System<span class="footer-authorized">Authorized Personnel Only</span></footer></main></div></body></html>
