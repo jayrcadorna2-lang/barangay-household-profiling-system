@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+set -e
+
+python create_admin.py
+
 python -u email_worker.py &
 
-exec gunicorn "app:create_app()" --bind "0.0.0.0:$PORT"
+exec gunicorn run:app --bind "0.0.0.0:$PORT"
