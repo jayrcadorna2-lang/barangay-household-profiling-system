@@ -333,6 +333,50 @@ def login():
 # LANDING PAGE
 # ==========================================
 
+def public_demographic_charts():
+    """Publish only aggregate demographic counts, not individual records."""
+    from sqlalchemy.orm import load_only
+
+    age_counts = {group: 0 for group in AGE_GROUPS}
+    purok_counts = {f"Purok {number}": 0 for number in range(1, 8)}
+
+    # Use the same age-group property as the private demographic reports.
+    # Only load birth dates from the resident table for this calculation.
+    for resident in Resident.query.options(
+        load_only(Resident.birth_date)
+    ).yield_per(500):
+        group = resident.age_group
+        if group in age_counts:
+            age_counts[group] += 1
+
+    # Compute Purok population totals in SQL; no contact details are loaded.
+    rows = db.session.query(
+        Household.purok, func.count(Resident.id)
+    ).join(
+        Resident, Resident.household_id == Household.id
+    ).group_by(Household.purok).all()
+
+    official_names = {name.casefold(): name for name in purok_counts}
+    for purok, count in rows:
+        normalized = " ".join((purok or "").strip().split()).casefold()
+        name = official_names.get(normalized)
+        if name:
+            purok_counts[name] += int(count)
+
+    def public_breakdown(counts):
+        # If a non-empty group has fewer than five people, withhold the
+        # entire breakdown rather than expose a small group or its complement.
+        if not any(counts.values()) or any(0 < n < 5 for n in counts.values()):
+            return []
+        peak = max(counts.values())
+        return [
+            {"label": label, "count": count, "width": round(count * 100 / peak, 2)}
+            for label, count in counts.items()
+        ]
+
+    return public_breakdown(age_counts), public_breakdown(purok_counts)
+
+
 @main.route("/landing")
 def landing():
 
@@ -364,11 +408,15 @@ def landing():
             Announcement.id.desc()
         ).limit(5).all()
 
+    public_age_groups, public_purok_population = public_demographic_charts()
+
     return render_template(
         "landing.html",
         user=user if can_access_dashboard else None,
         can_access_dashboard=can_access_dashboard,
-        announcements=latest_announcements
+        announcements=latest_announcements,
+        public_age_groups=public_age_groups,
+        public_purok_population=public_purok_population
     )
 
 

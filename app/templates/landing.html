@@ -995,6 +995,97 @@
             }
         }
 
+
+        /* Public demographic charts */
+        .demographics-section {
+            background: var(--background);
+        }
+
+        .demographic-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .demographic-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--gold);
+            border-radius: 10px;
+            padding: 28px;
+            box-shadow: 0 4px 14px rgba(16, 45, 70, .06);
+            min-width: 0;
+        }
+
+        .demographic-card h3 {
+            color: var(--primary);
+            font-size: 22px;
+            line-height: 1.35;
+            margin-bottom: 22px;
+        }
+
+        .demographic-bars {
+            list-style: none;
+            display: grid;
+            gap: 13px;
+        }
+
+        .demographic-bar-label {
+            display: flex;
+            gap: 12px;
+            align-items: baseline;
+            justify-content: space-between;
+            font-size: 14px;
+            line-height: 1.4;
+            margin-bottom: 5px;
+        }
+
+        .demographic-bar-label strong {
+            color: var(--primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .demographic-bar-track {
+            height: 19px;
+            background: #edf1f5;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .demographic-bar-fill {
+            display: block;
+            height: 100%;
+            background: var(--primary-light);
+            border-radius: 4px;
+        }
+
+        .demographic-purok .demographic-bar-fill {
+            background: var(--gold);
+        }
+
+        .demographic-empty {
+            padding: 24px 14px;
+            border: 1px dashed var(--border);
+            border-radius: 7px;
+            text-align: center;
+            color: var(--muted);
+            background: var(--background);
+            font-size: 15px;
+        }
+
+        .demographic-note {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 800px) {
+            .demographic-grid { grid-template-columns: 1fr; }
+            .demographic-card { padding: 20px; }
+            .demographic-card h3 { font-size: 20px; }
+        }
+
     </style>
 
 </head>
@@ -1075,6 +1166,10 @@
 
                 <a href="#announcements">
                     Announcements
+                </a>
+
+                <a href="#demographics">
+                    Demographics
                 </a>
 
                 <a href="#services">
@@ -1467,7 +1562,7 @@
 
                     </div>
 
-                    {% if session.get('role') in ['Administrator', 'Barangay Secretary'] %}
+                    {% if can_access_dashboard and user.role in ['Administrator', 'Barangay Secretary'] %}
                         <a href="{{ url_for('main.add_announcement') }}"
                            class="navigation-dashboard">
                             Create Announcement
@@ -1512,6 +1607,69 @@
 
             </div>
 
+        </section>
+
+        <!-- ==========================================
+             PUBLIC DEMOGRAPHIC OVERVIEW
+        ========================================== -->
+
+        <section id="demographics" class="content-section demographics-section">
+            <div class="container">
+
+                <div class="section-heading">
+                    <h2>Barangay Demographic Overview</h2>
+                    <div class="gold-line"></div>
+                    <p>Population distribution based on registered resident records in Barangay Libsong East.</p>
+                </div>
+
+                <div class="demographic-grid">
+
+                    <article class="demographic-card">
+                        <h3>Population by Age Group</h3>
+                        {% if public_age_groups %}
+                        <ul class="demographic-bars" aria-label="Registered population by age group">
+                            {% for group in public_age_groups %}
+                            <li>
+                                <div class="demographic-bar-label">
+                                    <span>{{ group.label }}</span>
+                                    <strong>{{ "{:,}".format(group.count) }}</strong>
+                                </div>
+                                <div class="demographic-bar-track" aria-hidden="true">
+                                    <span class="demographic-bar-fill" style="width: {{ group.width }}%;"></span>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="demographic-empty">Insufficient data for public reporting.</p>
+                        {% endif %}
+                    </article>
+
+                    <article class="demographic-card demographic-purok">
+                        <h3>Registered Residents per Purok</h3>
+                        {% if public_purok_population %}
+                        <ul class="demographic-bars" aria-label="Registered population by Purok">
+                            {% for group in public_purok_population %}
+                            <li>
+                                <div class="demographic-bar-label">
+                                    <span>{{ group.label }}</span>
+                                    <strong>{{ "{:,}".format(group.count) }}</strong>
+                                </div>
+                                <div class="demographic-bar-track" aria-hidden="true">
+                                    <span class="demographic-bar-fill" style="width: {{ group.width }}%;"></span>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <p class="demographic-empty">Insufficient data for public reporting.</p>
+                        {% endif %}
+                    </article>
+
+                </div>
+
+                <p class="demographic-note">Only aggregate counts are shown. Breakdowns with small population groups are withheld to protect resident privacy. Bars are scaled separately within each chart.</p>
+            </div>
         </section>
 
         <!-- ==========================================
@@ -1571,12 +1729,14 @@
 
                         </p>
 
+                        {% if can_access_dashboard %}
                         <a href="{{ url_for('main.households') }}"
                            class="service-link">
 
                             Access Household Records
 
                         </a>
+                        {% endif %}
 
                     </article>
 
@@ -1597,12 +1757,14 @@
 
                         </p>
 
+                        {% if can_access_dashboard %}
                         <a href="{{ url_for('main.residents') }}"
                            class="service-link">
 
                             Access Resident Records
 
                         </a>
+                        {% endif %}
 
                     </article>
 
@@ -1624,12 +1786,14 @@
 
                         </p>
 
+                        {% if can_access_dashboard %}
                         <a href="{{ url_for('main.reports') }}"
                            class="service-link">
 
                             View Demographic Reports
 
                         </a>
+                        {% endif %}
 
                     </article>
 
@@ -1643,6 +1807,7 @@
              DASHBOARD ACCESS
         ========================================== -->
 
+        {% if can_access_dashboard %}
         <section class="dashboard-section">
 
             <div class="container">
@@ -1681,6 +1846,7 @@
             </div>
 
         </section>
+        {% endif %}
 
     </main>
 
@@ -1729,6 +1895,8 @@
                 <a href="#community">Community</a>
 
                 <a href="#announcements">Announcements</a>
+
+                <a href="#demographics">Demographics</a>
 
                 <a href="#services">Digital Services</a>
 
